@@ -12,6 +12,7 @@ import {
   getCategoryLabel,
   getPageCopy,
   getSeoPyramidsConfig,
+  type BossCopy,
   type FlowCopy,
   type PageCopy,
 } from './seopyramids.config.ts';
@@ -291,19 +292,34 @@ describe('the copy of the landing page and of the page of RB Compound in every L
     );
   });
 
-  it('frames the six agents with boss, runs the example epic in two commands, and comes with a paid accompaniment only', () => {
+  it('runs the six agents with boss three ways, the example epic in two commands, and ships boss free with RB Compound', () => {
     const { agents, boss } = getPageCopy('en').rbCompound;
 
     expect(boss.conductor).toBe('boss');
     expect(boss.steps.map((step) => step.label)).toEqual(
       agents.steps.map((step) => step.label),
     );
-    expect(boss.example?.lines.map((line) => line.agent)).toEqual([
+    expect(boss.runs.map((run) => [run.reach, run.stop])).toEqual([
+      [6, 'done'],
+      [4, 'flag'],
+      [3, 'question'],
+    ]);
+    expect(boss.example.lines.map((line) => line.agent)).toEqual([
       'epicman',
       'boss',
     ]);
-    expect(boss.caveat).toMatch(/\bpaid\b/);
-    expect(boss.caveat).toMatch(/accompaniment/);
+    expect(boss.caveat).toMatch(/PolyForm Noncommercial 1\.0\.0/);
+    expect(boss.caveat).not.toMatch(/\bpaid\b|accompaniment/);
+  });
+
+  it('says nowhere that boss or RB Compound is paid, nor sells an accompaniment, in any Locale', () => {
+    for (const locale of LOCALES)
+      expect(
+        strings(getPageCopy(locale).rbCompound).join('\n'),
+        locale,
+      ).not.toMatch(
+        /\bpaid\b|accompaniment|accompagnement|acompañamiento|payant|de pago/i,
+      );
   });
 
   it('shows two open questions in every Locale, one taken with lgtm and one answered in the reader’s words', () => {
@@ -408,7 +424,7 @@ describe('getCategoryLabel', () => {
   });
 });
 
-function agentWords(diagram: FlowCopy): string[] {
+function agentWords(diagram: FlowCopy | BossCopy): string[] {
   return strings(diagram).flatMap((text) => text.match(AGENT_WORDS) ?? []);
 }
 

@@ -134,6 +134,8 @@ describe('layout overrides', () => {
     'sk-library-showcase',
     'sk-workshop',
     'sk-cta',
+    'sk-run-chart',
+    'sk-pmf-band',
     'sk-brand-logo',
   ];
   const selectors = [...sketch.matchAll(/([^{}]+)\{[^{}]*\}/g)]

@@ -217,6 +217,36 @@ describe('the words of the landing page', () => {
     }
   });
 
+  it('open the hero eyebrow on a line of code comment, //', () => {
+    for (const locale of LOCALES) {
+      expect(getPageCopy(locale).landing.hero.eyebrow, locale).toMatch(
+        /^\/\/ /,
+      );
+    }
+  });
+
+  it('give each floor of the building what it holds in its Locale, boss in bold on the floor of RB Compound', () => {
+    for (const locale of LOCALES) {
+      const hero = sectionOf(pages[locale], 'class="sk-home-hero"');
+      const { roof, floor, ground } = getPageCopy(locale).landing.hero;
+
+      for (const { kind } of [roof, floor, ground])
+        expect(hero, locale).toContain(
+          `<span class="sk-home-hero__floor-kind">${htmlText(kind)}</span>`,
+        );
+      expect(hero, locale).toContain(
+        `<span class="sk-home-hero__floor-say">${floor.say
+          .map((run) =>
+            typeof run === 'string'
+              ? htmlText(run)
+              : `<strong>${htmlText(Object.values(run)[0])}</strong>`,
+          )
+          .join('')}</span>`,
+      );
+      expect(floor.say, locale).toContainEqual({ strong: 'boss' });
+    }
+  });
+
   it('stand Niktux and his figures on the roof of the hero, alt text from their Locale, the presentation of Nicolas in the workshop', () => {
     for (const locale of LOCALES) {
       const page = pages[locale];
@@ -238,7 +268,7 @@ describe('the words of the landing page', () => {
       const { lede } = getPageCopy(locale).landing.hero;
       const paragraphs = lede.map((runs) =>
         runs
-          .map((run) => (typeof run === 'string' ? run : run.strong))
+          .map((run) => (typeof run === 'string' ? run : Object.values(run)[0]))
           .join(''),
       );
 

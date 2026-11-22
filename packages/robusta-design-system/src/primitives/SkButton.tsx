@@ -8,6 +8,8 @@ import { PlainLink, type SkLinkComponent } from './SkLink.tsx';
 type SkButtonBase = {
   /** Visual variant — maps to `.sk-btn--primary` / `.sk-btn--ghost` */
   variant?: 'primary' | 'ghost' | 'default';
+  /** A logo before the label: `github`, the mark of GitHub, hidden from readers. */
+  icon?: 'github';
   children: ReactNode;
 };
 
@@ -63,6 +65,7 @@ export function SkButton(props: SkButtonProps) {
   if (props.href !== undefined) {
     const {
       variant,
+      icon,
       className,
       children,
       linkComponent: Link = PlainLink,
@@ -70,18 +73,26 @@ export function SkButton(props: SkButtonProps) {
     } = props as SkButtonAsAnchor;
     return (
       <Link className={skButtonClass(variant, className)} {...rest}>
+        {iconOf(icon)}
         {children}
       </Link>
     );
   }
 
-  const { variant, className, children, ...rest } = props as Omit<
+  const { variant, icon, className, children, ...rest } = props as Omit<
     SkButtonAsButton,
     'href' | 'linkComponent'
   >;
   return (
     <button className={skButtonClass(variant, className)} {...rest}>
+      {iconOf(icon)}
       {children}
     </button>
   );
+}
+
+function iconOf(icon: SkButtonBase['icon']): ReactNode {
+  return icon === 'github' ? (
+    <span className="sk-github" aria-hidden="true" />
+  ) : null;
 }

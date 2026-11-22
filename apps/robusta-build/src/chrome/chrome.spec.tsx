@@ -32,11 +32,11 @@ interface LocaleLink {
   label: string;
 }
 
-/** The links of the header to the other Locales, in document order. */
+/** The links of the header to the other Locales, in document order: each one a flag, its name for readers only. */
 function localeLinks(html: string): LocaleLink[] {
   return [
     ...html.matchAll(
-      /(<a\b[^>]*class="sk-site-header__link"[^>]*>)([^<]*)<\/a>/g,
+      /(<a\b[^>]*class="sk-site-header__flag"[^>]*>)<span class="sk-lang[^"]*" aria-hidden="true"><\/span><span class="sk-sr">([^<]*)<\/span><\/a>/g,
     ),
   ].map(([, tag, label]) => ({
     href: /\shref="([^"]*)"/.exec(tag)?.[1] ?? '',
@@ -222,7 +222,7 @@ describe('Header', () => {
 
     expect(html).toMatch(/<header class="sk-site-header"/);
     expect(withLang).toHaveLength(2);
-    expect(withLang.every((tag) => tag.includes('sk-site-header__link'))).toBe(
+    expect(withLang.every((tag) => tag.includes('sk-site-header__flag'))).toBe(
       true,
     );
   });

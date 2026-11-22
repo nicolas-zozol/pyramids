@@ -5,6 +5,7 @@ import {
   attribute,
   byClass,
   renderStatic,
+  textNodes,
 } from '../test-support/render-static.ts';
 import { SiteHeader } from './SiteHeader.tsx';
 
@@ -31,7 +32,7 @@ describe('SiteHeader homeHref', () => {
 });
 
 describe('SiteHeader link locale', () => {
-  const [english, plain] = linksOf(
+  const header = renderStatic(
     <SiteHeader
       links={[
         { label: 'English', href: '/en', locale: 'en' },
@@ -39,6 +40,15 @@ describe('SiteHeader link locale', () => {
       ]}
     />,
   );
+  const [english] = byClass(header, 'sk-site-header__flag');
+  const [plain] = byClass(header, 'sk-site-header__link');
+
+  it('draws a language as its flag alone, its name kept for readers and in the tooltip', () => {
+    assert.equal(byClass([english], 'sk-lang--en').length, 1);
+    assert.deepEqual(textNodes([english]), ['English']);
+    assert.equal(byClass([english], 'sk-sr').length, 1);
+    assert.equal(attribute(english, 'title'), 'English');
+  });
 
   it('is written as the lang and the hrefLang of its link', () => {
     assert.equal(attribute(english, 'lang'), 'en');

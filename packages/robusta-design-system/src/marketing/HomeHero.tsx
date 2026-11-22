@@ -1,15 +1,17 @@
 import type { CSSProperties } from 'react';
 import { SkButton } from '../primitives/SkButton.tsx';
 import { PlainLink, type SkLinkComponent } from '../primitives/SkLink.tsx';
+import { renderRuns, type TextRun } from './text-runs.tsx';
+
+export type { TextRun } from './text-runs.tsx';
 
 /** A link of a section: its text and where it goes. */
 export interface ActionLink {
   label: string;
   href: string;
+  /** A logo before the label: `github`, the mark of GitHub. */
+  icon?: 'github';
 }
-
-/** A run of a paragraph: plain text, or a name set in bold. */
-export type TextRun = string | { strong: string };
 
 /** One floor of the building: the roof, a floor or the ground it stands on. */
 export interface HomeFloor {
@@ -18,7 +20,8 @@ export interface HomeFloor {
   name?: string;
   /** What it is, on the right of its name. */
   kind?: string;
-  say?: string;
+  /** What it holds: plain text, or runs with a word in bold. */
+  say?: string | TextRun[];
   /** The floor's destination; the whole card is the link. Ignored on the ground. */
   href?: string;
   /** The destination written as a path at the foot of the card, `robusta.build/rooftop →`. */
@@ -89,15 +92,7 @@ export function HomeHero({
           <div className="sk-home-hero__ledes">
             {lede.map((paragraph, p) => (
               <p key={p} className="sk-home-hero__lede">
-                {paragraph.map((run, i) =>
-                  typeof run === 'string' ? (
-                    run
-                  ) : (
-                    <strong key={i} className="sk-home-hero__strong">
-                      {run.strong}
-                    </strong>
-                  ),
-                )}
+                {renderRuns(paragraph, 'sk-home-hero__strong')}
               </p>
             ))}
           </div>
@@ -169,8 +164,12 @@ export function HomeHero({
                   <span className="sk-home-hero__floor-kind">{floor.kind}</span>
                 ) : null}
               </span>
-              {floor.say ? (
-                <span className="sk-home-hero__floor-say">{floor.say}</span>
+              {floor.say && floor.say.length > 0 ? (
+                <span className="sk-home-hero__floor-say">
+                  {typeof floor.say === 'string'
+                    ? floor.say
+                    : renderRuns(floor.say)}
+                </span>
               ) : null}
               {floor.pathLabel && floor.level !== 'ground' ? (
                 <span className="sk-home-hero__floor-go">

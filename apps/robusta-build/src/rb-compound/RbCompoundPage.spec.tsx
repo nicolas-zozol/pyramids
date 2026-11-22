@@ -1,6 +1,12 @@
+import type { TextRun } from '@robusta/pyramids-design-system';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Footer, Header } from '../chrome/index.ts';
-import { ctaMascotSrc, presentationMascotSrc } from '../design-system/assets.ts';
+import {
+  ctaMascotSrc,
+  pmfMascotSrc,
+  presentationMascotSrc,
+  workingHardMascotSrc,
+} from '../design-system/assets.ts';
 import { localeRolls } from '../page-data/locale-rolls.ts';
 import { pageCounterparts } from '../page-data/page-counterparts.ts';
 import { contentUrls } from '../routing/content-urls.ts';
@@ -43,6 +49,15 @@ function stringsOf(value: unknown): string[] {
   if (typeof value !== 'object' || value === null) return [];
   return Object.values(value).flatMap(stringsOf);
 }
+
+/** The texts of a run of words as the markup splits them: one per run, trimmed, the empty ones dropped. */
+const runTexts = (runs: string | TextRun[]): string[] =>
+  (typeof runs === 'string'
+    ? [runs]
+    : runs.map((run) => (typeof run === 'string' ? run : Object.values(run)[0]))
+  )
+    .map((text) => text.trim())
+    .filter(Boolean);
 
 const sectionOf = (html: string, marker: string): string =>
   new RegExp(`<section[^>]*${marker}[\\s\\S]*?</section>`).exec(html)?.[0] ??
@@ -100,7 +115,7 @@ describe('the URL of the page of RB Compound', () => {
 });
 
 describe('RbCompoundPage', () => {
-  it('is one <main> of ProductHero, the agents, their open questions, boss, PrinciplesList and CTA, in this order', () => {
+  it('is one <main> of ProductHero, the agents, their open questions, boss, pmf, PrinciplesList and CTA, in this order', () => {
     for (const locale of LOCALES) {
       const main = /<main>([\s\S]*)<\/main>/.exec(pages[locale])?.[1] ?? '';
       const order = [
@@ -108,6 +123,7 @@ describe('RbCompoundPage', () => {
         'id="agents"',
         'id="open-questions"',
         'id="boss"',
+        'id="pmf"',
         'class="sk-principles-list"',
         'class="sk-cta"',
       ].map((marker) => main.indexOf(marker));
@@ -140,45 +156,98 @@ describe('RbCompoundPage', () => {
 });
 
 describe('the two diagrams of the page', () => {
-  it('take every text from the page copy of their Locale', () => {
+  it('take every text of the agents from the page copy of their Locale, in the order of the row and its fork', () => {
     for (const locale of LOCALES) {
-      const { agents, boss } = getPageCopy(locale).rbCompound;
+      const { agents } = getPageCopy(locale).rbCompound;
+      const written = [agents.eyebrow, agents.title, agents.intro ?? ''];
+      agents.steps.forEach((step, i) => {
+        if (step.side) return;
+        const next = agents.steps[i + 1];
+        const side = next?.side ? next : undefined;
+        if (step.label !== 'tddman') written.push(String(step.n));
+        written.push(step.label, step.sub);
+        if (side)
+          written.push(
+            side.exchange ?? '',
+            String(side.n),
+            side.label,
+            side.sub,
+          );
+        if (step.out) written.push(step.out);
+        written.push((side ?? step).handoff ?? '');
+      });
+      written.push(...runTexts(agents.say ?? []));
+      written.push(agents.example?.title ?? '');
+      for (const line of agents.example?.lines ?? [])
+        written.push(line.agent, ...runTexts(line.command), line.note);
+      written.push(
+        agents.caveat,
+        agents.caveatLink?.lead ?? '',
+        agents.caveatLink?.label ?? '',
+        agents.mascotAlt ?? '',
+      );
 
-      for (const [id, copy] of [
-        ['agents', agents],
-        ['boss', boss],
-      ] as const) {
-        const section = sectionOf(pages[locale], `id="${id}"`);
-        const written = [
-          copy.eyebrow,
-          copy.title,
-          ...(copy.intro ? [copy.intro] : []),
-          ...(copy.conductor ? [copy.conductor] : []),
-          ...copy.steps.flatMap((step) => [
-            String(step.n),
-            step.label,
-            step.sub,
-          ]),
-          ...(copy.example
-            ? [
-                copy.example.title,
-                ...copy.example.lines.flatMap((line) => [
-                  line.agent,
-                  line.command,
-                  line.note,
-                ]),
-              ]
-            : []),
-          copy.caveat,
-          ...(copy.caveatLink
-            ? [copy.caveatLink.lead, copy.caveatLink.label]
-            : []),
-        ];
+      expect(
+        readableTexts(sectionOf(pages[locale], 'id="agents"')),
+        locale,
+      ).toEqual(written.filter(Boolean).map(htmlText));
+    }
+  });
 
-        expect(readableTexts(section), `${locale} ${id}`).toEqual(
-          written.map(htmlText),
-        );
-      }
+  it('give tddman the mascot at its laptop in the place of its number', () => {
+    for (const locale of LOCALES) {
+      const agents = sectionOf(pages[locale], 'id="agents"');
+      expect(agents).toContain(
+        `src="${htmlText(workingHardMascotSrc)}" alt="${htmlText(getPageCopy(locale).rbCompound.agents.mascotAlt ?? '')}"`,
+      );
+    }
+  });
+
+  it('take every text of boss from the page copy of their Locale: the steps, then each run, its stop and its dots', () => {
+    for (const locale of LOCALES) {
+      const { boss } = getPageCopy(locale).rbCompound;
+      const numbers = boss.steps.map((step) => String(step.n));
+      const written = [
+        boss.eyebrow,
+        boss.title,
+        boss.intro,
+        boss.conductor,
+        boss.say,
+        ...boss.steps.flatMap((step) => [String(step.n), step.label, step.sub]),
+        ...boss.runs.flatMap((run) => [
+          run.name,
+          ...runTexts(run.say),
+          run.sign ?? '',
+          ...numbers,
+        ]),
+        boss.example.lead,
+        boss.example.struck ?? '',
+        boss.example.rest ?? '',
+        ...boss.example.lines.flatMap((line) => [
+          line.agent,
+          ...runTexts(line.command),
+          line.note,
+        ]),
+        boss.caveat,
+        boss.actionLabel,
+        ...boss.runs.map((run) => run.label),
+      ];
+
+      expect(
+        readableTexts(sectionOf(pages[locale], 'id="boss"')),
+        locale,
+      ).toEqual(written.filter(Boolean).map(htmlText));
+    }
+  });
+
+  it('say boss ships free with RB Compound, and lead to its code on GitHub with the mark of GitHub', () => {
+    for (const locale of LOCALES) {
+      const boss = sectionOf(pages[locale], 'id="boss"');
+      expect(boss, locale).not.toMatch(/accompan|acompa|paid|payant|de pago/i);
+      expect(hrefs(boss), locale).toEqual([
+        'https://github.com/robusta-build/rb-compound',
+      ]);
+      expect(boss, locale).toContain('class="sk-github"');
     }
   });
 
@@ -272,6 +341,7 @@ describe('the words of the page of RB Compound', () => {
           names[3],
           hero.gate.label,
           hero.gate.say,
+          hero.codeCommand,
           names[4],
           '6',
           docs,
@@ -280,6 +350,50 @@ describe('the words of the page of RB Compound', () => {
         ].map(htmlText),
       );
     }
+  });
+});
+
+describe('the pmf band of the page of RB Compound', () => {
+  it('takes every text from the page copy of its Locale, the struck steps named for readers, and Niktux with his revolver', () => {
+    for (const locale of LOCALES) {
+      const { pmf } = getPageCopy(locale).rbCompound;
+      const band = sectionOf(pages[locale], 'id="pmf"');
+      const written = [
+        pmf.pre,
+        pmf.title,
+        pmf.go,
+        pmf.eyebrow,
+        ...runTexts(pmf.lede),
+        ...pmf.lines.flatMap((line) => [
+          line.agent,
+          line.command,
+          ...runTexts(line.note),
+        ]),
+        ...pmf.facts,
+        pmf.lane.tab,
+        ...pmf.lane.steps.flatMap((step) =>
+          step.kept
+            ? [String(step.n), step.name, step.who ?? '']
+            : [String(step.n), pmf.lane.skipped, step.name],
+        ),
+        pmf.lane.again,
+        pmf.credit.lead,
+        pmf.credit.label,
+        pmf.mascotAlt,
+        pmf.lane.label,
+      ];
+
+      expect(readableTexts(band), locale).toEqual(
+        written.filter(Boolean).map((text) => htmlText(text.trim())),
+      );
+      expect(band, locale).toContain(`src="${htmlText(pmfMascotSrc)}"`);
+    }
+  });
+
+  it('leaves the reader responsible for the work: no promise', () => {
+    expect(getPageCopy('en').rbCompound.pmf.facts).toContain(
+      'no promise. at the end, you’re still responsible for the work.',
+    );
   });
 });
 
@@ -301,14 +415,13 @@ describe('the links of the page of RB Compound', () => {
     );
 
     for (const locale of LOCALES) {
-      const { agents, boss } = getPageCopy(locale).rbCompound;
+      const { agents, pmf } = getPageCopy(locale).rbCompound;
       const landing = buildUrl(urlScheme, { kind: 'landing', locale });
       const allowed = [
         MAILTO,
         contact.linkedIn,
-        ...[agents, boss].flatMap((flow) =>
-          flow.caveatLink ? [flow.caveatLink.href] : [],
-        ),
+        agents.caveatLink?.href ?? '',
+        pmf.credit.href,
         `${landing}#rooftop`,
         `${landing}#masala`,
         `${rbCompoundUrl(locale)}#agents`,

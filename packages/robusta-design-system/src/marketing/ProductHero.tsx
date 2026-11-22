@@ -7,7 +7,8 @@ import type { ActionLink } from './HomeHero.tsx';
 export type CascadeItem =
   | { kind: 'sheet'; name?: string; who?: string }
   | { kind: 'gate'; label?: string; say?: string }
-  | { kind: 'command'; agent: string };
+  /** What the command does on the left, the agent that does it on the right, as a sheet reads. */
+  | { kind: 'command'; agent: string; command?: string };
 
 export interface ProductHeroProps {
   /** The section's id, `top` when absent. */
@@ -73,6 +74,7 @@ export function ProductHero({
           {primaryCta ? (
             <SkButton
               variant="primary"
+              icon={primaryCta.icon}
               href={primaryCta.href}
               linkComponent={Link}
             >
@@ -80,7 +82,11 @@ export function ProductHero({
             </SkButton>
           ) : null}
           {secondaryCta ? (
-            <SkButton href={secondaryCta.href} linkComponent={Link}>
+            <SkButton
+              icon={secondaryCta.icon}
+              href={secondaryCta.href}
+              linkComponent={Link}
+            >
               {secondaryCta.label}
             </SkButton>
           ) : null}
@@ -112,9 +118,20 @@ export function ProductHero({
               <li key={i} className="sk-product-hero__code" style={stair}>
                 <ol className="sk-console sk-product-hero__console">
                   <li className="sk-console-line sk-product-hero__console-line">
-                    <code className="sk-console-cmd">
-                      <strong className="sk-console-agent">{item.agent}</strong>
-                    </code>
+                    {item.command ? (
+                      <>
+                        <code className="sk-console-cmd">{item.command}</code>
+                        <strong className="sk-console-agent sk-product-hero__console-agent">
+                          {item.agent}
+                        </strong>
+                      </>
+                    ) : (
+                      <code className="sk-console-cmd">
+                        <strong className="sk-console-agent">
+                          {item.agent}
+                        </strong>
+                      </code>
+                    )}
                   </li>
                 </ol>
               </li>

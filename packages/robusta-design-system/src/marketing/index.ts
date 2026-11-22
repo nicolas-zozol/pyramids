@@ -1,5 +1,5 @@
 /**
- * Package marketing — the fourteen sections of a marketing page, composed of the primitives and laid out by `sketch.css`.
+ * Package marketing — the sixteen sections of a marketing page, composed of the primitives and laid out by `sketch.css`.
  *
  * Design: features/__done/pyramid-v2-epic/__done/design-system-responsive/design-system-responsive.design.md
  * Requirements: R-RESPONSIVE-03, R-RESPONSIVE-22, R-RESPONSIVE-24, R-RESPONSIVE-42, R-RESPONSIVE-43, R-RESPONSIVE-45, R-RESPONSIVE-63, R-RESPONSIVE-82, R-RESPONSIVE-83, R-RESPONSIVE-101, R-RESPONSIVE-102, R-RESPONSIVE-103, R-RESPONSIVE-104
@@ -72,7 +72,21 @@ export {
   type QuestionEntry,
   type QuestionLabels,
   type QuestionsListProps,
+  type QuestionsStop,
 } from './QuestionsList.tsx';
+export {
+  RunChart,
+  type ChartExample,
+  type ChartRun,
+  type RunChartProps,
+} from './RunChart.tsx';
+export {
+  PmfBand,
+  type PmfBandProps,
+  type PmfLane,
+  type PmfLine,
+  type PmfStep,
+} from './PmfBand.tsx';
 export {
   PrinciplesList,
   type PrinciplesListProps,

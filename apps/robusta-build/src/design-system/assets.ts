@@ -8,9 +8,11 @@
  * Design: features/__done/pyramid-v2-epic/__done/robusta-landing-page/robusta-landing-page.design.md
  * Requirements: R-LANDING-82
  */
+import gangster from '@robusta/pyramids-design-system/assets/niktux-gangster.webp';
 import presentationMascot from '@robusta/pyramids-design-system/assets/niktux-presentation.webp';
 import stonks from '@robusta/pyramids-design-system/assets/niktux-stonks.webp';
 import ctaMascot from '@robusta/pyramids-design-system/assets/niktux-thinks.webp';
+import workingHard from '@robusta/pyramids-design-system/assets/niktux-working-hard.webp';
 import wordmark from '@robusta/pyramids-design-system/assets/robusta-build-wordmark.svg';
 import rooftopBatches from '@robusta/pyramids-design-system/assets/rooftop-batches.webp';
 import rooftopStories from '@robusta/pyramids-design-system/assets/rooftop-stories.webp';
@@ -30,6 +32,12 @@ export const stonksBillboardSrc: string = stonks;
 
 /** `niktux-thinks.webp`, the closing block's mascot, at the URL the bundler published it under. */
 export const ctaMascotSrc: string = ctaMascot;
+
+/** `niktux-working-hard.webp`, Niktux at his laptop, the mascot that takes the disk of tddman in the row of the agents, at the URL the bundler published it under. */
+export const workingHardMascotSrc: string = workingHard;
+
+/** `niktux-gangster.webp`, Niktux in a black suit, his revolver drawn, the mascot of the pmf band, at the URL the bundler published it under. */
+export const pmfMascotSrc: string = gangster;
 
 /** The two screenshots of Rooftop, the batches of a module then the stories of its first batch, at the URLs the bundler published them under. */
 export const rooftopShotSrcs: [string, string] = [
