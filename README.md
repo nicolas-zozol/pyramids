@@ -13,6 +13,14 @@ The v2 epic, `features/__done/pyramid-v2-epic/pyramid-v2.epic.md`, rebuilds the 
 - `features/*` — the Compound working documents: epics, stories, designs
 - `documentation/*` — long-form notes that outlive a feature
 
+## Design
+
+The robusta site is designed in Claude Design: the [canvas](https://claude.ai/artifact/B6GWGUGNPvLpiCxgKXkSD4#artboard-5a01f6ca71a2) and the [design system](https://claude.ai/artifact/Q2BpVLAEBE3XaWWfjHercA). Design and copy changes are made there, rarely in the code, then brought back.
+
+A sync runs on request only. It reads the change history of the canvas, not only of the design system, and ports the changes to `apps/robusta-build` and `packages/robusta-design-system`. A sync can also update the comments of the canvas. Following the change history is the hard part.
+
+When the code was changed after the design on the same element, the conflict is reported to Nicolas, never settled by the agent.
+
 ## Project documents
 
 - [root.archi.md](root.archi.md) — purpose and architecture of the whole system; each package has its own `<name>.archi.md`
