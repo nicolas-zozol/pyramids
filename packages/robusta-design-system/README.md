@@ -46,6 +46,7 @@ import thinks   from '@robusta/pyramids-design-system/assets/niktux-thinks.webp'
 Available assets:
 - Niktux, the mascot, in WebP illustrations:
   - `niktux-thinks.webp` — thinking, 720×720
+  - `niktux-thinks-centered.webp` — thinking, centred on a white ground, the picture of `.sk-testimonial`, 720×720
   - `niktux-gangster.webp` — Niktux in a suit, aiming a revolver, on a transparent ground, 720×720
   - `niktux-stonks.webp` — Niktux in a suit, arms crossed, before a rising gold arrow on a purple grid of figures, 960×720
   - `niktux-presentation.webp` — Nicolas as Niktux, with handwritten notes around him, 720×720
@@ -114,6 +115,7 @@ colors_and_type.css        — css vars: color, type scale, semantic styles, pap
 sketch.css                 — hand-drawn primitives, marketing section layout, breakpoints
 
 assets/                    — mascot and wordmark, listed under Import — assets
+articles/                  — the rules of the figures of blog articles, and one guideline per figure
 
 ui_kits/
   marketing/
@@ -137,10 +139,11 @@ The voice is the design. Get the writing right and the visuals follow.
 
 ### casing
 
-- **lowercase as default**, including headlines and most UI labels.
+- **a sentence starts with a capital letter**: every headline, paragraph, note and caption, and every `//` line of a page. `We ship things that last.`, never `we ship things that last.`
+- **lowercase stays fine in bullet points**, like these, and in short UI labels: menu links, buttons, tags, the names and captions inside a diagram. buttons and tags are lowercased by their class in any case.
 - **proper nouns keep their capitalization** — "Postgres," "Kafka," "Robusta Build." never "robusta build" mid-sentence.
 - **acronyms stay caps** — SLO, AWS, gRPC.
-- avoid Title Case In Buttons. it's `book a call`, not `Book A Call`.
+- avoid Title Case, in buttons and in headlines. it's `book a call`, not `Book A Call`; `Invest in your code for the long term`, not `Invest In Your Code For The Long Term`.
 
 ### punctuation
 
@@ -157,9 +160,9 @@ The voice is the design. Get the writing right and the visuals follow.
 
 ### examples
 
-> ✅ `we build software you can still maintain in five years.`
-> ✅ `your stack has grown faster than your invariants. let's fix that.`
-> ✅ `// note to self: this is the tricky part.`
+> ✅ `We build software you can still maintain in five years.`
+> ✅ `Your stack has grown faster than your invariants. Let's fix that.`
+> ✅ `// Note to self: this is the tricky part.`
 > ❌ `🚀 Robusta Build is a Premier Engineering Solutions Provider!`
 > ❌ `We empower teams to deliver excellence at scale.` *(generic SaaS)*
 > ❌ `BOOK A CALL TODAY` *(shouty title case)*
@@ -297,7 +300,7 @@ The visual language is built from these motifs, CSS classes of `sketch.css` exce
 - **callouts** — `.sk-callout` — speech-bubble framing for emphasized notes.
 - **arrows** — `.sk-arrow-right` — the light pen arrow for copy (`request → queue → worker`).
 - **flows** — `.sk-flow` lays out `.sk-flow-item` columns joined by `.sk-flow-arrow`, a bold marker arrow; `.sk-step` is a numbered disk on the ink stamp, `--primary`, `--secondary` or `--accent` for its fill; `--sk-step` on the row sizes the steps.
-- **console** — `.sk-console` on an `ol` or a `pre` — code on `--brand-primary-deep`, the one dark surface: a hand-cut night sticker on the ink stamp. `.sk-console-line` per command, `.sk-console-cmd` on its `code` after a `›` prompt, `.sk-console-agent` in gold on the agent's `strong`, `.sk-console-note` beside it, under it below 560px of console. Only code goes dark: never a section, a card or a page.
+- **console** — `.sk-console` on an `ol` or a `pre` — code on `--brand-primary-deep`, the one dark surface: a hand-cut night sticker on the ink stamp. `.sk-console-line` per command, `.sk-console-cmd` on its `code` after a `›` prompt, `.sk-console-agent` in gold on the agent's `strong`, `.sk-console-note` beside it, under it below 560px of console. In a `pre`, `.sk-console-key` or a `strong` sets the words to spot in gold. Only code goes dark: never a section, a card or a page.
 - **scribbles** — `.sk-scribble` — pink under-squiggle for emphasized words.
 - **separators** — `.sk-divider` — wavy section breaks.
 - **highlighter washes** — `.highlight-blue/green/pink/yellow` on text spans.
@@ -305,6 +308,9 @@ The visual language is built from these motifs, CSS classes of `sketch.css` exce
 - **tags** — `.sk-tag` — small inline labels.
 - **buttons** — `.sk-btn`, `.sk-btn--primary`, `.sk-btn--ghost`.
 - **inputs** — `.sk-input` inside `.sk-input-wrap`.
+- **banquise bands** — `.sk-floe` between two sections (drawings on an ice floe over water), `.sk-snowline` as a panel's last child (drawings on a snow drift); the drawings come from `assets/decor/`, `--decor-size` sets their height. At most two or three bands per page.
+- **testimonial** — `.sk-testimonial` on a `figure`, with `.sk-testimonial-quote` on its `blockquote`, `.sk-testimonial-author` on an optional `figcaption` and `.sk-testimonial-niktux` on an `img` of `niktux-thinks-centered.webp`, `alt=""`, last. Niktux speaks from a hand-cut card, small in its bottom-right corner; `--niktux-size` sets him, 120px by default, about 100px in a narrow column. Without a name line the words are Niktux's, in Robusta Build's voice; with one, they are that person's, word for word and with their agreement. One per section.
+- **article figures** — `.sk-figure`, with `.sk-figure-head`, `.sk-figure-title`, `.sk-figure-sub`, `.sk-figure-body` and `.sk-figure-source`: the frame of a figure in a blog article, the only rules that read the `--chart-*` tokens. A category apart, used inside an article only.
 
 The marketing sections carry their layout as classes of `sketch.css`, one block per section named after its component in kebab-case: `.sk-hero`, `.sk-site-header`, `.sk-site-footer`, `.sk-services-grid`, `.sk-flow-diagram`, `.sk-questions-list`, `.sk-principles-list`, `.sk-notes-preview`, `.sk-cta`, the home page's `.sk-home-hero` (the building, one floor per product), `.sk-product-doors`, `.sk-library-showcase` and `.sk-workshop`, and `.sk-brand-logo` for the logo. A part is `.sk-<section>__<part>` and a variant `--<modifier>`, as in `.sk-hero__title` or `.sk-services-grid__card--tilt-left`.
 

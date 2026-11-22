@@ -330,7 +330,8 @@
        <li class="sk-console-line"><code class="sk-console-cmd"><strong class="sk-console-agent">epicman</strong> create an epic</code>
          <span class="sk-console-note">writes the epic and its stories</span></li>
      </ol>
-   a plain block of code: <pre class="sk-console">. use it alone, not with .sk-box or .sk-sticker. */
+   a plain block of code: <pre class="sk-console">, the words to spot in .sk-console-key (or strong), gold.
+   use it alone, not with .sk-box or .sk-sticker. */
 .sk-console {
   position: relative;
   z-index: 0; /* its own stacking context: the stamp shows on any background */
@@ -397,8 +398,9 @@ pre.sk-console {
   color: var(--night-mute);
 }
 .sk-console-agent,
-.sk-console-cmd strong {
-  color: var(--brand-secondary); /* gold: the console's one colour */
+.sk-console-key,
+.sk-console strong {
+  color: var(--brand-secondary); /* gold: the console's one colour, for the words to spot */
   font-weight: 600;
 }
 .sk-console-note {
@@ -649,6 +651,230 @@ pre.sk-console {
 
 /* ---------- console on ink: for a ground the deep plum would not stand out from ---------- */
 .sk-console--ink::before { background: var(--ink); }
+
+/* ---------- banquise: bands that close a section or a panel ----------
+   drawings from assets/decor (160-square, one ground line at 92.5% of their height) stand on an
+   ice floe over water (.sk-floe, between sections) or on a snow drift (.sk-snowline, under a panel).
+   --decor-size sets their height; the negative margin puts every ground line on the band.
+   the bands' colors are fixed in their svgs: ice #e8f2fc, water #0b65c2, snow #fbfbf8, ink #1a1a1a. */
+.sk-floe,
+.sk-snowline {
+  --decor-size: 96px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: var(--sp-4);
+  overflow: hidden;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+}
+.sk-floe {
+  padding: var(--sp-5) var(--sp-7) 34px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'><rect y='19' width='120' height='21' fill='%230b65c2'/><path d='M12,31 q7,-4 14,0 M72,34 q7,-4 14,0' fill='none' stroke='%238fbfee' stroke-width='2' stroke-linecap='round'/><path d='M0,6 Q30,2 60,6 T120,6 L120,20 Q90,24 60,20 T0,20 Z' fill='%23e8f2fc'/><path d='M0,13 L120,13' fill='none' stroke='%23bcd8f2' stroke-width='2.5' stroke-dasharray='22 18'/><path d='M0,6 Q30,2 60,6 T120,6' fill='none' stroke='%231a1a1a' stroke-width='3'/><path d='M0,20 Q30,24 60,20 T120,20' fill='none' stroke='%231a1a1a' stroke-width='3'/></svg>");
+  background-size: 120px 40px;
+}
+.sk-snowline {
+  --decor-size: 72px;
+  padding: var(--sp-4) var(--sp-6) 15px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 22'><path d='M0,8 Q25,2 50,8 T100,8 L100,22 L0,22 Z' fill='%23fbfbf8'/><path d='M30,15 q5,-2 10,0 M78,17 q4,-2 8,0' fill='none' stroke='%23dce6f1' stroke-width='2' stroke-linecap='round'/><path d='M0,8 Q25,2 50,8 T100,8' fill='none' stroke='%231a1a1a' stroke-width='2.5'/></svg>");
+  background-size: 100px 22px;
+}
+.sk-floe > img,
+.sk-snowline > img {
+  display: block;
+  flex: none;
+  width: auto;
+  height: var(--decor-size);
+  margin-bottom: calc(var(--decor-size) * -0.075);
+}
+
+/* ---------- testimonial: Niktux speaking from a box ----------
+   a hand-cut card holds what he says; niktux-thinks-centered stands small in its bottom-right corner.
+   the name line is optional.
+     <figure class="sk-testimonial">
+       <blockquote class="sk-testimonial-quote"><p>His words.</p></blockquote>
+       <figcaption class="sk-testimonial-author"><strong>Name</strong> Role, Company</figcaption>   (optional)
+       <img class="sk-testimonial-niktux" src="assets/niktux-thinks-centered.png" alt="">
+     </figure>
+   --niktux-size sets the size of his picture; the text keeps clear of his corner. */
+.sk-testimonial {
+  --niktux-size: 120px;
+  position: relative;
+  z-index: 0; /* its own stacking context: the stamp shows on any background, and Niktux blends into the card's paper */
+  box-sizing: border-box;
+  min-height: calc(var(--niktux-size) * 1.22);
+  margin: 0;
+  padding: var(--sp-6) calc(var(--niktux-size) * 0.82) var(--sp-5) var(--sp-6);
+  transform: rotate(-0.4deg);
+}
+.sk-testimonial::before,
+.sk-testimonial::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' stroke='black' stroke-width='3' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' stroke='black' stroke-width='3' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-testimonial::before { /* the paper, cut by hand, with its pen line */
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%,
+    var(--paper);
+}
+.sk-testimonial::after { /* the same ink stamp as a sticker, cut to the same edge */
+  inset: 4px -4px -4px 4px;
+  z-index: -2;
+  background: var(--ink);
+}
+.sk-testimonial-niktux {
+  position: absolute;
+  right: 0; /* his picture stays inside the card: past its edge the white ground would show */
+  bottom: 0;
+  display: block;
+  width: var(--niktux-size);
+  height: var(--niktux-size);
+  object-fit: contain;
+  mix-blend-mode: multiply; /* his white ground takes the card's paper */
+  filter: brightness(1.02);
+  pointer-events: none;
+}
+.sk-testimonial-quote {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.sk-testimonial-quote::before { /* the quote mark: gold with a purple outline, like the flag, breaking out of the card */
+  content: "\201C";
+  position: absolute;
+  top: -0.36em;
+  left: calc(var(--sp-6) - 0.08em);
+  color: var(--brand-secondary);
+  -webkit-text-stroke: 3px var(--brand-primary);
+  paint-order: stroke fill;
+  font-family: var(--font-sans);
+  font-size: var(--t-display);
+  font-weight: 700;
+  line-height: 1;
+}
+.sk-testimonial-quote p {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--t-lead);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.sk-testimonial-quote p + p { margin-top: var(--sp-3); }
+.sk-testimonial-author { /* optional */
+  display: block;
+  margin-top: var(--sp-3);
+  color: var(--ink-mute);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+.sk-testimonial-author::before { content: "— "; }
+.sk-testimonial-author strong {
+  margin-right: 0.35em;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* =========================================================
+   articles — figures in blog articles
+   a category of its own: the .sk-figure classes, the only rules that read
+   the chart-* tokens. nothing here styles an element outside a .sk-figure.
+   ========================================================= */
+
+/* ---------- figure: the common frame of every article figure ----------
+   a sibling of the testimonial card: paper cut by hand, the pen line, the ink stamp.
+   it stays level (no rotation): an axis and a row of boxes must read straight.
+     <figure class="sk-figure">
+       <figcaption class="sk-figure-head">
+         <p class="sk-figure-title">A sentence that states the finding.</p>
+         <p class="sk-figure-sub">What is shown: unit, scope, period.</p>      (optional)
+       </figcaption>
+       <div class="sk-figure-body" role="img" aria-label="The figure, said in one or two sentences.">
+         <svg>…</svg>
+       </div>
+       <p class="sk-figure-source">Source: where the numbers or the case come from.</p>   (optional)
+     </figure> */
+.sk-figure {
+  position: relative;
+  z-index: 0; /* its own stacking context: the stamp shows on any background */
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(var(--sp-4), 5%, var(--sp-5)); /* 24px in an article column, 16px on a phone */
+  color: var(--chart-text);
+  font-family: var(--font-sans);
+}
+.sk-figure::before,
+.sk-figure::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' stroke='black' stroke-width='3' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' stroke='black' stroke-width='3' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-figure::before { /* the paper, cut by hand, with its pen line */
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%,
+    var(--paper);
+}
+.sk-figure::after { /* the ink stamp, on the frame only: nothing inside a figure is stamped */
+  inset: 4px -4px -4px 4px;
+  z-index: -2;
+  background: var(--ink);
+}
+.sk-figure-head {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.sk-figure-title { /* states the finding: a sentence, with its capital */
+  margin: 0;
+  color: var(--chart-text);
+  font-family: var(--font-sans);
+  font-size: var(--t-h4);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.sk-figure-sub {
+  margin: var(--sp-1) 0 0;
+  color: var(--chart-text-mute);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.sk-figure-body { /* the drawing. text in it inherits 14px, the floor of a figure */
+  margin: var(--sp-5) 0 0;
+  color: var(--chart-text);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 400;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.sk-figure-body > svg {
+  display: block;
+  overflow: visible;
+  fill: var(--chart-text); /* the default of svg text; a shape names its own fill */
+}
+.sk-figure-source {
+  margin: var(--sp-4) 0 0;
+  color: var(--chart-text-mute);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 400;
+  line-height: 1.4;
+}
+/* ---------- end of articles ---------- */
 
 /* =========================================================
    marketing sections — layout

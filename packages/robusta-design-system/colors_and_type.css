@@ -75,6 +75,21 @@
   --border:      var(--ink);
   --border-soft: var(--ink-faint);
 
+  /* -------- articles: the figures of blog articles --------
+     read by the .sk-figure classes of sketch.css only, never outside a figure. */
+  --chart-text:       var(--ink);              /* title, names and values of a figure */
+  --chart-text-mute:  var(--ink-mute);         /* subtitle, source, tick labels; never under 14px */
+  --chart-axis:       var(--ink);              /* the axis line and every box outline, at the pen line */
+  --chart-grid:       var(--ink-faint);        /* gridlines and ticks: decoration, never a value alone */
+  --chart-data:       var(--ink-mute);         /* the neutral series, gray first */
+  --chart-accent:     var(--brand-primary);    /* the one thing the title talks about; one per figure */
+  --chart-accent-alt: var(--brand-secondary);  /* a second highlighted category: a fill inside a chart-axis outline only */
+  --chart-wash:       var(--paper-2);          /* a waiting cell, a quiet zone: inside a chart-axis outline */
+  --chart-alert:      #c2410c;                 /* the error state of a figure only, with a cross or a label; never beside chart-accent */
+  --chart-roughness-frame: 0.8;                /* Rough.js roughness of the boxes and long annotation lines, one stroke */
+  --chart-roughness-data:  0;                  /* data marks are plain svg shapes, never passed through Rough.js */
+  --chart-seed:            7;                  /* Rough.js seed of a figure's first shape, +1 per shape */
+
   /* -------- type families --------
      IBM Plex Sans is the single family for body, headings, UI.
      Caveat is reserved for the logo wordmark and rare hand-drawn accents.
