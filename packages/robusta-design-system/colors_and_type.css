@@ -23,8 +23,8 @@
   --ink-mute:     #6b6b66;   /* secondary captions */
   --ink-faint:    #a8a59a;   /* tertiary, dotted lines */
   --paper-dot:    #dcd9d0;   /* the dots of dotted-grid paper: 1.35:1 on paper, far under any text */
-  --night:        #2a1e36;   /* ink with a drop of plum; the console moved to brand-primary-deep, night read too dark */
-  --night-mute:   #b9adc6;   /* notes and the prompt in the console (6.9:1 on brand-primary-deep); not text on paper (2:1) */
+  --night:        var(--brand-primary-deep);   /* the ground of the console, the one dark surface: plainly plum, the ink stamp shows behind it */
+  --night-mute:   #b9adc6;   /* notes and the prompt in the console (6.9:1 on night); not text on paper (2:1) */
   --night-rule:   #57486a;   /* dashed rules between console lines: decoration only */
 
   /* -------- brand: luxury palette --------

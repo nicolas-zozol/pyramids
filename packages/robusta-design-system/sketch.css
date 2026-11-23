@@ -357,7 +357,7 @@
 }
 .sk-console::before {
   inset: 0;
-  background: var(--brand-primary-deep); /* night read too dark */
+  background: var(--night);
   z-index: -1;
 }
 .sk-console::after {
@@ -525,17 +525,18 @@ pre.sk-console {
 .sk-mark--you { background: var(--brand-secondary); }
 .sk-mark--you::after { content: "?"; }
 
-/* ---------- flag: the stop the reader plants, an ink pole and a gold cloth edged in purple ----------
-   the cloth is caught by the wind and folds once; it does not move. --sk-flag is the height
-   of the pole, the rest follows. its colours are fixed in the svg: ink, gold and purple. */
+/* ---------- flag: the stop the reader plants ----------
+   the flag of the Claude Design system as a class: gold cloth folded once, its shadow in mixes of the plum
+   and the gold, a purple outline, an ink pole. --flag-size sets its height. the colours are fixed in
+   the drawing (gold #ffcc3f, purple #562571, ink #1a1a1a). */
 .sk-flag {
-  --sk-flag: 25px;
+  --flag-size: 64px;
   display: inline-block;
   flex: none;
-  width: calc(var(--sk-flag) * 0.9);
-  height: var(--sk-flag);
+  height: var(--flag-size);
+  aspect-ratio: 262 / 308;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='40 36 262 308'><defs><linearGradient id='fold-shade' gradientUnits='userSpaceOnUse' x1='186' y1='0' x2='252' y2='0'><stop offset='0' stop-color='%23a5735a'/><stop offset='1' stop-color='%23ffcc3f'/></linearGradient></defs><path d='M150,90 Q220,88 289,106 Q282,176 288,247 Q210,224 134,238 L134,180 Z' fill='url(%23fold-shade)'/><path d='M134,196 L182,196 L142,236 L134,238 Z' fill='%2396655e'/><path d='M182,194 L188,194 L188,234 L142,236 Z' fill='%23ffcc3f'/><path d='M143,231 L181,197' fill='none' stroke='%23562571' stroke-width='10' stroke-linecap='round'/><path d='M150,90 Q220,88 289,106 Q282,176 288,247 Q210,224 134,238 L134,180' fill='none' stroke='%23562571' stroke-width='12' stroke-linejoin='round' stroke-linecap='round'/><path d='M72,74 Q128,50 186,68 Q192,128 188,188 Q130,172 72,198 Z' fill='%23ffcc3f' stroke='%23562571' stroke-width='12' stroke-linejoin='round'/><path d='M57,48 L57,334' fill='none' stroke='%231a1a1a' stroke-width='18' stroke-linecap='round'/></svg>") no-repeat center / contain;
   vertical-align: middle;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 30'><defs><linearGradient id='s' gradientUnits='userSpaceOnUse' x1='14.8' y1='0' x2='20.4' y2='0'><stop offset='0' stop-color='%23562571' stop-opacity='.55'/><stop offset='1' stop-color='%23562571' stop-opacity='0'/></linearGradient></defs><g stroke='%23562571' stroke-width='1.5' stroke-linejoin='round'><path d='M10.2,7.4 Q18.4,5.4 25,7.8 Q23.6,13.8 24.8,20 Q17.5,18.2 10.2,19.4 Z' fill='%23ffcc3f'/><path d='M14.8,6.6 L20.4,6.7 L20.4,19.15 L14.8,18.95 Z' fill='url(%23s)' stroke='none'/><path d='M10.2,13.6 L14.8,14.6 L14.8,15 Q12.9,16.6 10.2,19.4 Z' fill='%23562571' fill-opacity='.62' stroke-width='1'/><path d='M3.9,4.6 Q9.2,2.6 14.8,3.4 Q15.8,9.2 14.8,15 Q9.4,13.6 3.9,15.6 Z' fill='%23ffcc3f'/></g><path d='M3.1,1.8 Q2.7,15 3,28.4' fill='none' stroke='%231a1a1a' stroke-width='1.9' stroke-linecap='round'/></svg>") no-repeat center / contain;
 }
 
 /* ---------- file: a small sheet with a folded corner, before the name of a document ---------- */
@@ -2370,7 +2371,7 @@ pre.sk-console {
   height: 22px;
   margin-top: -11px;
 }
-.sk-run-chart__flag { position: absolute; right: 0; bottom: 0; }
+.sk-run-chart__flag { --flag-size: 25px; position: absolute; right: 0; bottom: 0; }
 /* sign: the name of a stop, on a chip above its mark */
 .sk-run-chart__sign {
   position: absolute;
@@ -2775,7 +2776,7 @@ pre.sk-console {
   .sk-run-chart__dot { width: 28px; height: 28px; }
   .sk-run-chart__mark { width: 28px; height: 28px; margin-top: -14px; }
   .sk-run-chart__sign { right: 14px; bottom: 24px; }
-  .sk-run-chart__flag { --sk-flag: 32px; }
+  .sk-run-chart__flag { --flag-size: 32px; }
   .sk-pmf-band__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "say tux" "how run"; gap: var(--sp-7); align-items: start; }
   .sk-pmf-band__say { align-self: center; }
   .sk-pmf-band__mascot { align-self: center; width: min(100%, 24rem); }
