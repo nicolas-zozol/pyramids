@@ -2,7 +2,7 @@
 
 The common frame of every figure in a blog article: a title that states the finding, a line that says what is shown, the drawing, and its source, on a hand-cut card standing on the ink stamp.
 
-**Articles only.** What may be drawn inside the frame, and how (color, line, text), is in the section “Articles — figures in blog articles” (`README.md`).
+**Articles only.** What may be drawn inside the frame, and how (color, line, text), is in the section “Articles — blog articles: the text and the figures” (`README.md`).
 
 - `.sk-figure` is the card: `paper` cut by hand, the 1.5px pen line and the system's 4px ink stamp, like the testimonial. It stays level, without the testimonial's tilt: an axis and a row of boxes must read straight. It takes the width of the article column; leave 4px free on its right and under it for the stamp. Its padding is 24px, 16px on a phone.
 - `.sk-figure-head`, a `figcaption`, holds `.sk-figure-title` (20px in 600) and, optional, `.sk-figure-sub` (16px in `chart-text-mute`).

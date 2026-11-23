@@ -90,16 +90,49 @@ describe('type scale', () => {
     );
   });
 
-  it('is what every font size of the shipped stylesheets reads', () => {
+  it('is what every font size of the shipped stylesheets reads, but an article’s own sizes and the relative ones', () => {
     const sizes = [...allCss.matchAll(/font-size\s*:\s*([^;]+);/g)].map(
       ([, value]) => value.trim(),
     );
     assert.ok(sizes.length > 0);
     assert.deepEqual(
-      sizes.filter((value) => !/^var\(--t-[a-z0-9]+\)$/.test(value)),
+      sizes.filter(
+        (value) =>
+          !/^var\(--(t-[a-z0-9]+|article-[a-z0-9-]+-size)\)$/.test(value) &&
+          !/^(inherit|[\d.]+em)$/.test(value),
+      ),
       [],
     );
-    assert.doesNotMatch(allCss, /(^|[\s;{])font\s*:/);
+    const shorthands = [
+      ...allCss.matchAll(/(?:^|[\s;{])font\s*:\s*([^;]+);/g),
+    ].map(([, value]) => value.trim());
+    assert.deepEqual(
+      shorthands.filter((value) => value !== 'inherit'),
+      [],
+    );
+  });
+});
+
+describe('article tokens', () => {
+  const rules = [
+    ...sketch
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+  ];
+
+  it('are read by .sk-article rules only', () => {
+    const readers = rules.filter(([, , body]) => /var\(--article-/.test(body));
+    assert.ok(readers.length > 0);
+    assert.deepEqual(
+      readers
+        .map(([, selectors]) => selectors.trim())
+        .filter((selectors) =>
+          selectors
+            .split(',')
+            .some((selector) => !selector.includes('.sk-article')),
+        ),
+      [],
+    );
   });
 });
 

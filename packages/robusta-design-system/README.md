@@ -32,7 +32,7 @@ import '@robusta/pyramids-design-system/sketch.css';
 
 The robusta site links them from the head of its root route, `apps/robusta-build/src/routes/__root.tsx`.
 
-`colors_and_type.css` defines the CSS variables (`--paper`, `--ink`, `--font-sans`, `--t-h1`, …) and loads no font: the header of that file says how a consumer supplies the faces. `fonts.css`, linked before it, is the Google Fonts delivery for a consumer with no build step. `sketch.css` defines the hand-drawn primitives (`.sk-box`, `.sk-btn`, `.sk-callout`, `.sk-arrow-right`, …) and the layout of the marketing sections, and depends on those variables.
+`colors_and_type.css` defines the CSS variables (`--paper`, `--ink`, `--font-sans`, `--t-h1`, …) and loads no font: the header of that file says how a consumer supplies the faces. `fonts.css`, linked before it, is the Google Fonts delivery for a consumer with no build step, IBM Plex Sans with its italic in 400 and 600. `sketch.css` defines the hand-drawn primitives (`.sk-box`, `.sk-btn`, `.sk-callout`, `.sk-arrow-right`, …) and the layout of the marketing sections, and depends on those variables.
 
 ## Import — assets
 
@@ -115,7 +115,7 @@ colors_and_type.css        — css vars: color, type scale, semantic styles, pap
 sketch.css                 — hand-drawn primitives, marketing section layout, breakpoints
 
 assets/                    — mascot and wordmark, listed under Import — assets
-articles/                  — the rules of the figures of blog articles, and one guideline per figure
+articles/                  — the rules of blog articles, their text and their figures, and one guideline per piece
 
 ui_kits/
   marketing/
@@ -311,6 +311,7 @@ The visual language is built from these motifs, CSS classes of `sketch.css` exce
 - **inputs** — `.sk-input` inside `.sk-input-wrap`.
 - **banquise bands** — `.sk-floe` between two sections (drawings on an ice floe over water), `.sk-snowline` as a panel's last child (drawings on a snow drift); the drawings come from `assets/decor/`, `--decor-size` sets their height. At most two or three bands per page.
 - **testimonial** — `.sk-testimonial` on a `figure`, with `.sk-testimonial-quote` on its `blockquote`, `.sk-testimonial-author` on an optional `figcaption` and `.sk-testimonial-niktux` on an `img` of `niktux-thinks-centered.webp`, `alt=""`, last. Niktux speaks from a hand-cut card, small in its bottom-right corner; `--niktux-size` sets him, 120px by default, about 100px in a narrow column. Without a name line the words are Niktux's, in Robusta Build's voice; with one, they are that person's, word for word and with their agreement. One per section.
+- **article** — `.sk-article` on the `article` of a blog article written in Markdown: the column (`--article-wide`, 720px) and its text on the measure (`--article-measure`, 640px), at 18px. It styles the bare elements of its direct children, so the rendered HTML needs no class; `.sk-article-lede` and `.sk-article-meta` mark the standfirst and the meta line, `.sk-article-wide` gives the wide column to anything else than a figure, a console or a testimonial. The only rules that read the `--article-*` tokens, used inside an article only. Rules and sizes: `articles/README.md` and `articles/Article.md`.
 - **article figures** — `.sk-figure`, with `.sk-figure-head`, `.sk-figure-title`, `.sk-figure-sub`, `.sk-figure-body` and `.sk-figure-source`: the frame of a figure in a blog article, the only rules that read the `--chart-*` tokens. A category apart, used inside an article only.
 
 The marketing sections carry their layout as classes of `sketch.css`, one block per section named after its component in kebab-case: `.sk-hero`, `.sk-site-header`, `.sk-site-footer`, `.sk-services-grid`, `.sk-flow-diagram`, `.sk-questions-list`, `.sk-principles-list`, `.sk-notes-preview`, `.sk-cta`, the home page's `.sk-home-hero` (the building, one floor per product), `.sk-product-doors`, `.sk-library-showcase` and `.sk-workshop`, and `.sk-brand-logo` for the logo. A part is `.sk-<section>__<part>` and a variant `--<modifier>`, as in `.sk-hero__title` or `.sk-services-grid__card--tilt-left`.

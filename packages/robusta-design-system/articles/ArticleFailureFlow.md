@@ -2,7 +2,7 @@
 
 The steps of a pipeline in a row, the typical failure under each, and one failure in the accent: where a chain breaks, and which break the article is about.
 
-**Articles only.** It is drawn inside the `ArticleFigure` frame and follows the section “Articles — figures in blog articles” (`README.md`). The reference drawing is the ArticleFailureFlow card of the Claude Design design system: D3 computes the positions, Rough.js draws the boxes, and the script takes every color from the `chart-*` tokens. The system does not ship those two libraries; the preview loads them for itself.
+**Articles only.** It is drawn inside the `ArticleFigure` frame and follows the section “Articles — blog articles: the text and the figures” (`README.md`). The reference drawing is the ArticleFailureFlow card of the Claude Design design system: D3 computes the positions, Rough.js draws the boxes, and the script takes every color from the `chart-*` tokens. The system does not ship those two libraries; the preview loads them for itself.
 
 ## Data
 

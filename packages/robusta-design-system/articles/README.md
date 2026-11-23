@@ -1,21 +1,49 @@
-# Articles — figures in blog articles
+# Articles — blog articles: the text and the figures
 
-A category of its own: the diagrams and charts of a blog article. Nothing here is used outside an article, and a figure uses nothing from the rest of the system but its paper, its type and its pen line.
+A category of its own: the page of a blog article, its text and its figures. Nothing here is used outside an article, and an article takes little from the rest of the system: its paper, its ink, its pen line, its console for code.
 
 ## What belongs to it
 
-- **This section**: the rules every figure follows.
-- **Guidelines**, one per figure, named `Article…`: `ArticleFigure.md`, the common frame, then one per kind of figure, starting with `ArticleFailureFlow.md`.
-- **Tokens**, all named `chart-…`, in `colors_and_type.css`: nine colors and three numbers for Rough.js.
-- **Classes**, all named `.sk-figure…`, in one block of `sketch.css`.
+- **This section**: the rules an article follows, for its text, then for its figures.
+- **Guidelines**, all named `Article…`: `Article.md`, the column and the text; `ArticleFigure.md`, the common frame of a figure; then one per kind of figure, starting with `ArticleFailureFlow.md`.
+- **Tokens**, in `colors_and_type.css`, named `article-…` for the text (the two widths of the column, the sizes of its text and its line height) and `chart-…` for the figures (nine colors and three numbers for Rough.js).
+- **Classes**, named `.sk-article…` and `.sk-figure…`, in one block of `sketch.css`; the title's size from `sm` up and the table's layout sit in its `sm` query.
 
-Kept apart, both ways: no page, rule or component outside an article figure reads a `chart-*` token or a `.sk-figure` class; and a figure reads no other color than those tokens and `paper`, and takes none of the marketing pieces: no sticker, no numbered step, no floe, no tilt.
+Kept apart, both ways: no page, rule or component outside an article reads an `article-*` or a `chart-*` token, a `.sk-article` or a `.sk-figure` class; and a figure reads no other color than the `chart-*` tokens and `paper`, and takes none of the marketing pieces: no sticker, no numbered step, no floe, no tilt.
 
-## Who draws
+## The text of an article
 
-The application draws its figures itself: D3.js computes, Rough.js gives the hand line, and its own components write the SVG. The system ships neither library. It fixes what they must produce: the tokens, the frame, and a guideline per kind of figure. The reference drawings are the cards of the Claude Design design system; what binds is the guideline and its numbers.
+### The column
 
-## Color
+- **Text keeps to a measure of 640px** (`article-measure`). A line is comfortable between 45 and 75 characters, and WCAG 1.4.8 stops at 80. Measured with IBM Plex Sans, in French and in English: 18px on 640px gives about 77 characters a line. The system's page text, 16px, would give 97 on 720px.
+- **Figures and code take 720px** (`article-wide`), 40px more on each side. 80 columns of code at 14px fit it exactly, and so does a row of four steps in a figure. A frame justifies the wider block: what has no frame, a table, a picture, stays on the measure unless it needs the room.
+- **On a phone nothing shrinks.** The column takes the width there is, about 38 characters a line, and the text stays at 18px. Only the title goes from 40px to 32px.
+
+### The type
+
+- Five sizes, all IBM Plex Sans, each an `article-*` token: the title 40px (32px under `sm`, its own token), the standfirst 22px, an `h2` 28px, an `h3` 22px, the text 18px. Each level is a quarter larger than the one below, or more, so it is seen at a glance and none shouts. The stylesheet reads the tokens: a size changed there changes the article.
+- Text is set at 1.6: a long line needs the room to find the next one. Headings are tighter, 1.15 to 1.3.
+- Left-aligned, never justified; no hyphenation. Headings and the standfirst are balanced over their lines.
+- Emphasis is the true italic and the 600 of the family. Links are `brand-accent` and underlined: color alone does not say “link”.
+
+### The rhythm
+
+- One space between two blocks, 24px. A heading sits close to what it introduces and far from what came before: 64px above an `h2` and 16px under, 48px above an `h3` and 12px under.
+- A figure, a console or a testimonial has 32px above and under it, and its 4px ink stamp.
+- The head of the article, title, standfirst and meta line, is closed by a hand-drawn rule; a break inside the text is a short one.
+
+### Code
+
+- A block of code is the console, on `night`, at 14px: 80 columns to a line, the limit to write code for. Longer lines wrap.
+- Inline code keeps the system's chip, at the size of its line.
+
+## The figures of an article
+
+### Who draws
+
+The application draws its figures itself: D3.js computes, Rough.js gives the hand line, and its own components write the SVG. The system ships neither library. It fixes what they must produce: the tokens, the frame, and a guideline per kind of figure. The reference drawings are the cards of the Claude Design design system, each loading the two libraries from a CDN for itself alone; what binds is the guideline and its numbers.
+
+### Color
 
 - **Gray first.** `chart-data` and `chart-text-mute` carry everything the title does not talk about.
 - **One accent per figure.** `chart-accent`, the purple, goes on the one thing the title talks about: a series, a step, a label. `chart-accent-alt`, the gold, is for the rare figure whose title compares two things.
@@ -24,7 +52,7 @@ The application draws its figures itself: D3.js computes, Rough.js gives the han
 - **Fills that need an outline.** The gold (1.4:1 on `paper`) and `chart-wash` (1.1:1) are fills, always inside a `chart-axis` outline: never a line, a point or text. `chart-grid` (2.3:1) is for gridlines and ticks, never for text.
 - By name, never by value: `fill="var(--chart-accent)"`. No hex in a figure, no gradient, no shadow, no opacity.
 
-## Line
+### Line
 
 - **What wobbles.** Boxes, and annotation lines of 48px or more, drawn with Rough.js as one stroke at the pen line: `roughness` from `chart-roughness-frame`, `bowing` 1, `strokeWidth` 1.5, `disableMultiStroke`, `preserveVertices`, fills solid (`fillStyle: "solid"`, never hachure). Rough's own defaults, two strokes at roughness 1, read twice as heavy as the system's pen line. A solid fill may miss its outline by a pixel, like a marker: leave it.
 - **What stays straight.** Arrows: the system's marker arrow, a 3px shaft and a solid head, as `.sk-flow-arrow`. Lines under 48px: Rough's wobble does not scale down, and kinks them. And every data mark, lines, points, bars and cells: data is crisp, like code (`chart-roughness-data` is 0).
@@ -32,19 +60,19 @@ The application draws its figures itself: D3.js computes, Rough.js gives the han
 - **The stamp is the frame's.** The figure's card stands on the 4px ink stamp; nothing inside a figure is stamped.
 - **No motion.** A figure does not animate.
 
-## Text
+### Text in a figure
 
 - Nothing under 14px, at any width: names in 600, notes and ticks in `chart-text-mute`.
 - Draw the `svg` at the width of its container, in pixels, and draw it again when that width changes. Never scale it down with a `viewBox`: its text shrinks with it, and a 14px label drawn for 720px renders at 7px on a phone. When a row no longer fits, the figure stacks.
 - The title states the finding, as a sentence with its capital. Names and captions inside the drawing may stay lowercase.
 - Figures of numbers use tabular figures; the frame sets them.
 
-## For a reader who does not see the drawing
+### For a reader who does not see the drawing
 
 - The title and the source are text in the page, not in the `svg`.
 - The drawing has `role="img"` and an `aria-label` that says it in one or two sentences: what is shown, then what to notice. A chart also gives its numbers as a table.
 
-## Before a figure ships
+### Before a figure ships
 
 - Look at it at 720px and at 328px: no text under 14px, nothing cut, no label over another.
 - One accent, or the alert; every state with its glyph; every gold or wash fill inside its outline.

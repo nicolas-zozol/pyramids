@@ -783,10 +783,276 @@ pre.sk-console {
 }
 
 /* =========================================================
-   articles — figures in blog articles
-   a category of its own: the .sk-figure classes, the only rules that read
-   the chart-* tokens. nothing here styles an element outside a .sk-figure.
+   articles — blog articles: the text and the figures
+   a category of its own (rules: articles/README.md): the .sk-article classes,
+   the only rules that read the article-* tokens, and the .sk-figure classes,
+   the only rules that read the chart-* tokens. nothing here styles an element
+   outside a .sk-article or a .sk-figure.
    ========================================================= */
+
+/* ---------- article: the column and the text of a blog article ----------
+   the wrapper of an article written in Markdown: the bare elements inside it are styled, so its
+   html needs no class but these three.
+     <article class="sk-article" lang="en">
+       <h1>The title of the article.</h1>
+       <p class="sk-article-lede">What the article shows, in two or three lines.</p>
+       <p class="sk-article-meta">Robusta Build · 12 min read · November 2026</p>
+       <h2>…</h2> <p>…</p> <ul>…</ul> <blockquote>…</blockquote> <table>…</table>
+       <pre class="sk-console"><code>…</code></pre>
+       <figure class="sk-figure">…</figure>
+     </article>
+   text keeps to the measure (--article-measure); figures, code blocks and testimonials take the
+   wide column (--article-wide), as does anything given .sk-article-wide. under that width
+   everything takes the room there is: the page gives the side gutters. mobile first: the base
+   rules are the phone's, the sm query restores the title's size and the table's layout. */
+.sk-article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(var(--article-measure), 100%) minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--article-wide);
+  margin-inline: auto;
+  color: var(--fg-2);
+  font-family: var(--font-sans);
+  font-size: var(--article-body-size);
+  font-weight: 400;
+  line-height: var(--article-body-leading);
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+.sk-article > * { /* one rhythm: each block sets the space above itself */
+  grid-column: 2;
+  min-width: 0;
+  margin: var(--sp-5) 0 0;
+}
+.sk-article > :first-child { margin-top: 0; }
+
+/* the head of the article: title, standfirst, meta line, closed by the hand-drawn rule */
+.sk-article > h1 {
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-size: var(--article-title-phone-size); /* --article-title-size from sm */
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  text-wrap: balance;
+}
+.sk-article > .sk-article-lede {
+  margin-top: var(--sp-4);
+  color: var(--fg-2);
+  font-size: var(--article-lede-size);
+  font-weight: 400;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.sk-article > .sk-article-meta {
+  margin-top: var(--sp-4);
+  padding-bottom: var(--sp-6);
+  color: var(--fg-3);
+  font-size: var(--t-small);
+  line-height: 1.4;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'><path d='M2,7 Q15,3 30,7 T60,7 T90,8 T120,6 T150,7 T180,7 T198,7' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat left bottom / 100% 14px;
+}
+.sk-article > .sk-article-meta + * { margin-top: var(--sp-6); }
+
+/* running text */
+.sk-article > p,
+.sk-article > ul:not([class]),
+.sk-article > ol:not([class]),
+.sk-article > blockquote {
+  color: var(--fg-2);
+  font: inherit;
+  text-wrap: pretty;
+}
+.sk-article > h2,
+.sk-article > h3,
+.sk-article > h4 {
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-wrap: balance;
+  scroll-margin-top: var(--sp-5);
+}
+.sk-article > h2 {
+  margin-top: var(--sp-8);
+  font-size: var(--article-h2-size);
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+.sk-article > h3 {
+  margin-top: var(--sp-7);
+  font-size: var(--article-h3-size);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.sk-article > h4 { /* rare: a run of 600 at the size of the text */
+  margin-top: var(--sp-6);
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+}
+/* a heading holds on to what it introduces */
+.sk-article > h2 + * { margin-top: var(--sp-4); }
+.sk-article > h3 + *,
+.sk-article > h4 + * { margin-top: var(--sp-3); }
+.sk-article > h2 + h3 { margin-top: var(--sp-5); }
+
+/* lists: a dash, as in handwritten notes; numbers in 600 */
+.sk-article > ul:not([class]),
+.sk-article > ol:not([class]),
+.sk-article > :is(ul, ol):not([class]) :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.sk-article > ul:not([class]),
+.sk-article > :is(ul, ol):not([class]) ul { list-style-type: "\2013\00a0\00a0"; }
+.sk-article > :is(ul, ol):not([class]) li + li { margin-top: var(--sp-2); }
+.sk-article > :is(ul, ol):not([class]) :is(ul, ol) { margin: var(--sp-2) 0 0; }
+.sk-article > :is(ul, ol):not([class]) li::marker { color: var(--fg-3); }
+.sk-article > :is(ul, ol):not([class]) ol > li::marker,
+.sk-article > ol:not([class]) > li::marker {
+  color: var(--fg-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sk-article > :is(ul, ol):not([class]) li > p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.sk-article > :is(ul, ol):not([class]) li > p + p { margin-top: var(--sp-3); }
+
+/* a quotation: the pen line down its left side */
+.sk-article > blockquote {
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-5);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'><path d='M3.4,0.5 Q2,50 3,99.5' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat left top / 6px 100%;
+}
+.sk-article > blockquote > p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.sk-article > blockquote > p + p { margin-top: var(--sp-3); }
+.sk-article > blockquote > :is(footer, cite) { /* who said it */
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--fg-3);
+  font-size: var(--t-small);
+  font-style: normal;
+  line-height: 1.4;
+}
+
+/* inline text. zero specificity: inside a console, a figure or a testimonial, their own rules win */
+:where(.sk-article) a {
+  color: var(--brand-accent);
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke-thin);
+  text-underline-offset: 0.18em;
+}
+:where(.sk-article) a:hover { color: var(--brand-accent-deep); }
+:where(.sk-article) a:focus-visible {
+  outline: var(--stroke) dashed var(--brand-accent);
+  outline-offset: 2px;
+}
+:where(.sk-article) strong {
+  color: var(--fg-1);
+  font-weight: 600;
+}
+:where(.sk-article) em { font-style: italic; }
+:where(.sk-article) mark { /* the gold highlighter, as .highlight-yellow */
+  padding: 0 2px;
+  background: linear-gradient(transparent 55%, var(--brand-secondary-soft) 55%);
+  color: inherit;
+}
+:where(.sk-article) code { /* inline code follows the size of its line */
+  padding: 1px 5px;
+  font-size: 0.89em;
+}
+
+/* what takes the wide column: figures, code, testimonials, and anything given .sk-article-wide */
+.sk-article > .sk-figure,
+.sk-article > pre,
+.sk-article > .sk-console,
+.sk-article > .sk-testimonial,
+.sk-article > .sk-article-wide {
+  grid-column: 1 / -1;
+  margin-top: var(--sp-6);
+}
+.sk-article > :is(.sk-figure, pre, .sk-console, .sk-testimonial, .sk-article-wide) + :not(h2, h3, h4) { margin-top: var(--sp-6); }
+
+/* code blocks: the console, at 14px so that 80 columns fit the wide column */
+.sk-article > pre.sk-console {
+  padding-right: var(--sp-5);
+  font-size: var(--t-code);
+  line-height: 1.55;
+}
+.sk-article > pre.sk-console code { font-size: inherit; }
+.sk-article > pre:not(.sk-console) { /* a block that missed its class: still night, never paper */
+  border: none;
+  border-radius: 0;
+  background: var(--night);
+  color: var(--paper);
+}
+.sk-article > pre:not(.sk-console) code {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* tables: the pen line under the head, dashed rules between the rows */
+.sk-article > table { /* on a phone: columns of equal width, long words hyphenated (the article has its lang) */
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--fg-2);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+}
+.sk-article > table th {
+  padding: 0 var(--sp-3) var(--sp-2) 0;
+  hyphens: auto;
+  border-bottom: var(--stroke-thin) solid var(--ink);
+  color: var(--fg-1);
+  font-weight: 600;
+  text-align: left;
+  vertical-align: bottom;
+}
+.sk-article > table td {
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+  hyphens: auto;
+  border-bottom: var(--stroke-thin) dashed var(--border-soft);
+  vertical-align: top;
+}
+.sk-article > table tr:last-child > td { border-bottom: none; }
+.sk-article > table :is(th, td):last-child { padding-right: 0; }
+
+/* pictures, and their caption */
+.sk-article > p > img,
+.sk-article > img,
+.sk-article > figure:not([class]) > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.sk-article > figure:not([class]) > figcaption {
+  margin-top: var(--sp-2);
+  color: var(--fg-3);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+
+/* a break in the text: a short hand-drawn rule */
+.sk-article > hr {
+  justify-self: center;
+  width: 120px;
+  height: 14px;
+  margin-top: var(--sp-7);
+  border: 0;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'><path d='M2,7 Q15,3 30,7 T60,7 T90,8 T120,6 T150,7 T180,7 T198,7' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-article > hr + * { margin-top: var(--sp-7); }
 
 /* ---------- figure: the common frame of every article figure ----------
    a sibling of the testimonial card: paper cut by hand, the pen line, the ink stamp.
@@ -2704,6 +2970,9 @@ pre.sk-console {
   .sk-run-chart__card { padding: var(--sp-6) var(--sp-5); }
   .sk-pmf-band__grid { padding: var(--sp-8) max(var(--sp-5), calc(50% - 640px + var(--sp-5))) 0; }
   .sk-pmf-band__credit { padding: var(--sp-6) max(var(--sp-5), calc(50% - 640px + var(--sp-5))) var(--sp-8); }
+  .sk-article > h1 { font-size: var(--article-title-size); }
+  .sk-article > table { table-layout: auto; }
+  .sk-article > table :is(th, td) { padding-right: var(--sp-4); hyphens: manual; }
 }
 
 /* -------- md — the horizontal padding reaches its full width and the

@@ -90,6 +90,20 @@
   --chart-roughness-data:  0;                  /* data marks are plain svg shapes, never passed through Rough.js */
   --chart-seed:            7;                  /* Rough.js seed of a figure's first shape, +1 per shape */
 
+  /* -------- articles: the text of blog articles --------
+     read by the .sk-article classes of sketch.css only, never outside an article. fixed sizes,
+     not the fluid --t-* steps: an article is read for minutes, and on a phone the column
+     narrows, the type does not. */
+  --article-measure:          640px;  /* the width of the text: about 77 characters a line at 18px */
+  --article-wide:             720px;  /* the column, and what breaks out of the text: figures, code, testimonials */
+  --article-title-size:       40px;   /* the h1, from sm */
+  --article-title-phone-size: 32px;   /* the h1 under sm */
+  --article-lede-size:        22px;   /* the standfirst, .sk-article-lede */
+  --article-h2-size:          28px;
+  --article-h3-size:          22px;
+  --article-body-size:        18px;   /* running text, lists and quotations; never smaller */
+  --article-body-leading:     1.6;
+
   /* -------- type families --------
      IBM Plex Sans is the single family for body, headings, UI.
      Caveat is reserved for the logo wordmark and rare hand-drawn accents.
