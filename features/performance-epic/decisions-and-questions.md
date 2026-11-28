@@ -44,3 +44,11 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - D8 — atw Gap-IMAGELOADING-1 — image-loading.brainstorm.md — retained: la Proposition, AC-IMAGELOADING-2 reformulé (aucune image de `/rb-compound` en `fetchpriority="high"`, le panneau stonks de `/` le reçoit si Lighthouse le confirme candidat LCP). Set aside: garder une image LCP sur `/rb-compound`, qui n'en a pas. Confidence: high.
 - D9 — atw OQ-PMFBACKGROUND-1 — pmf-background.brainstorm.md — retained: la Proposition, la marge « inchangé » du score et du LCP est l'écart entre passes de la baseline du README, sur les trois Locales. Set aside: un seuil fixe arbitraire. Confidence: medium.
 - storyman update avec brainstorm : image-loading 5 AC, pmf-background 6 AC ; tout replié, aucune entrée nouvelle.
+
+## D10 : designs du batch B2
+
+- designman pmf-background : DRAFT, 9 R-, 6 AC cités. OQ-PMFBACKGROUND-2 (preuve de la version du canvas par empreintes, sinon diff contre HEAD limité à la partie 4) signée `lgtm (designman)`, `decide`.
+- D11 — atw Gap-PMFBACKGROUND-1 — pmf-background.design.md — retained: la Proposition, marge « inchangé » de 1 point de score et 75 ms de LCP sur les médianes, les écarts entre Locales de la baseline. Set aside: une marge tirée d'un écart entre passes que la mesure n'imprime pas. Confidence: medium.
+- designman image-loading : DRAFT, 11 R-, 5 AC cités. OQ-IMAGELOADING-2 (cwebp q85, alpha sans perte) signée `lgtm (designman)`, `decide`.
+- D12 — atw Gap-IMAGELOADING-1 — image-loading.design.md — retained: deux tailles par `srcset`/`sizes`, le 720 gardé à son chemin, un 560 ajouté ; le mobile tient le ratio d'AC-IMAGELOADING-3, l'écran 2x large ne perd pas en netteté. Set aside: la Proposition, un seul fichier 560 affiché sur 768 px en 2x large (0.73x). Confidence: medium.
+- D13 — atw Gap-IMAGELOADING-3 — image-loading.design.md — retained: la Proposition, `yarn measure` lit la largeur du fichier de `currentSrc` (identique sans `srcset`, la baseline reste comparable). Set aside: un `<picture>` à media query, qui prive un téléphone 3x du 720. Confidence: medium.
