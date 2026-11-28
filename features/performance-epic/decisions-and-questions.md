@@ -72,3 +72,10 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - bsman font-and-asset-weight : OQ-FONTASSETWEIGHT-3 (svgo par `npx`, une fois) signée `lgtm (bsman)`, `decide`. Les fichiers italique et Caveat ne sont déjà pas chargés sur la page RB Compound.
 - bsman css-js-weight : OQ-CSSJSWEIGHT-4 (`rb-compound.css` reste la feuille commune, `rb-compound-sections.css` nouvelle) et 5 (seuil de 100 KB en brut, `index` et `preload-helper` gardés : socle React et routeur) signées `lgtm (bsman)`, `decide`. Gain attendu de la découpe : 5 à 8 KB gzip.
 - storyman update avec brainstorm : font-and-asset-weight 5 AC, css-js-weight 6 AC, tout replié. css-js-weight : AC-1, 2, 5, 6 et la recopie d'AC-3 attendent la réponse de Claude Design.
+
+## D20 : design font-and-asset-weight
+
+- designman : DRAFT, 9 R-, 5 AC cités. OQ-FONTASSETWEIGHT-3 (svgo une décimale, puis l'entier) signée `lgtm (designman)`, `decide`. svgo n'a pas pu tourner sur une copie (permission refusée) : le passage sous 88 Ko reste à prouver à l'implémentation.
+- D21 — atw Gap-FONTASSETWEIGHT-1 — font-and-asset-weight.design.md — retained: la Proposition, l'URL `logo` reste construite de la même façon, seul le hash du fichier change ; AC-FONTASSETWEIGHT-5 à reformuler. Set aside: garder l'URL identique, donc le fichier. Confidence: high.
+- D22 — atw OQ-FONTASSETWEIGHT-2 — font-and-asset-weight.design.md — retained: la Proposition, précharger IBM Plex Sans normal seul, depuis la route racine. Set aside: précharger aussi IBM Plex Mono sur la page RB Compound. Confidence: medium.
+- storyman update : AC-FONTASSETWEIGHT-1 et 5 reformulées (D21, D22), phrase `fonts.css` des Boundaries corrigée. designman update : tout replié, AC re-citées. Design APPROVED par boss atw.
