@@ -6,7 +6,7 @@ date: "2022-01-20"
 image: ./images/ledger-vs-metamask.png
 category: blockchain
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
 translationId: ledger-versus-metamask
 ---

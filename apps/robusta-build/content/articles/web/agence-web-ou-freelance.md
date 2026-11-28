@@ -6,7 +6,7 @@ locale: "fr"
 date: "2026-10-25"
 category: web
 published: false
-author: Nicolas Zozol
+author: Robusta Build
 ---
 
 Un freelance si le projet tient dans les mains d'une personne et que vous voulez parler à celui qui code ; une agence si plusieurs métiers doivent avancer en parallèle.

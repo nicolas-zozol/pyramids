@@ -15,7 +15,7 @@ export function articleData(
     headline: entry.title,
     datePublished: entry.date,
     ...(entry.updated === undefined ? {} : { dateModified: entry.updated }),
-    author: { '@type': 'Person', name: entry.author },
+    author: { '@type': 'Organization', name: entry.author },
     inLanguage: entry.locale,
     ...(coverUrl === undefined ? {} : { image: absoluteUrl(coverUrl) }),
   };

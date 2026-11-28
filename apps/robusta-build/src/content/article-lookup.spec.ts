@@ -13,7 +13,7 @@ describe('findArticle', () => {
 
     expect(entry.path).toBe('privacy/leaving-gmail.md');
     expect(entry.title).toBe('Leaving Gmail');
-    expect(entry.author).toBe('Nicolas Zozol');
+    expect(entry.author).toBe('Robusta Build');
   });
 
   it('reads the slug within its locale, and never across locales', async () => {

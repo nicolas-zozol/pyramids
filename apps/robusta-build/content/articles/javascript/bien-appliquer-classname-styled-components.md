@@ -6,7 +6,7 @@ date: "2020-11-05"
 image: ../images/styled-logo.png
 category: javascript
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 translationId: styled-components
 original:
   locale: "en"

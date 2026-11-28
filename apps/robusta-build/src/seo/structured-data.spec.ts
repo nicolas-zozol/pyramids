@@ -9,7 +9,7 @@ const leavingGmail: ArticleIndexEntry = {
   category: 'privacy',
   title: 'Leaving Gmail',
   date: '2019-05-24',
-  author: 'Nicolas Zozol',
+  author: 'Robusta Build',
   tags: ['web'],
   excerpt: 'GMail was a revolution in 2004.',
 };
@@ -24,7 +24,7 @@ describe('articleData', () => {
       '@type': 'BlogPosting',
       headline: 'Leaving Gmail',
       datePublished: '2019-05-24',
-      author: { '@type': 'Person', name: 'Nicolas Zozol' },
+      author: { '@type': 'Organization', name: 'Robusta Build' },
       inLanguage: 'en',
       image:
         'https://www.robusta.build/article-images/privacy/images/gmail.png',

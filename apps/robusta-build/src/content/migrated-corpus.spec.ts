@@ -162,7 +162,7 @@ describe('the migrated corpus, read through the site’s own declaration', () =>
     const { articles } = await read();
 
     expect([...new Set(articles.map((entry) => entry.author))]).toEqual([
-      'Nicolas Zozol',
+      'Robusta Build',
     ]);
   });
 

@@ -70,7 +70,7 @@ describe('articleHead', () => {
       '@type': 'BlogPosting',
       headline: 'Leaving Gmail',
       datePublished: '2019-05-24',
-      author: { '@type': 'Person', name: 'Nicolas Zozol' },
+      author: { '@type': 'Organization', name: 'Robusta Build' },
       inLanguage: 'en',
       image: `${ORIGIN}/article-images/privacy/images/gmail.png`,
     });

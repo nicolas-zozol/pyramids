@@ -600,7 +600,7 @@ const en: PageCopy = {
       linkedInLabel: 'see my LinkedIn profile',
       fine: 'No form, no newsletter: I read and answer every message myself.',
       mascotAlt:
-        'Niktux, Nicolas as a penguin in glasses and a white hoodie, with handwritten notes around him: Nicolas, 25 years of coding, sees the big picture, flexible frontend, solid foundations',
+        'Niktux, the Robusta Build penguin, in glasses and a white hoodie, with handwritten notes around him: 25 years of coding, sees the big picture, flexible frontend, solid foundations',
     },
   },
   rbCompound: {
@@ -1254,7 +1254,7 @@ const fr: PageCopy = {
       linkedInLabel: 'voir mon profil LinkedIn',
       fine: 'Pas de formulaire ni de newsletter : je lis et je réponds moi-même à chaque message.',
       mascotAlt:
-        'Niktux, Nicolas en pingouin à lunettes et sweat blanc, entouré de notes manuscrites : Nicolas, 25 ans de code, la vue d’ensemble, un frontend souple, des fondations solides',
+        'Niktux, le pingouin de Robusta Build, en lunettes et sweat blanc, entouré de notes manuscrites : 25 ans de code, la vue d’ensemble, un frontend souple, des fondations solides',
     },
   },
   rbCompound: {
@@ -1914,7 +1914,7 @@ const es: PageCopy = {
       linkedInLabel: 'ver mi perfil de LinkedIn',
       fine: 'Sin formulario ni newsletter: leo y respondo yo mismo cada mensaje.',
       mascotAlt:
-        'Niktux, Nicolas como pingüino con gafas y sudadera blanca, rodeado de notas manuscritas: Nicolas, 25 años programando, visión de conjunto, frontend flexible, bases sólidas',
+        'Niktux, el pingüino de Robusta Build, con gafas y sudadera blanca, rodeado de notas manuscritas: 25 años programando, visión de conjunto, frontend flexible, bases sólidas',
     },
   },
   rbCompound: {
@@ -2387,7 +2387,7 @@ const robustaBuildPyramidsConfig: SeoPyramidsConfig = {
     otherLocales: [...urlScheme.otherLocales],
     debugImagePath: false,
     rollSize: ROLL_SIZE,
-    author: 'Nicolas Zozol',
+    author: 'Robusta Build',
   },
   contact: {
     // written in two halves: no bundle carries the address whole for a bot to grep
