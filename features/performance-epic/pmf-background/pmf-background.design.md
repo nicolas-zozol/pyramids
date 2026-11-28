@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** pmf-background
 **Infix:** PMFBACKGROUND
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit 14118d5)
 **Sources:** [story](pmf-background.story.md), [brainstorm](pmf-background.brainstorm.md), [epic](../performance.epic.md), [demande à Claude Design](../prompt-design-pmf-background-2026-11-28.md)
 
 ## Goal

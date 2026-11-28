@@ -34,7 +34,7 @@ Contrainte structurante : `src/styles/rb-compound.css` est la copie verbatim de 
 ## Stories de l'epic
 
 - [performance-baseline](performance-baseline/performance-baseline.story.md) — mesurer la page RB Compound et fixer les budgets (landed)
-- `pmf-background` — remplacer le fond SVG bruité de la bande pmf (story à écrire)
+- [pmf-background](pmf-background/pmf-background.story.md) — remplacer le fond SVG bruité de la bande pmf (submitted)
 - `image-loading` — dimensionner et charger les images au bon moment (story à écrire)
 - `font-and-asset-weight` — polices, wordmark (story à écrire)
 - `css-js-weight` — poids du CSS et du JS de chaque page (story à écrire)
@@ -67,12 +67,13 @@ Les stories ne changent aucune autre API entre l'app et le module.
 ## Fait
 
 - 2026-11-28 : `performance-baseline` livrée et validée (commit 09f8296) : commande de mesure, budgets et première baseline, chiffres dans `apps/robusta-build/README.md` `## Performance`. Lighthouse mobile 88-89 sur les deux CSS (budget 90 manqué). Aucune longue tâche de peinture sur la bande pmf, avec les bruits SVG comme avec la tuile. La tuile ajoute 366 KB d'image (total 458 → 824 KB).
+- 2026-11-28 : `pmf-background` livrée et validée (commit 14118d5) : port de la tuile Claude Design `pmf-dirt.webp`, bande pmf posée sur la tuile prérendue du canvas. Mesure en/fr/es : Lighthouse mobile 88, LCP environ 3306 ms, aucune longue tâche de peinture. Poids d'image 205,7 → 572 KB. AC-2 et le recadrage à 390 px de AC-6 restent à la QA de l'utilisateur.
 
 ## À faire
 
 * Batch B2
-    - [pmf-background](pmf-background/pmf-background.story.md) — story à écrire; demande à Claude Design envoyée et réponse portée dans l'arbre de travail, non commitée : `rb-compound.css` en version canvas `1795867022-5419`, `.rb-pmf` en `background-image: url("assets/pmf-dirt.webp")` (tuile 1280 × 1280, 366 KB, transparente, copiée verbatim dans `src/styles/assets/`); tests et build passent
-    - [image-loading](image-loading/image-loading.story.md) — story à écrire
+    - [image-loading](image-loading/image-loading.story.md) — story à écrire; le poids d'image de la page est passé de 205,7 à 572 KB avec la tuile du fond pmf, ce qui pèse sur son budget
+    - QA utilisateur de `pmf-background` : AC-2 et le recadrage à 390 px de AC-6, laissés à l'utilisateur
 
 * Batch B3
     - [font-and-asset-weight](font-and-asset-weight/font-and-asset-weight.story.md) — story à écrire
@@ -82,6 +83,7 @@ Les stories ne changent aucune autre API entre l'app et le module.
 
 - 2026-11-28 : le fond de la bande pmf change de technique. Une seule tuile prérendue remplace les quatre bruits SVG `feTurbulence`, à l'aspect le plus proche du bruit d'origine. Les SVG ne reviennent que si la mesure innocente le fond (ex-OQ-SITEPERFORMANCE-1).
 - 2026-11-28 : budget de la page RB Compound : Lighthouse mobile, performance de 90 ou plus, et aucune longue tâche de peinture sur la bande pmf au défilement (ex-OQ-SITEPERFORMANCE-2). La baseline mesure 88-89 : le budget de 90 est manqué sur les deux CSS, et reste la cible des stories de correction.
+- 2026-11-28 : le budget de 90 reste manqué après `pmf-background` (88 sur en/fr/es) : le fond pmf n'était pas la cause du score, la cible passe aux stories suivantes.
 - 2026-11-28 : verdicts de `performance-baseline` sur les hypothèses. Fond pmf : non concluant, aucune longue tâche de peinture ni avec les bruits SVG ni avec la tuile, et la tuile coûte 366 KB d'image. Mascotte : non concluant. CSS bloquant : confirmé, FCP de 750 ms. JS statique : écarté, TBT de 0. Polices : confirmées, tout juste au seuil.
 
 ## Hors scope

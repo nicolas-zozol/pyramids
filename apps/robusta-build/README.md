@@ -162,12 +162,13 @@ It prints `seo: 34 pages checked, 33 indexable and all in the sitemap; indexing 
 
 The design system is `@robusta/pyramids-design-system`, the site's only workspace dependency. Per BR-PYRAMID-6 every token the site renders comes from it: the site adds names, never values.
 
-The root route, `src/routes/__root.tsx`, links four stylesheets, and their order is a contract:
+The root route, `src/routes/__root.tsx`, links five stylesheets, and their order is a contract:
 
 1. `src/styles/fonts.css` — the three faces, see Fonts.
 2. `src/styles/globals.css` — the Tailwind 4 entry, run by `@tailwindcss/vite`. Tailwind emits its preflight inside `@layer base`.
 3. `@robusta/pyramids-design-system/colors_and_type.css` — tokens and element rules. These are unlayered, so they win over preflight.
 4. `@robusta/pyramids-design-system/sketch.css` — the `.sk-*` primitives, which read the tokens the previous file defines.
+5. `src/styles/rb-compound.css` — the canvas stylesheet of the RB Compound page, copied verbatim. Its `url("assets/pmf-dirt.webp")` resolves to `src/styles/assets/pmf-dirt.webp`, which Vite hashes under `/assets`.
 
 `globals.css` also holds the token bridge: shadcn's expected names (`--background`, `--primary`, `--destructive` and siblings) aliased onto design-system tokens, `--destructive` onto `--brand-error`. Every entry is an alias; none is a literal.
 
@@ -221,7 +222,7 @@ The long paint tasks are the `Paint`, `RasterTask` and `ImageDecodeTask` events 
 
 ### Baseline
 
-Median of five passes, mobile Lighthouse, 4x CPU slowdown, on the maintainer's machine. Reference is the old CSS (four SVG noises) at `HEAD` 1263a28; current is the working tree on 1263a28, whose `rb-compound.css` carries the `pmf-dirt.webp` tile (uncommitted). Measured 2026-11-28 with the raster-margin window. The three Locales agree within 0.5 KB and 75 ms of LCP; `en`:
+Median of five passes, mobile Lighthouse, 4x CPU slowdown, on the maintainer's machine. Reference is the old CSS (four SVG noises) at `HEAD` 1263a28; current is the working tree on 1263a28, whose `rb-compound.css` carries the `pmf-dirt.webp` tile (committed since in 14118d5). Measured 2026-11-28 with the raster-margin window. The three Locales agree within 0.5 KB and 75 ms of LCP; `en`:
 
 - Score: 88 reference, 88 current (budget 90: missed on all three Locales; `fr` and `es` read 89 on the reference)
 - LCP: 3304 ms reference, 3305 ms current
