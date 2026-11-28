@@ -85,3 +85,10 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - tddman : images sous la ligne de flottaison en `lazy`/`async`, mascotte pmf en `srcset` 560/720, `niktux-gangster-560.webp` (50.6 KB), `yarn measure` lit le fichier de `currentSrc`. 788 tests, 237 tests du design system, lint verts.
 - Lighthouse sur `/` : l'élément LCP est un texte (`figure.sk-testimonial`), aucune image ne reçoit `fetchpriority`.
 - Mesure contre 14118d5 : score 88 → 89, LCP 3306 → 3169 ms, image 572 → 497 KB, mascotte servie 560 pour 478 (ratio 1.17, écarté). Budget de 90 toujours manqué.
+
+## D24 : design css-js-weight
+
+- designman : DRAFT, 21 R-, 6 AC cités. R-01 à 42 livrables sans Claude Design (prompt, contrôle `dist/client` dans la build, test des liens de route, causes des scripts dans le README) ; R-61 à 83 attendent la réponse du canvas.
+- D25 — atw Gap-CSSJSWEIGHT-1 — css-js-weight.design.md — retained: la Proposition, garder `index` et `preload-helper` avec la cause que les chunks montrent (React, TanStack Router, runtime Start, texte des pages et en-tête) ; sortir le texte des pages devient une autre story, ouverte seulement si 90 reste manqué. Set aside: réduire les scripts dans cette story. Confidence: high.
+- D26 — atw OQ-CSSJSWEIGHT-2 — css-js-weight.design.md — retained: la Proposition, 0,5 KB de marge sur le poids de feuille de la page RB Compound. Set aside: aucune marge. Confidence: medium.
+- storyman update : AC-CSSJSWEIGHT-5 reçoit la marge de 0,5 KB, contexte JS corrigé (D25), plan de doc complété. designman update : tout replié. Design APPROVED par boss atw.
