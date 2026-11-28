@@ -52,3 +52,6 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - designman image-loading : DRAFT, 11 R-, 5 AC cités. OQ-IMAGELOADING-2 (cwebp q85, alpha sans perte) signée `lgtm (designman)`, `decide`.
 - D12 — atw Gap-IMAGELOADING-1 — image-loading.design.md — retained: deux tailles par `srcset`/`sizes`, le 720 gardé à son chemin, un 560 ajouté ; le mobile tient le ratio d'AC-IMAGELOADING-3, l'écran 2x large ne perd pas en netteté. Set aside: la Proposition, un seul fichier 560 affiché sur 768 px en 2x large (0.73x). Confidence: medium.
 - D13 — atw Gap-IMAGELOADING-3 — image-loading.design.md — retained: la Proposition, `yarn measure` lit la largeur du fichier de `currentSrc` (identique sans `srcset`, la baseline reste comparable). Set aside: un `<picture>` à media query, qui prive un téléphone 3x du 720. Confidence: medium.
+- storyman update image-loading : Boundaries et plan de documentation alignés sur D12 et D13 ; AC-IMAGELOADING-3 et 5 reformulées (fichier de `currentSrc`, l'écran 2x large garde le 720).
+- designman update : Gap-IMAGELOADING-3 replié, AC re-citées, `width`/`height` restent 720 (fichier de repli). Design APPROVED par boss atw.
+- pmf-background : design APPROVED par boss atw (6 AC citées, Boundaries non vide).
