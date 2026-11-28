@@ -34,3 +34,13 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - tddman : `yarn measure` (Lighthouse 12.8.2, puppeteer-core 25.19.0), `performance-budgets.json`, 31 tests ; 786 tests et lint verts.
 - Première mesure : les tâches de raster de la bande tombaient 14 à 220 ms avant la marque `pmf-arrival`. Boss a renvoyé le constat à designman (arrivée = entrée dans une marge de raster de deux hauteurs d'écran, OQ-PERFBASELINE-7 `lgtm (designman)`, aucun contrat touché, design reste APPROVED), puis tddman a remesuré. Confidence: high.
 - Résultat : score mobile 88 à 89 sur les deux CSS (budget 90 manqué), aucune longue tâche de peinture sur la bande pmf, ni avec les bruits SVG ni avec la tuile. La tuile ajoute 366 KB d'image (458 → 824 KB). Verdicts : fond pmf et mascotte non concluants, CSS bloquant confirmé (750 ms de FCP), JS statique écarté, polices confirmées de justesse.
+
+## D6 : stories du batch B2
+
+- storyman image-loading : Infix IMAGELOADING, 5 AC. OQ-IMAGELOADING-1 (seule la mascotte pmf est redimensionnée) signée `lgtm (storyman)`, `decide`.
+- storyman pmf-background : Infix PMFBACKGROUND, 5 AC ; la story valide et commite la recopie de Claude Design déjà dans l'arbre.
+- D7 — atw OQ-PMFBACKGROUND-1 — pmf-background.story.md — retained: la Proposition, garder la tuile de 366 KB telle quelle, sans nouvelle demande à Claude Design ; la mesure ne montre aucun gain de peinture à échanger contre ce poids, et le score mobile ne bouge pas. Set aside: demander une tuile plus légère. Confidence: medium.
+- bsman image-loading : OQ-IMAGELOADING-2 et 3 signées `lgtm (bsman)`, `decide` (images de tête de `/` intactes, mascotte pmf livrée à 560 px).
+- D8 — atw Gap-IMAGELOADING-1 — image-loading.brainstorm.md — retained: la Proposition, AC-IMAGELOADING-2 reformulé (aucune image de `/rb-compound` en `fetchpriority="high"`, le panneau stonks de `/` le reçoit si Lighthouse le confirme candidat LCP). Set aside: garder une image LCP sur `/rb-compound`, qui n'en a pas. Confidence: high.
+- D9 — atw OQ-PMFBACKGROUND-1 — pmf-background.brainstorm.md — retained: la Proposition, la marge « inchangé » du score et du LCP est l'écart entre passes de la baseline du README, sur les trois Locales. Set aside: un seuil fixe arbitraire. Confidence: medium.
+- storyman update avec brainstorm : image-loading 5 AC, pmf-background 6 AC ; tout replié, aucune entrée nouvelle.
