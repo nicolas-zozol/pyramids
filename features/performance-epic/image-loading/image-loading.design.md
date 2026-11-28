@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** image-loading
 **Infix:** IMAGELOADING
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit 349b148)
 **Sources:** [story](image-loading.story.md), [brainstorm](image-loading.brainstorm.md), [epic](../performance.epic.md)
 
 ## Goal

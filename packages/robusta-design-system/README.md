@@ -48,6 +48,7 @@ Available assets:
   - `niktux-thinks.webp` — thinking, 720×720
   - `niktux-thinks-centered.webp` — thinking, centred on a white ground, the picture of `.sk-testimonial`, 720×720
   - `niktux-gangster.webp` — Niktux in a suit, aiming a revolver, on a transparent ground, 720×720
+  - `niktux-gangster-560.webp` — the same picture at 560×560, for the smaller `srcset` candidate of the pmf mascot
   - `niktux-stonks.webp` — Niktux in a suit, arms crossed, before a rising gold arrow on a purple grid of figures, 960×720
   - `niktux-presentation.webp` — Nicolas as Niktux, with handwritten notes around him, 720×720
   - `niktux-working-hard.webp` — working hard, 720×720

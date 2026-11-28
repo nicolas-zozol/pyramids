@@ -242,7 +242,24 @@ Verdicts, identical in `en`, `fr` and `es`:
 
 The pmf tile adds 366 KB of image weight and no measurable score or LCP change in `en`; `fr` and `es` lose 1 point and about 70 ms of LCP.
 
-A new measure adds its own block here, labelled with its commit; the figures above stay.
+A new measure adds its own block here, labelled with its commit; earlier blocks stay.
+
+### Image loading (349b148)
+
+Median of five passes, mobile Lighthouse, 4x CPU slowdown, on the maintainer's machine, measured 2026-11-28. Reference is `--css 14118d5`, the pmf-background series; current is 349b148.
+
+- Score: 88 reference, 89 current in `en`, `fr` and `es` (budget 90: still missed)
+- LCP: 3306 ms reference, 3169 ms current
+- CLS: 0.001
+- Long paint tasks on the pmf band: within budget
+- Weight, reference then current: image 572 and 497.2 KB, total 824.7 and 750.1 KB
+- Mascot: 560 px served for 478 displayed, ratio 1.17
+
+Verdict, `en`, `fr` and `es`:
+
+- mascot: dismissed, 1.17 (dismissed below 1.25)
+
+On `/`, the LCP element is the testimonial text, `figure.sk-testimonial`, so no image takes `fetchpriority`.
 
 ## Deployment
 

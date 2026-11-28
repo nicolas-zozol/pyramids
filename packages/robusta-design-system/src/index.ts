@@ -17,6 +17,8 @@
  * Requirements: R-TSIMPORTS-01, R-TSIMPORTS-21, R-TSIMPORTS-61, R-TSIMPORTS-62
  * Design: features/__done/pyramid-v2-epic/__done/drop-section-default-copy/drop-section-default-copy.design.md
  * Requirements: R-SECTIONCOPY-01, R-SECTIONCOPY-02, R-SECTIONCOPY-03, R-SECTIONCOPY-04, R-SECTIONCOPY-05, R-SECTIONCOPY-21, R-SECTIONCOPY-22, R-SECTIONCOPY-23, R-SECTIONCOPY-24
+ * Design: features/performance-epic/image-loading/image-loading.design.md
+ * Requirements: R-IMAGELOADING-41, R-IMAGELOADING-42
  */
 
 export * from './primitives/index.ts';
