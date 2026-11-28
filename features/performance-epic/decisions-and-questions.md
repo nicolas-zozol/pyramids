@@ -60,3 +60,15 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 
 - tddman : story de validation, aucun code. Diff contre HEAD borné à la partie 4 (canvas injoignable, empreintes locales `rb-compound.css` 7aeeb1bf102e, `pmf-dirt.webp` f7906af60ed7). Build vert, tuile émise, 786 tests et lint verts. Mesure : 88, LCP 3306 ms, aucune longue tâche de peinture, dans la marge D11 de la baseline du README.
 - Restent pour Nicolas : AC-PMFBACKGROUND-2 et la couture et le recadrage d'AC-PMFBACKGROUND-6, contrôles visuels ; la passation `prompt-code-pmf-background-2026-11-28.md` n'est pas dans le dépôt.
+
+## D15 : stories du batch B3
+
+- storyman font-and-asset-weight : Infix FONTASSETWEIGHT, 5 AC.
+- D16 — atw OQ-FONTASSETWEIGHT-1 — font-and-asset-weight.story.md — retained: la Proposition, aucune différence visible du wordmark à 389 px en 2x (précision des coordonnées, segments fusionnés, sans retracer). Set aside: un trait simplifié. Confidence: high.
+- D17 — atw OQ-FONTASSETWEIGHT-2 — font-and-asset-weight.story.md — retained: la Proposition, sortir du seuil de 150 Ko. Set aside: descendre sous 75 Ko en sous-ensemblant les polices ou en retirant l'italique. Confidence: medium.
+- storyman css-js-weight : Infix CSSJSWEIGHT, 6 AC. OQ-CSSJSWEIGHT-3 (poids des autres pages vérifié sur `dist/client`) signée `lgtm (storyman)`, `decide`.
+- D18 — atw OQ-CSSJSWEIGHT-1 — css-js-weight.story.md — retained: la Proposition, demander à Claude Design deux feuilles, une commune (en-tête, pied, primitives) et une de sections. Set aside: une feuille par page. Confidence: medium.
+- D19 — atw OQ-CSSJSWEIGHT-2 — css-js-weight.story.md — retained: la Proposition, `sketch.css` scindé seulement si la première découpe laisse le budget de 90 manqué. Set aside: le scinder d'emblée, avec un export public de plus. Confidence: high.
+- bsman font-and-asset-weight : OQ-FONTASSETWEIGHT-3 (svgo par `npx`, une fois) signée `lgtm (bsman)`, `decide`. Les fichiers italique et Caveat ne sont déjà pas chargés sur la page RB Compound.
+- bsman css-js-weight : OQ-CSSJSWEIGHT-4 (`rb-compound.css` reste la feuille commune, `rb-compound-sections.css` nouvelle) et 5 (seuil de 100 KB en brut, `index` et `preload-helper` gardés : socle React et routeur) signées `lgtm (bsman)`, `decide`. Gain attendu de la découpe : 5 à 8 KB gzip.
+- storyman update avec brainstorm : font-and-asset-weight 5 AC, css-js-weight 6 AC, tout replié. css-js-weight : AC-1, 2, 5, 6 et la recopie d'AC-3 attendent la réponse de Claude Design.
