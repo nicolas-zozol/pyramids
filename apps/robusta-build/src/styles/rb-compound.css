@@ -2571,9 +2571,13 @@
    ========================================================= */
 
 /* a pattern interrupt: the page is paper from top to bottom, and this band is a dirty red.
-   two things here are not of the system: the red, and its dirt. the dirt is drawn by svg noise,
-   in four tiles of different sizes so the eye finds no repeat: scratches, a grain, a mottle, stains.
-   it is black only, so under paper-coloured text the contrast can only grow: paper on the bare red
+   two things here are not of the system: the red, and its dirt. the dirt is one prerendered tile,
+   assets/pmf-dirt.webp, black on transparent: scratches, a grain, a mottle, stains. it was drawn once
+   from the four svg noises that stood here, which the browser computed again at every paint.
+   the tile is 1280px square, one pixel per css pixel, and has no seam. only its grain repeats inside it,
+   every 256px, so a band 1280px wide shows no repeat. the red is the background colour: it is there
+   before the tile loads.
+   the dirt is black only, so under paper-coloured text the contrast can only grow: paper on the bare red
    is 6.2:1, and about 7.3:1 on the average of the band. nothing but paper-coloured text and solid
    stickers goes on the red: ink on it is 2.7:1, and gold 4.3:1. text set straight on the red is 16px and more.
    everything else is a token or a primitive. its console is ink, on a paper stamp. */
@@ -2583,12 +2587,8 @@
   --night-mute: var(--ink-faint);
   --night-rule: var(--ink-mute);
   background-color: var(--pmf-red);
-  background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='900'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.3 .0022' numOctaves='3' seed='12' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -10 2.9'/></filter><rect width='520' height='900' filter='url(%23f)' opacity='.55'/></svg>"),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 1.95'/></filter><rect width='256' height='256' filter='url(%23f)' opacity='.55'/></svg>"),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.05'/></filter><rect width='500' height='500' filter='url(%23f)' opacity='.22'/></svg>"),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.0045 .0065' numOctaves='6' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 3.6'/></filter><rect width='1200' height='800' filter='url(%23f)' opacity='.4'/></svg>");
-  background-size: 520px 900px, 256px 256px, 500px 500px, 1200px 800px;
+  background-image: url("assets/pmf-dirt.webp");
+  background-size: 1280px 1280px;
   color: var(--paper);
 }
 /* hazard tape: the band opens and closes on gold and ink stripes */

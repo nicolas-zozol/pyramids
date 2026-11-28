@@ -55,3 +55,8 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - storyman update image-loading : Boundaries et plan de documentation alignés sur D12 et D13 ; AC-IMAGELOADING-3 et 5 reformulées (fichier de `currentSrc`, l'écran 2x large garde le 720).
 - designman update : Gap-IMAGELOADING-3 replié, AC re-citées, `width`/`height` restent 720 (fichier de repli). Design APPROVED par boss atw.
 - pmf-background : design APPROVED par boss atw (6 AC citées, Boundaries non vide).
+
+## D14 : implémentation pmf-background
+
+- tddman : story de validation, aucun code. Diff contre HEAD borné à la partie 4 (canvas injoignable, empreintes locales `rb-compound.css` 7aeeb1bf102e, `pmf-dirt.webp` f7906af60ed7). Build vert, tuile émise, 786 tests et lint verts. Mesure : 88, LCP 3306 ms, aucune longue tâche de peinture, dans la marge D11 de la baseline du README.
+- Restent pour Nicolas : AC-PMFBACKGROUND-2 et la couture et le recadrage d'AC-PMFBACKGROUND-6, contrôles visuels ; la passation `prompt-code-pmf-background-2026-11-28.md` n'est pas dans le dépôt.
