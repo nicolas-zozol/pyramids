@@ -79,3 +79,9 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - D21 — atw Gap-FONTASSETWEIGHT-1 — font-and-asset-weight.design.md — retained: la Proposition, l'URL `logo` reste construite de la même façon, seul le hash du fichier change ; AC-FONTASSETWEIGHT-5 à reformuler. Set aside: garder l'URL identique, donc le fichier. Confidence: high.
 - D22 — atw OQ-FONTASSETWEIGHT-2 — font-and-asset-weight.design.md — retained: la Proposition, précharger IBM Plex Sans normal seul, depuis la route racine. Set aside: précharger aussi IBM Plex Mono sur la page RB Compound. Confidence: medium.
 - storyman update : AC-FONTASSETWEIGHT-1 et 5 reformulées (D21, D22), phrase `fonts.css` des Boundaries corrigée. designman update : tout replié, AC re-citées. Design APPROVED par boss atw.
+
+## D23 : implémentation image-loading
+
+- tddman : images sous la ligne de flottaison en `lazy`/`async`, mascotte pmf en `srcset` 560/720, `niktux-gangster-560.webp` (50.6 KB), `yarn measure` lit le fichier de `currentSrc`. 788 tests, 237 tests du design system, lint verts.
+- Lighthouse sur `/` : l'élément LCP est un texte (`figure.sk-testimonial`), aucune image ne reçoit `fetchpriority`.
+- Mesure contre 14118d5 : score 88 → 89, LCP 3306 → 3169 ms, image 572 → 497 KB, mascotte servie 560 pour 478 (ratio 1.17, écarté). Budget de 90 toujours manqué.

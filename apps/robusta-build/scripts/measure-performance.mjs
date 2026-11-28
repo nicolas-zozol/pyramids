@@ -3,6 +3,8 @@
  * serves both builds locally with gzip, and measures /rb-compound in each
  * Locale (Lighthouse mobile, a scroll trace to the pmf band, the weights).
  *
+ * Design: ./features/performance-epic/image-loading/image-loading.design.md
+ * Requirements: R-IMAGELOADING-82
  * Design: ./features/performance-epic/performance-baseline/performance-baseline.design.md
  * Requirements: R-PERFBASELINE-01, R-PERFBASELINE-02, R-PERFBASELINE-03, R-PERFBASELINE-04, R-PERFBASELINE-05, R-PERFBASELINE-21, R-PERFBASELINE-22, R-PERFBASELINE-23, R-PERFBASELINE-24, R-PERFBASELINE-41, R-PERFBASELINE-43, R-PERFBASELINE-61, R-PERFBASELINE-62, R-PERFBASELINE-63, R-PERFBASELINE-81, R-PERFBASELINE-82
  *
@@ -202,10 +204,16 @@ async function tracePass(puppeteer, url, locale, css) {
     await sleep(1000);
     const trace = JSON.parse(Buffer.from(await page.tracing.stop()).toString('utf8'));
     const images = await page.evaluate((dpr) => {
+      const fileWidth = (img) => {
+        const candidates = img.srcset.split(',').map((entry) => entry.trim().split(/\s+/));
+        const served = candidates.find(([url]) => new URL(url, location.href).href === img.currentSrc);
+        const width = served && /^\d+w$/.test(served[1] ?? '') ? parseInt(served[1], 10) : 0;
+        return width || img.naturalWidth;
+      };
       const read = (selector) => {
         const img = document.querySelector(selector);
         if (!img) return null;
-        return { path: new URL(img.currentSrc || img.src, location.href).pathname, servedPx: img.naturalWidth, displayedPx: img.clientWidth * dpr };
+        return { path: new URL(img.currentSrc || img.src, location.href).pathname, servedPx: fileWidth(img), displayedPx: img.clientWidth * dpr };
       };
       return { mascot: read('.rb-pmf-tux'), wordmark: read('.rb-logo-word') };
     }, EMULATION.deviceScaleFactor);

@@ -312,6 +312,35 @@ describe('the words of the landing page', () => {
     }
   });
 
+  it('load lazily the three images below the fold, keep the two of the hero eager, and preload none of the lazy ones', () => {
+    for (const locale of LOCALES) {
+      const page = pages[locale];
+      const hero = heroOf(page);
+      const lazy = ' loading="lazy" decoding="async"';
+      const tagOf = (src: string) =>
+        [...page.matchAll(/<img\b[^>]*>/g)]
+          .map(([tag]) => tag)
+          .find((tag) => tag.includes(`src="${htmlText(src)}"`)) ?? '';
+
+      for (const src of [
+        presentationMascotSrc,
+        rooftopShotSrcs[0],
+        workingHardMascotSrc,
+      ]) {
+        expect(tagOf(src), locale).toContain(lazy);
+        expect(tagOf(src), locale).toMatch(/\swidth="\d+"\sheight="\d+"/);
+        expect(page, locale).not.toMatch(
+          new RegExp(`<link rel="preload" as="image" href="${htmlText(src)}"`),
+        );
+      }
+      for (const src of [stonksBillboardSrc, testimonialMascotSrc]) {
+        expect(tagOf(src), locale).not.toMatch(/loading=|decoding=/);
+      }
+      expect(page, locale).not.toContain('fetchpriority');
+      expect(hero, locale).not.toContain('loading=');
+    }
+  });
+
   it('open the doors on RB Compound and its small flow, then Rooftop, one screenshot, its sentences one per line and its note in italics', () => {
     for (const locale of LOCALES) {
       const doors = doorsOf(pages[locale]);
@@ -337,7 +366,7 @@ describe('the words of the landing page', () => {
         ),
       );
       expect(compound).toContain(
-        `<img class="rb-flow-mascot" src="${htmlText(workingHardMascotSrc)}" width="720" height="720" alt="${htmlText(flow.mascotAlt)}"/>`,
+        `<img class="rb-flow-mascot" src="${htmlText(workingHardMascotSrc)}" width="720" height="720" loading="lazy" decoding="async" alt="${htmlText(flow.mascotAlt)}"/>`,
       );
       expect(compound).not.toMatch(/[€$£]/);
 
@@ -346,7 +375,7 @@ describe('the words of the landing page', () => {
         `<span class="rb-door-say">${rooftop.say.map(markupOf).join('<br/>')}</span>`,
       );
       expect(roof).toContain(
-        `<span class="rb-shot rb-shot--img rb-shot--whole"><img src="${htmlText(rooftopShotSrcs[0])}" width="964" height="272" alt="${htmlText(rooftop.shotAlt)}"/></span>`,
+        `<span class="rb-shot rb-shot--img rb-shot--whole"><img src="${htmlText(rooftopShotSrcs[0])}" width="964" height="272" loading="lazy" decoding="async" alt="${htmlText(rooftop.shotAlt)}"/></span>`,
       );
       expect(roof).toContain(
         `<span class="rb-door-note"><i>${htmlText(rooftop.note)}</i></span>`,

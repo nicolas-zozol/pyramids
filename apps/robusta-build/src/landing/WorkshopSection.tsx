@@ -22,6 +22,8 @@ export function WorkshopSection({ locale, email }: WorkshopSectionProps) {
               src={presentationMascotSrc}
               width={720}
               height={720}
+              loading="lazy"
+              decoding="async"
               alt={workshop.mascotAlt}
             />
           </div>

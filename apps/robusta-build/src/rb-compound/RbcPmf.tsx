@@ -1,4 +1,4 @@
-import { pmfMascotSrc } from '../design-system/assets.ts';
+import { pmfMascotSrc, pmfMascotSrcSet } from '../design-system/assets.ts';
 import type { PmfCopy } from '../seopyramids.config.ts';
 import { ConsoleLines, Runs, stepTone } from './runs.tsx';
 
@@ -28,8 +28,12 @@ export function RbcPmf({ pmf }: RbcPmfProps) {
           <img
             className="rb-pmf-tux"
             src={pmfMascotSrc}
+            srcSet={pmfMascotSrcSet}
+            sizes="(min-width: 1024px) 24rem, 17rem"
             width="720"
             height="720"
+            loading="lazy"
+            decoding="async"
             alt={pmf.mascotAlt}
           />
 

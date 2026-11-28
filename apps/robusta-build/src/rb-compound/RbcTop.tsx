@@ -111,6 +111,8 @@ export function RbcTop({ copy }: RbcTopProps) {
               src={workingHardMascotSrc}
               width="720"
               height="720"
+              loading="lazy"
+              decoding="async"
               alt={agents.mascotAlt}
             />
             <FlowText {...tddman} />

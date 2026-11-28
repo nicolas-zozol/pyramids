@@ -152,6 +152,8 @@ export function HomeTop({
                 src={rooftopShotSrcs[0]}
                 width={964}
                 height={272}
+                loading="lazy"
+                decoding="async"
                 alt={rooftop.shotAlt}
               />
             </span>
@@ -205,6 +207,8 @@ function MiniFlow({ flow }: { flow: MiniFlowCopy }) {
           src={workingHardMascotSrc}
           width={720}
           height={720}
+          loading="lazy"
+          decoding="async"
           alt={flow.mascotAlt}
         />
         <StepText step={flow.code} />

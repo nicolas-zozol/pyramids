@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Footer, Header } from '../chrome/index.ts';
 import {
   pmfMascotSrc,
+  pmfMascotSrcSet,
   presentationMascotSrc,
   workingHardMascotSrc,
 } from '../design-system/assets.ts';
@@ -313,7 +314,7 @@ describe('the agents and their open questions', () => {
       const section = boardsOf(pages[locale]).agents;
 
       expect(section).toContain(
-        `src="${htmlText(workingHardMascotSrc)}" width="720" height="720" alt="${htmlText(agents.mascotAlt)}"`,
+        `src="${htmlText(workingHardMascotSrc)}" width="720" height="720" loading="lazy" decoding="async" alt="${htmlText(agents.mascotAlt)}"`,
       );
       expect(hrefs(section)).toEqual([code.href]);
     }
@@ -424,6 +425,27 @@ describe('the boss board of the page of RB Compound', () => {
 
       expect(boss, locale).not.toMatch(/accompan|acompa|paid|payant|de pago/i);
       expect(hrefs(boss), locale).toEqual([code.href]);
+    }
+  });
+});
+
+describe('the images of the page of RB Compound', () => {
+  it('serve the pmf mascot in two sizes and load it, with the mascot of the agents, lazily and without preload', () => {
+    for (const locale of LOCALES) {
+      const page = pages[locale];
+      const { pmf } = getPageCopy(locale).rbCompound;
+
+      expect(pmfMascotSrcSet).toMatch(/^\S+ 560w, \S+ 720w$/);
+      expect(pmfMascotSrcSet.split(', ')[1]).toBe(`${pmfMascotSrc} 720w`);
+      expect(boardsOf(page).pmf, locale).toContain(
+        `<img class="rb-pmf-tux" src="${htmlText(pmfMascotSrc)}" srcSet="${htmlText(pmfMascotSrcSet)}" sizes="(min-width: 1024px) 24rem, 17rem" width="720" height="720" loading="lazy" decoding="async" alt="${htmlText(pmf.mascotAlt)}"/>`,
+      );
+      for (const src of [pmfMascotSrc, workingHardMascotSrc]) {
+        expect(page, locale).not.toMatch(
+          new RegExp(`<link rel="preload" as="image" href="${htmlText(src)}"`),
+        );
+      }
+      expect(page, locale).not.toMatch(/fetchpriority/i);
     }
   });
 });
