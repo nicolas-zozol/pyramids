@@ -53,11 +53,14 @@ describe('landingHead', () => {
     ]);
   });
 
-  it('shares no image', () => {
+  it('shares the site’s default image', () => {
     expect(
-      landingHead('en').meta.some(
+      landingHead('en').meta.find(
         (tag) => 'property' in tag && tag.property === 'og:image',
       ),
-    ).toBe(false);
+    ).toEqual({
+      property: 'og:image',
+      content: 'https://www.robusta.build/share-image.jpg',
+    });
   });
 });

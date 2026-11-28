@@ -93,7 +93,7 @@ describe('articleHead', () => {
     });
   });
 
-  it('shares no image and declares no image for an article without cover', async () => {
+  it('shares the site’s default image and declares no image for an article without cover', async () => {
     const page = await articlePage({ locale: 'en', slug: 'leaving-gmail' });
     const coverless: ArticlePage = {
       ...page,
@@ -102,7 +102,9 @@ describe('articleHead', () => {
     };
     const head = articleHead(coverless);
 
-    expect(contentOf(head.meta, 'og:image')).toBeUndefined();
+    expect(contentOf(head.meta, 'og:image')).toBe(
+      'https://www.robusta.build/share-image.jpg',
+    );
     expect(structuredData(head)[0]).not.toHaveProperty('image');
   });
 });

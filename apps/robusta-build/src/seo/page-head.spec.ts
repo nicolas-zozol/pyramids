@@ -58,6 +58,7 @@ describe('pageHead', () => {
       'og:description',
       'og:url',
       'og:locale',
+      'og:image',
     ]);
   });
 
@@ -99,8 +100,10 @@ describe('pageHead', () => {
     ).toBe('article');
   });
 
-  it('shares an image only when the page has one of its own, absolute', () => {
-    expect(metaNamed(pageHead(quitterGmail), 'og:image')).toBeUndefined();
+  it('shares the image of the page, else the site’s default one, absolute', () => {
+    expect(metaNamed(pageHead(quitterGmail), 'og:image')).toBe(
+      'https://www.robusta.build/share-image.jpg',
+    );
     expect(
       metaNamed(
         pageHead({
