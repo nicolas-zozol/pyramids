@@ -6,7 +6,7 @@ date: "2019-05-24"
 image: ./images/gmail.png
 category: privacy
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 translationId: leaving-gmail
 ---
 

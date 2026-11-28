@@ -6,7 +6,7 @@ date: "2021-11-30"
 image: ./images/aave-small.png
 category: blockchain
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
 translationId: yield-farming
 original:

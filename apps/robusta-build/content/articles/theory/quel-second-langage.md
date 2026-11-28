@@ -6,7 +6,7 @@ date: "2020-12-13"
 image: ./images/all-languages-2021-small.png
 category: theory
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
 ---
 

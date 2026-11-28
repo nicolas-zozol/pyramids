@@ -6,7 +6,7 @@ date: '2021-05-23'
 image: ../images/stop.png
 category: typescript
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
 translationId: completes-with
 original:

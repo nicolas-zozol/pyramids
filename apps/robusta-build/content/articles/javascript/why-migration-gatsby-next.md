@@ -6,7 +6,7 @@ date: "2021-11-08"
 image: ./images/promo-gatsby-vs-next.png
 category: javascript
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
 translationId: gatsby-to-nextjs
 original:

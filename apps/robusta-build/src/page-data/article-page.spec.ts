@@ -16,7 +16,7 @@ describe('articlePage', () => {
     const page = await articlePage({ locale: 'en', slug: YIELD_EN });
 
     expect(page.article.title).toBe('The source of Yield Farming profits');
-    expect(page.article.author).toBe('Nicolas Zozol');
+    expect(page.article.author).toBe('Robusta Build');
     expect(page.html).toContain('<p>');
   });
 

@@ -6,7 +6,7 @@ date: "2021-12-13"
 image: ./images/ganache-cli.png
 category: blockchain
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
 translationId: start-coding-blockchain
 original:
