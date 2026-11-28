@@ -20,3 +20,11 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - storyman : story performance-baseline, Infix PERFBASELINE, 6 AC. OQ-PERFBASELINE-1 et 2 signées `lgtm (storyman)`, triées `decide`, ne contredisent aucun AC.
 - bsman : OQ-PERFBASELINE-3 à 8 signées `lgtm (bsman)`, triées `decide` (worktree temporaire pour l'ancien CSS, définition d'une longue tâche de peinture, `puppeteer-core`, fichier de budgets, serveur gzip). Aucune entrée `ask`.
 - storyman update avec brainstorm : tout replié, aucune entrée nouvelle.
+
+## D2 : design performance-baseline
+
+- designman : DRAFT, 22 R-, 6 AC cités. OQ-PERFBASELINE-3 à 5 signées `lgtm (designman)`, triées `decide`, ne contredisent aucun AC.
+- D3 — atw Gap-PERFBASELINE-1 — performance-baseline.design.md — retained: Lighthouse 12.8.2 (engines `>=18.16`) et puppeteer-core 25.19.0 (`>=22.12`) sur Node 22.18, le plancher Node du projet ne bouge pas. Set aside: Lighthouse 13.6.0 avec Node 22.19 exigé. Confidence: medium.
+- D4 — atw OQ-PERFBASELINE-2 — performance-baseline.design.md — retained: la Proposition (seuils confirmé / écarté par hypothèse, réglables dans le fichier de budgets). Set aside: aucun autre jeu de seuils. Confidence: medium.
+- `CLAUDE.md` racine modifié pendant le run par un autre processus : ni lu comme entrée, ni commité.
+- designman update : tout replié ; OQ-PERFBASELINE-6 (Lighthouse se connecte à Chrome par le port de débogage) née du repli, signée `lgtm (designman)`, `decide`. Design APPROVED par boss atw : 6 AC cités mot pour mot, Boundaries non vide.
