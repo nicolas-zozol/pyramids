@@ -11,9 +11,9 @@ En tant que visiteur de robusta.build, je veux que la page RB Compound s'affiche
 
 ## Contexte & architecture cible
 
-Constat de départ : la page `/rb-compound` (et ses versions `/fr`, `/es`) rame, surtout à l'arrivée sur la bande pmf. Aucune mesure n'existe encore : les causes ci-dessous sont des hypothèses lues dans le code et dans `dist/client`, à confirmer par la story de mesure avant toute correction.
+Constat de départ : la page `/rb-compound` (et ses versions `/fr`, `/es`) rame, surtout à l'arrivée sur la bande pmf. La story `performance-baseline` a mesuré la page (chiffres dans `apps/robusta-build/README.md`, `## Performance`) ; les verdicts figurent dans les décisions structurantes.
 
-Hypothèses, par poids supposé :
+Hypothèses de départ, par poids supposé :
 
 - Le fond de la bande pmf n'est pas une image : `.rb-pmf` empile quatre tuiles SVG en data URI, chacune un `feTurbulence` (`stitchTiles`), dont une de 1200 × 800 à 6 octaves. Le navigateur les rastérise sur le processeur à la première peinture de la bande, et à chaque repeinture ou redimensionnement. C'est la cause la plus probable du « chargement » du fond.
 - La mascotte `niktux-gangster.webp` (76 KB, 720 × 720) s'affiche à 17 rem au plus : un fichier deux à trois fois trop grand. Aucune image du site ne porte `loading="lazy"`, `decoding="async"` ni `fetchpriority` (seul `ArticleView` en pose).
@@ -33,9 +33,7 @@ Contrainte structurante : `src/styles/rb-compound.css` est la copie verbatim de 
 
 ## Stories de l'epic
 
-Aucune story écrite : l'epic vient d'être créée.
-
-- `performance-baseline` — mesurer la page RB Compound et fixer les budgets (story à écrire)
+- [performance-baseline](performance-baseline/performance-baseline.story.md) — mesurer la page RB Compound et fixer les budgets (landed)
 - `pmf-background` — remplacer le fond SVG bruité de la bande pmf (story à écrire)
 - `image-loading` — dimensionner et charger les images au bon moment (story à écrire)
 - `font-and-asset-weight` — polices, wordmark (story à écrire)
@@ -68,25 +66,23 @@ Les stories ne changent aucune autre API entre l'app et le module.
 
 ## Fait
 
-Rien encore.
+- 2026-11-28 : `performance-baseline` livrée et validée (commit 09f8296) : commande de mesure, budgets et première baseline, chiffres dans `apps/robusta-build/README.md` `## Performance`. Lighthouse mobile 88-89 sur les deux CSS (budget 90 manqué). Aucune longue tâche de peinture sur la bande pmf, avec les bruits SVG comme avec la tuile. La tuile ajoute 366 KB d'image (total 458 → 824 KB).
 
 ## À faire
 
-* Batch B1
-    - [performance-baseline](performance-baseline/performance-baseline.story.md) — story à écrire; mesurer aussi le poids de la tuile `pmf-dirt.webp` contre l'ancien bruit SVG (ancien CSS : `git show HEAD:apps/robusta-build/src/styles/rb-compound.css`)
-
-* Batch B2 — bloqué par performance-baseline
+* Batch B2
     - [pmf-background](pmf-background/pmf-background.story.md) — story à écrire; demande à Claude Design envoyée et réponse portée dans l'arbre de travail, non commitée : `rb-compound.css` en version canvas `1795867022-5419`, `.rb-pmf` en `background-image: url("assets/pmf-dirt.webp")` (tuile 1280 × 1280, 366 KB, transparente, copiée verbatim dans `src/styles/assets/`); tests et build passent
     - [image-loading](image-loading/image-loading.story.md) — story à écrire
 
-* Batch B3 — bloqué par performance-baseline
+* Batch B3
     - [font-and-asset-weight](font-and-asset-weight/font-and-asset-weight.story.md) — story à écrire
     - [css-js-weight](css-js-weight/css-js-weight.story.md) — story à écrire; la part CSS passe par Claude Design
 
 ## Décisions structurantes
 
 - 2026-11-28 : le fond de la bande pmf change de technique. Une seule tuile prérendue remplace les quatre bruits SVG `feTurbulence`, à l'aspect le plus proche du bruit d'origine. Les SVG ne reviennent que si la mesure innocente le fond (ex-OQ-SITEPERFORMANCE-1).
-- 2026-11-28 : budget de la page RB Compound : Lighthouse mobile, performance de 90 ou plus, et aucune longue tâche de peinture sur la bande pmf au défilement. La story `performance-baseline` le recale sur les chiffres réels (ex-OQ-SITEPERFORMANCE-2).
+- 2026-11-28 : budget de la page RB Compound : Lighthouse mobile, performance de 90 ou plus, et aucune longue tâche de peinture sur la bande pmf au défilement (ex-OQ-SITEPERFORMANCE-2). La baseline mesure 88-89 : le budget de 90 est manqué sur les deux CSS, et reste la cible des stories de correction.
+- 2026-11-28 : verdicts de `performance-baseline` sur les hypothèses. Fond pmf : non concluant, aucune longue tâche de peinture ni avec les bruits SVG ni avec la tuile, et la tuile coûte 366 KB d'image. Mascotte : non concluant. CSS bloquant : confirmé, FCP de 750 ms. JS statique : écarté, TBT de 0. Polices : confirmées, tout juste au seuil.
 
 ## Hors scope
 

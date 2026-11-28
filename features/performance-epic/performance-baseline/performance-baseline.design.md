@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** performance-baseline
 **Infix:** PERFBASELINE
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit 09f8296)
 **Sources:** [story](performance-baseline.story.md), [brainstorm](performance-baseline.brainstorm.md), [epic](../performance.epic.md)
 
 ## Goal
