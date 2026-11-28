@@ -28,3 +28,9 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - D4 — atw OQ-PERFBASELINE-2 — performance-baseline.design.md — retained: la Proposition (seuils confirmé / écarté par hypothèse, réglables dans le fichier de budgets). Set aside: aucun autre jeu de seuils. Confidence: medium.
 - `CLAUDE.md` racine modifié pendant le run par un autre processus : ni lu comme entrée, ni commité.
 - designman update : tout replié ; OQ-PERFBASELINE-6 (Lighthouse se connecte à Chrome par le port de débogage) née du repli, signée `lgtm (designman)`, `decide`. Design APPROVED par boss atw : 6 AC cités mot pour mot, Boundaries non vide.
+
+## D5 : implémentation performance-baseline
+
+- tddman : `yarn measure` (Lighthouse 12.8.2, puppeteer-core 25.19.0), `performance-budgets.json`, 31 tests ; 786 tests et lint verts.
+- Première mesure : les tâches de raster de la bande tombaient 14 à 220 ms avant la marque `pmf-arrival`. Boss a renvoyé le constat à designman (arrivée = entrée dans une marge de raster de deux hauteurs d'écran, OQ-PERFBASELINE-7 `lgtm (designman)`, aucun contrat touché, design reste APPROVED), puis tddman a remesuré. Confidence: high.
+- Résultat : score mobile 88 à 89 sur les deux CSS (budget 90 manqué), aucune longue tâche de peinture sur la bande pmf, ni avec les bruits SVG ni avec la tuile. La tuile ajoute 366 KB d'image (458 → 824 KB). Verdicts : fond pmf et mascotte non concluants, CSS bloquant confirmé (750 ms de FCP), JS statique écarté, polices confirmées de justesse.

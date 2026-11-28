@@ -202,11 +202,46 @@ The site's own scripts:
 - `emit:v1-map` — writes `src/routing/v1-url-map.generated.json`.
 - `copy:assets` — rewrites `public/article-images/`.
 - `test` — `vitest run`.
+- `measure` — the performance measure of `/rb-compound`, see Performance.
 - `lint` — eslint over `src`. No build runs it.
 
 The `.mjs` scripts of `scripts/` import the `.ts` files of `src` directly, through Node's type stripping, which needs Node 22.18 or later. A file they reach uses only syntax Node can strip: no `enum`, no parameter property, and `import type` for a type.
 
 This site is part of the green set: `yarn install`, `yarn build:deps`, `yarn build:dakar`, `yarn build:robusta` must all complete from a clean checkout (BR-PYRAMID-5).
+
+## Performance
+
+`yarn measure` measures `/rb-compound`, `/fr/rb-compound` and `/es/rb-compound` on the current `dist/client` (run `yarn build:robusta` first: a build older than `src` stops the command) against a reference build of `--css <git-revision>` (default `HEAD`), made in a temporary worktree. Both builds are served locally with gzip. Per Locale and series, five passes (`--passes`), each a Lighthouse mobile run and a scroll trace to the pmf band. The command needs Google Chrome at `/Applications/Google Chrome.app` and takes several minutes; `--locale en` restricts it to one Locale.
+
+It prints both series side by side, one verdict per hypothesis of the performance epic, and one line per budget. Exit codes: 0 every budget met, 1 a budget missed, 2 measure unusable (stale build, missing Chrome, unknown revision, 404, no arrival on the pmf band, spread above 10 % after one replay).
+
+`performance-budgets.json` holds every threshold: the budgets (score 90 or more, no long paint task on the pmf band), the 50 ms of a long task, the 10 % spread limit and the verdict thresholds. The command reads it and never writes it.
+
+The long paint tasks are the `Paint`, `RasterTask` and `ImageDecodeTask` events starting within one second after the pmf band enters Chrome's raster margin, two view heights below the view. The scroll stops when the band enters the view, and the trace one second after.
+
+### Baseline
+
+Median of five passes, mobile Lighthouse, 4x CPU slowdown, on the maintainer's machine. Reference is the old CSS (four SVG noises) at `HEAD` 1263a28; current is the working tree on 1263a28, whose `rb-compound.css` carries the `pmf-dirt.webp` tile (uncommitted). Measured 2026-11-28 with the raster-margin window. The three Locales agree within 0.5 KB and 75 ms of LCP; `en`:
+
+- Score: 88 reference, 88 current (budget 90: missed on all three Locales; `fr` and `es` read 89 on the reference)
+- LCP: 3304 ms reference, 3305 ms current
+- TBT: 0 ms on both
+- Long paint tasks on the pmf band: 0 on both; longest task 5.8 ms reference, 11.5 ms current. Even with the window opened at the raster margin, the old CSS shows no long paint task.
+- Weight, reference then current: stylesheet 28.2 and 27.9 KB, image 205.7 and 572 KB, font 89.6 KB, total 458.3 and 824.3 KB
+- Mascot: 720 px served for 478 displayed, ratio 1.51; wordmark: 1597 px served for 389 displayed
+- Fonts: four files, 44.8, 14.6, 15.4 and 14.7 KB
+
+Verdicts, identical in `en`, `fr` and `es`:
+
+- pmf-background: inconclusive, 0 long paint task on the reference (confirmed at 0.5, dismissed below 0.1). The old SVG noises cost no long paint task on this machine.
+- mascot: inconclusive, 1.51 (confirmed at 2, dismissed below 1.25)
+- blocking-css: confirmed, 750 ms (confirmed at 300)
+- static-js: dismissed, TBT 0 ms (dismissed below 100)
+- fonts: confirmed, 150.25 KB of fonts and wordmark (confirmed at 150)
+
+The pmf tile adds 366 KB of image weight and no measurable score or LCP change in `en`; `fr` and `es` lose 1 point and about 70 ms of LCP.
+
+A new measure adds its own block here, labelled with its commit; the figures above stay.
 
 ## Deployment
 

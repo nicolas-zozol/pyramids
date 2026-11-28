@@ -179,6 +179,7 @@ Erreurs et règles :
 - Chrome : `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` en `executablePath`, headless. `puppeteer-core` ne télécharge rien. macOS seulement, le mainteneur étant le seul public (brainstorm, axe 2).
 - Lighthouse en configuration mobile par défaut, `onlyCategories: ['performance']`, throttling simulé. Audits lus : `total-blocking-time`, `largest-contentful-paint`, `cumulative-layout-shift`, `resource-summary`, `render-blocking-insight`.
 - Trace : émulation `Emulation.setDeviceMetricsOverride` aux métriques de Lighthouse mobile (412 × 823, DPR 1.75, mobile, tactile), CPU ralenti × 4, le facteur de Lighthouse mobile, constante de la commande. Catégories `devtools.timeline`, `disabled-by-default-devtools.timeline`, `blink.user_timing`.
+- Raster anticipé : Chrome rastérise les tuiles avant leur entrée dans la vue. Sur l'ancien CSS, les tâches de raster de la bande tombent 14 à 220 ms avant son entrée dans la vue, au pas de molette de 400 px ; une marque posée à l'entrée dans la vue les laisse hors fenêtre. La marge de 200 % (environ 1 650 px CSS) devance la vue de plusieurs pas de molette (OQ-PERFBASELINE-7).
 - Worktree de référence : `git worktree add --detach` dans `os.tmpdir()`, hors du dépôt. Pas de `yarn` dedans, il n'a pas d'install : `node_modules` de la racine et de l'app y sont des liens vers le checkout principal, sans réseau. Les modules, design system compris, viennent donc du `dist/` du checkout principal : seule l'app est à la révision de référence.
 - Scripts en `.mjs` avec JSDoc, imports locaux en `.mjs`, comme les scripts existants. vitest prend déjà `scripts/**/*.spec.ts`.
 - Netlify installe les `devDependencies` : les deux paquets alourdissent l'install sans rien télécharger d'autre ; `yarn.lock` change.
@@ -209,8 +210,8 @@ Lighthouse et poids :
 
 Trace de la bande pmf :
 
-- R-PERFBASELINE-61: un script injecté avant le chargement observe `.rb-pmf` (IntersectionObserver) et pose `performance.mark('pmf-arrival')` à sa première entrée dans la vue.
-- R-PERFBASELINE-62: la trace démarre après `load`, la page défile à la molette par pas jusqu'à la marque, la trace s'arrête une seconde après elle. Une passe de trace par passe Lighthouse.
+- R-PERFBASELINE-61: l'arrivée sur la bande est l'entrée de `.rb-pmf` dans la marge de raster de Chrome, pas dans la vue. Un script injecté avant le chargement observe `.rb-pmf` (IntersectionObserver, `rootMargin: '0px 0px 200% 0px'`, deux hauteurs de vue sous la vue) et pose `performance.mark('pmf-arrival')` à sa première entrée dans cette marge.
+- R-PERFBASELINE-62: la trace démarre après `load`, la page défile à la molette par pas jusqu'à l'entrée de `.rb-pmf` dans la vue, et la trace s'arrête une seconde après cette entrée. La fenêtre comptée court de la marque `pmf-arrival` à une seconde après, donc toujours dans la trace. Une passe de trace par passe Lighthouse.
 - R-PERFBASELINE-63: une trace sans marque est refusée : code 2, en nommant la Locale et la série.
 
 Images et polices :
@@ -240,6 +241,7 @@ Edge cases to test:
 - Une figure entre `dismissedBelow` et `confirmedAt` : `inconclusive`, avec la figure.
 - Une trace sans marque `pmf-arrival` : refusée, code 2.
 - Une longue tâche avant la marque, au chargement : hors fenêtre, non comptée.
+- Une tâche de raster de la bande avant son entrée dans la vue, après son entrée dans la marge : dans la fenêtre, comptée.
 - Un écart de plus de 10 % sur le score : série rejouée une fois, code 2 s'il persiste ; toutes les passes sous 50 ms : l'écart de la plus longue tâche ne compte pas.
 - `dist/client` plus ancien qu'un fichier de `src` : code 2 nommant `yarn build:robusta`, aucun chiffre sur stdout.
 - Un budget manqué et une série inutilisable dans la même commande : code 2.
@@ -257,5 +259,11 @@ Edge cases to test:
 - OQ-PERFBASELINE-6: Lighthouse reçoit-il la page de `puppeteer-core` 25, ou se connecte-t-il à Chrome par le port de débogage avec sa propre copie ?
 - Proposition: par le port : `lighthouse(url, { port }, config)` sans page, Lighthouse 12.8.2 se connectant avec son `puppeteer-core` 24.
 - Rationale: Lighthouse 12.8.2 est construit sur `puppeteer-core` 24 ; lui passer une page de la version 25 croise deux versions majeures, alors que la connexion par port est son chemin par défaut.
+- Rloq: false
+- Resolution: lgtm (designman)
+
+- OQ-PERFBASELINE-7: De combien la marge d'arrivée sur la bande pmf devance-t-elle la vue : une hauteur de vue, au ras des 220 ms mesurés, ou deux ?
+- Proposition: deux hauteurs de vue, `rootMargin: '0px 0px 200% 0px'`, constante de la commande comme le pas de molette.
+- Rationale: une hauteur de vue (823 px) couvre à peine deux pas de molette, soit l'avance mesurée sans marge ; deux la couvrent avec de la marge, et la fenêtre d'une seconde reste dans la trace qui s'arrête une seconde après l'entrée dans la vue.
 - Rloq: false
 - Resolution: lgtm (designman)
