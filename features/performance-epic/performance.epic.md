@@ -37,7 +37,7 @@ Contrainte structurante : `src/styles/rb-compound.css` est la copie verbatim de 
 - [pmf-background](pmf-background/pmf-background.story.md) — remplacer le fond SVG bruité de la bande pmf (submitted)
 - [image-loading](image-loading/image-loading.story.md) — dimensionner et charger les images au bon moment (submitted)
 - [font-and-asset-weight](font-and-asset-weight/font-and-asset-weight.story.md) — précharger la police du corps, alléger le wordmark (submitted)
-- `css-js-weight` — poids du CSS et du JS de chaque page (story à écrire)
+- [css-js-weight](css-js-weight/css-js-weight.story.md) — poids du CSS et du JS de chaque page (en cours)
 
 ## Boundaries
 
@@ -79,7 +79,7 @@ Les stories ne changent aucune autre API entre l'app et le module.
     - QA utilisateur de `image-loading` : AC-5, ancre `#pmf` et écran large 2x qui charge le 720, laissés à l'utilisateur
 
 * Batch B3
-    - [css-js-weight](css-js-weight/css-js-weight.story.md) — story à écrire; la part CSS passe par Claude Design
+    - [css-js-weight](css-js-weight/css-js-weight.story.md) — story écrite, design APPROVED (044153c), implémentation commencée, non soumise. Faite (8378386) : `check-page-assets.mjs` dans le build, README `### Scripts over 100 KB`, prompt `prompt-design-css-split-2026-11-28.md` à Claude Design. En attente de la réponse de Claude Design : recopie des deux feuilles, feuille des sections dans les deux têtes de page, mesure, AC-1, 2, 5, 6
 
 ## Décisions structurantes
 
@@ -91,6 +91,7 @@ Les stories ne changent aucune autre API entre l'app et le module.
 - 2026-11-28 : verdict de `image-loading` sur la mascotte : écarté. Servie à 560 px pour 478 affichés (ratio 1,17), elle n'explique pas le score. Le LCP Lighthouse de `/` est un texte (`figure.sk-testimonial`) : aucune image ne reçoit `fetchpriority`. Le score de 89 reste à gagner côté CSS et polices.
 
 - 2026-11-28 : verdict de `font-and-asset-weight` sur les polices et le wordmark : non concluant. Polices + wordmark pèsent 114,3 KB, sous le seuil de 150 KB. Le budget de 90 est tenu (en 90, fr 92, es 93) : il reste à confirmer sur `css-js-weight`.
+- 2026-11-28 : après `font-and-asset-weight`, le score Lighthouse mobile est de 90 à 93 sur les trois Locales : le budget de 90 est tenu.
 
 ## Hors scope
 
