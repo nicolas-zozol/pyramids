@@ -212,6 +212,37 @@ describe('the root route', () => {
         await headOf(RootRoute.options.head, { loaderData: { locale } }),
       ).toEqual(getPageCopy(locale).head);
   });
+
+  // R-FONTASSETWEIGHT-01, R-FONTASSETWEIGHT-02, R-FONTASSETWEIGHT-41
+  it('preloads only the IBM Plex Sans normal font file, the same on every Locale, after the five stylesheets', async () => {
+    const linksOf = async (locale: string) =>
+      (
+        (await RootRoute.options.head?.({
+          loaderData: { locale },
+        } as never)) as { links: Record<string, string>[] }
+      ).links;
+    const [en, fr, es] = await Promise.all(LOCALES.map(linksOf));
+
+    expect(en.slice(0, 5).map((link) => link.rel)).toEqual(
+      Array(5).fill('stylesheet'),
+    );
+    const preloads = en.filter((link) => link.rel === 'preload');
+    expect(preloads).toHaveLength(1);
+    expect(preloads[0]).toMatchObject({
+      rel: 'preload',
+      as: 'font',
+      type: 'font/woff2',
+      crossOrigin: 'anonymous',
+    });
+    expect(preloads[0].href).toContain('ibm-plex-sans-latin-wght-normal');
+    expect(preloads[0].href).not.toContain('italic');
+    expect(en.slice(5)).toEqual(preloads);
+    expect(fr).toEqual(en);
+    expect(es).toEqual(en);
+    expect(
+      en.some((link) => /caveat|ibm-plex-mono|italic/.test(link.href ?? '')),
+    ).toBe(false);
+  });
 });
 
 function clientRouterAt(path: string) {

@@ -261,6 +261,19 @@ Verdict, `en`, `fr` and `es`:
 
 On `/`, the LCP element is the testimonial text, `figure.sk-testimonial`, so no image takes `fetchpriority`.
 
+### Font and asset weight (044153c and the working tree)
+
+Median of five passes, mobile Lighthouse, 4x CPU slowdown, on the maintainer's machine, measured 2026-11-28. Reference is `--css 14118d5`; current is the working tree carrying the font preload and the lighter wordmark, before its commit. The tree is not clean, so the block is to be measured again on the commit.
+
+- Score, reference then current: `en` 91 and 90, `fr` 92 and 92, `es` 91 and 93 (budget 90: met on all three Locales)
+- LCP, reference then current: `en` 2927 and 3080 ms, `fr` 2858 and 3079 ms, `es` 2927 and 2855 ms
+- CLS: 0 or 0.001 on both series, in every Locale
+- Fonts: four files in every Locale (44.8, 14.6, 15.4 and 14.7 KB, 89.6 KB), each URL counted once: the preload and the stylesheet request of IBM Plex Sans normal are one fetch
+- Wordmark: 176 385 bytes at the baseline, 68 342 now, 24.7 KB transferred in gzip
+- Total transferred, reference then current: about 788 and 714 KB in every Locale
+
+Verdict `fonts`: inconclusive at 114.32 KB (fonts 89.6 KB plus wordmark 24.7 KB) in `en`, `fr` and `es`; confirmed at 150, dismissed below 75.
+
 ## Deployment
 
 Netlify project `robusta-build`, in a team on the Free plan, linked to the repository `nicolas-zozol/pyramids`. It serves robusta.build from the production branch `main`, `www.robusta.build` as primary domain and the apex answering 301 to it.

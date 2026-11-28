@@ -92,3 +92,9 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - D25 — atw Gap-CSSJSWEIGHT-1 — css-js-weight.design.md — retained: la Proposition, garder `index` et `preload-helper` avec la cause que les chunks montrent (React, TanStack Router, runtime Start, texte des pages et en-tête) ; sortir le texte des pages devient une autre story, ouverte seulement si 90 reste manqué. Set aside: réduire les scripts dans cette story. Confidence: high.
 - D26 — atw OQ-CSSJSWEIGHT-2 — css-js-weight.design.md — retained: la Proposition, 0,5 KB de marge sur le poids de feuille de la page RB Compound. Set aside: aucune marge. Confidence: medium.
 - storyman update : AC-CSSJSWEIGHT-5 reçoit la marge de 0,5 KB, contexte JS corrigé (D25), plan de doc complété. designman update : tout replié. Design APPROVED par boss atw.
+
+## D27 : implémentation font-and-asset-weight
+
+- tddman : préchargement d'IBM Plex Sans normal depuis la route racine, wordmark passé par svgo (précision 1) de 176 385 à 68 342 octets, diff de pixels 0,0066 % en 1x et 0,0059 % en 2x. Tests (796), design system (237) et lint verts.
+- La première mesure ne se lisait pas : deux défauts de `yarn measure` (police préchargée comptée deux fois, verdict `fonts` en NaN sur `fr`). Boss les a renvoyés à tddman dans la même story, corrigés test d'abord. Confidence: high.
+- Mesure contre 14118d5 : score 90 à 93 sur les trois Locales, budget de 90 tenu ; polices et wordmark 114,3 KB, verdict `fonts` non concluant (sous le seuil de 150).

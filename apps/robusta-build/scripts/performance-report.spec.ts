@@ -4,11 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   exitCode,
+  fontWeightsKb,
   median,
+  withFontsOnce,
   missedBudgets,
   paintTasks,
   readBudgets,
   render,
+  requestWeightKb,
   unstable,
   verdicts,
 } from './performance-report.mjs';
@@ -279,5 +282,63 @@ describe('render', () => {
 
   it('prints one line per budget, met or missed', () => {
     expect(out).toMatch(/met/);
+  });
+});
+
+describe('fontWeightsKb', () => {
+  const font = (url: string, transferSize?: number) => ({
+    url,
+    resourceType: 'Font',
+    transferSize,
+  });
+
+  it('counts a font URL once when the preload and the stylesheet both request it', () => {
+    const requests = [
+      font('http://x/a.woff2', 2048),
+      font('http://x/b.woff2', 1024),
+      font('http://x/a.woff2', 2048),
+    ];
+    expect(fontWeightsKb(requests)).toEqual([2, 1]);
+  });
+
+  it('ignores a request that is not a font', () => {
+    const image = { url: 'http://x/a.svg', resourceType: 'Image', transferSize: 4096 };
+    expect(fontWeightsKb([image, font('http://x/a.woff2', 1024)])).toEqual([1]);
+  });
+
+  it('counts a font without a transfer size as 0 rather than NaN', () => {
+    expect(fontWeightsKb([font('http://x/a.woff2')])).toEqual([0]);
+  });
+});
+
+describe('requestWeightKb', () => {
+  it('reads the transfer size of the request on the path', () => {
+    const requests = [{ url: 'http://x/assets/w.svg', transferSize: 2048 }];
+    expect(requestWeightKb(requests, '/assets/w.svg')).toBe(2);
+  });
+
+  it('is 0 without a request, or without a transfer size', () => {
+    expect(requestWeightKb([], '/assets/w.svg')).toBe(0);
+    expect(requestWeightKb([{ url: 'http://x/assets/w.svg' }], '/assets/w.svg')).toBe(0);
+  });
+
+  it('keeps the heaviest of several requests on the same path', () => {
+    const requests = [
+      { url: 'http://x/assets/w.svg', transferSize: 0 },
+      { url: 'http://x/assets/w.svg', transferSize: 2048 },
+    ];
+    expect(requestWeightKb(requests, '/assets/w.svg')).toBe(2);
+  });
+});
+
+describe('withFontsOnce', () => {
+  it('replaces the font weight by the sum of the files and corrects the total', () => {
+    const weightKb = { document: 10, font: 134, other: 0, total: 144 };
+    expect(withFontsOnce(weightKb, [30, 30])).toEqual({
+      document: 10,
+      font: 60,
+      other: 0,
+      total: 70,
+    });
   });
 });

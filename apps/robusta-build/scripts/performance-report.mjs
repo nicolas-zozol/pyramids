@@ -73,6 +73,34 @@ export function paintTasks(events, longPaintTaskMs) {
   };
 }
 
+function kbOf(request) {
+  return Number.isFinite(request.transferSize) ? request.transferSize / 1024 : 0;
+}
+
+/** Transfer size in KB of each font file, one entry per URL (a preload and a stylesheet request count once). */
+export function fontWeightsKb(requests) {
+  const byUrl = new Map();
+  for (const request of requests) {
+    if (request.resourceType !== 'Font') continue;
+    byUrl.set(request.url, Math.max(byUrl.get(request.url) ?? 0, kbOf(request)));
+  }
+  return [...byUrl.values()];
+}
+
+/** The weights by kind with the font kind and the total rebuilt from the font files, each counted once. */
+export function withFontsOnce(weightKb, fontsKb) {
+  const font = fontsKb.reduce((a, b) => a + b, 0);
+  return { ...weightKb, font, total: weightKb.total - weightKb.font + font };
+}
+
+/** Transfer size in KB of the heaviest request on a path; 0 without a request or a size. */
+export function requestWeightKb(requests, path) {
+  return Math.max(
+    0,
+    ...requests.filter((r) => new URL(r.url).pathname === path).map(kbOf),
+  );
+}
+
 function medianOf(numbers) {
   const sorted = [...numbers].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);

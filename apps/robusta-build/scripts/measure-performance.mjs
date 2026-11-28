@@ -21,12 +21,15 @@ import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
 import {
   exitCode,
+  fontWeightsKb,
   median,
   missedBudgets,
   paintTasks,
   readBudgets,
   render,
+  requestWeightKb,
   unstable,
+  withFontsOnce,
 } from './performance-report.mjs';
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -223,15 +226,10 @@ async function tracePass(puppeteer, url, locale, css) {
   }
 }
 
-function weightOf(requests, path) {
-  const hit = requests.find((r) => new URL(r.url).pathname === path);
-  return hit ? hit.transferSize / 1024 : 0;
-}
-
 function imageFigures(image, requests) {
   if (image === null) return { servedPx: 0, displayedPx: 0, ratio: 0, weightKb: 0 };
   const ratio = image.displayedPx === 0 ? 0 : image.servedPx / image.displayedPx;
-  return { ...image, ratio, weightKb: weightOf(requests, image.path) };
+  return { ...image, ratio, weightKb: requestWeightKb(requests, image.path) };
 }
 
 async function lighthousePass(puppeteer, lighthouse, url) {
@@ -253,6 +251,7 @@ function summarize(lhr, trace, budgets) {
   const paint = paintTasks(trace.events, budgets.longPaintTaskMs);
   if (paint === null) throw new Unusable(`no arrival on the pmf band: ${trace.locale} ${trace.css}`);
   const kinds = ['document', 'script', 'stylesheet', 'image', 'font', 'other', 'total'];
+  const fontsKb = fontWeightsKb(requests);
   const insight = audits['render-blocking-insight'] ?? audits['render-blocking-resources'];
   return {
     score: lhr.categories.performance.score * 100,
@@ -260,10 +259,10 @@ function summarize(lhr, trace, budgets) {
     tbtMs: audits['total-blocking-time'].numericValue,
     cls: audits['cumulative-layout-shift'].numericValue,
     paint,
-    weightKb: Object.fromEntries(kinds.map((k) => [k, summary[k] ?? 0])),
+    weightKb: withFontsOnce(Object.fromEntries(kinds.map((k) => [k, summary[k] ?? 0])), fontsKb),
     mascot: imageFigures(trace.images.mascot, requests),
     wordmark: imageFigures(trace.images.wordmark, requests),
-    fontsKb: requests.filter((r) => r.resourceType === 'Font').map((r) => r.transferSize / 1024),
+    fontsKb,
     blockingCssGainMs: insight?.metricSavings?.FCP ?? insight?.details?.overallSavingsMs ?? 0,
   };
 }
