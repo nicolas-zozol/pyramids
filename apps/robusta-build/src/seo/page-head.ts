@@ -18,6 +18,9 @@ const OG_LOCALES: Record<string, string> = {
 
 const X_DEFAULT_LOCALE = 'en';
 
+/** The share image of a page with none of its own: Niktux in his white hoodie, a JPEG in `public/` that every link preview reads, at a stable URL. */
+export const DEFAULT_SHARE_IMAGE = '/share-image.jpg';
+
 /** SITE_ORIGIN followed by a root-relative path. */
 export function absoluteUrl(path: string): string {
   return `${SITE_ORIGIN}${path}`;
@@ -59,9 +62,10 @@ function sharePreview(
       property: 'og:locale',
       content: OG_LOCALES[declaration.locale] ?? declaration.locale,
     },
-    ...(declaration.image === undefined
-      ? []
-      : [{ property: 'og:image', content: absoluteUrl(declaration.image) }]),
+    {
+      property: 'og:image',
+      content: absoluteUrl(declaration.image ?? DEFAULT_SHARE_IMAGE),
+    },
   ];
 }
 
