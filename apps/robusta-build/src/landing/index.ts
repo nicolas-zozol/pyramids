@@ -1,5 +1,5 @@
 /**
- * Package landing — the landing page of each Locale: the design system's sections fed with the site's page copy, and its declaration to search engines.
+ * Package landing — the landing page of each Locale: the canvas boards of the home, reproduced and fed with the site's page copy, and its declaration to search engines.
  *
  * Design: features/__done/pyramid-v2-epic/__done/migrate-learn-content/migrate-learn-content.design.md
  * Requirements: R-MIGRATELEARN-44
@@ -13,6 +13,8 @@
  * Requirements: R-SECTIONCOPY-41, R-SECTIONCOPY-42
  * Design: features/__done/pyramid-v2-epic/__done/seo-excellence/seo-excellence.design.md
  * Requirements: R-SEOEXCELLENCE-01, R-SEOEXCELLENCE-02, R-SEOEXCELLENCE-04, R-SEOEXCELLENCE-64
+ * Design: features/performance-epic/image-loading/image-loading.design.md
+ * Requirements: R-IMAGELOADING-02, R-IMAGELOADING-03, R-IMAGELOADING-04, R-IMAGELOADING-06, R-IMAGELOADING-21, R-IMAGELOADING-22
  */
 export { LandingPage, type LandingPageProps } from './LandingPage.tsx';
 export { landingHead } from './landing-head.ts';

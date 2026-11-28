@@ -71,16 +71,32 @@ export function SiteHeader({
             {s.label}
           </Link>
         ))}
-        {links.map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="sk-site-header__link"
-            {...languageOf(l)}
-          >
-            {l.label}
-          </Link>
-        ))}
+        {links.map((l) =>
+          FLAGS.has(l.locale ?? '') ? (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="sk-site-header__flag"
+              title={l.label || undefined}
+              {...languageOf(l)}
+            >
+              <span
+                className={`sk-lang sk-lang--${l.locale}`}
+                aria-hidden="true"
+              />
+              <span className="sk-sr">{l.label}</span>
+            </Link>
+          ) : (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="sk-site-header__link"
+              {...languageOf(l)}
+            >
+              {l.label}
+            </Link>
+          ),
+        )}
         {ctaLabel ? (
           <SkButton variant="primary" href={ctaHref} linkComponent={Link}>
             {ctaLabel}
@@ -90,6 +106,9 @@ export function SiteHeader({
     </header>
   );
 }
+
+/** The languages drawn as a flag: their link is the flag alone, the name kept for readers and in the tooltip. */
+const FLAGS = new Set(['en', 'fr', 'es']);
 
 function languageOf({ locale }: NavLink) {
   return locale === undefined ? {} : { lang: locale, hrefLang: locale };

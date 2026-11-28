@@ -162,12 +162,13 @@ It prints `seo: 34 pages checked, 33 indexable and all in the sitemap; indexing 
 
 The design system is `@robusta/pyramids-design-system`, the site's only workspace dependency. Per BR-PYRAMID-6 every token the site renders comes from it: the site adds names, never values.
 
-The root route, `src/routes/__root.tsx`, links four stylesheets, and their order is a contract:
+The root route, `src/routes/__root.tsx`, links five stylesheets, and their order is a contract:
 
 1. `src/styles/fonts.css` — the three faces, see Fonts.
 2. `src/styles/globals.css` — the Tailwind 4 entry, run by `@tailwindcss/vite`. Tailwind emits its preflight inside `@layer base`.
 3. `@robusta/pyramids-design-system/colors_and_type.css` — tokens and element rules. These are unlayered, so they win over preflight.
 4. `@robusta/pyramids-design-system/sketch.css` — the `.sk-*` primitives, which read the tokens the previous file defines.
+5. `src/styles/rb-compound.css` — the canvas stylesheet of the RB Compound page, copied verbatim. Its `url("assets/pmf-dirt.webp")` resolves to `src/styles/assets/pmf-dirt.webp`, which Vite hashes under `/assets`.
 
 `globals.css` also holds the token bridge: shadcn's expected names (`--background`, `--primary`, `--destructive` and siblings) aliased onto design-system tokens, `--destructive` onto `--brand-error`. Every entry is an alias; none is a literal.
 
@@ -194,7 +195,7 @@ yarn dev:robusta       # the site's dev
 
 The site's own scripts:
 
-- `build` — `check:types`, `check:source`, `check:translations`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs` and `scripts/check-seo.mjs`.
+- `build` — `check:types`, `check:source`, `check:translations`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs`, `scripts/check-seo.mjs` and `scripts/check-page-assets.mjs`.
 - `dev` — `emit:v1-map`, `copy:assets`, then `vite dev`. On the dev server the page-data functions run on each call and read the corpus. Neither `netlify.toml` nor `_redirects` applies there: `/en…` and the v1 addresses answer the not-found page.
 - `check:types` — `tsc -p tsconfig.json --noEmit`.
 - `check:source` — fails on a `'use client'` or `'use server'` directive, or on a local import, `vi.mock` paths included, that does not name its `.ts` or `.tsx` file exactly, anywhere under `src`, the generated route tree included. Each offence names the file, the line and, when the file exists, the expected specifier. An asset or a `.mjs` keeps its extension.
@@ -202,11 +203,85 @@ The site's own scripts:
 - `emit:v1-map` — writes `src/routing/v1-url-map.generated.json`.
 - `copy:assets` — rewrites `public/article-images/`.
 - `test` — `vitest run`.
+- `measure` — the performance measure of `/rb-compound`, see Performance.
 - `lint` — eslint over `src`. No build runs it.
 
 The `.mjs` scripts of `scripts/` import the `.ts` files of `src` directly, through Node's type stripping, which needs Node 22.18 or later. A file they reach uses only syntax Node can strip: no `enum`, no parameter property, and `import type` for a type.
 
 This site is part of the green set: `yarn install`, `yarn build:deps`, `yarn build:dakar`, `yarn build:robusta` must all complete from a clean checkout (BR-PYRAMID-5).
+
+## Performance
+
+`yarn measure` measures `/rb-compound`, `/fr/rb-compound` and `/es/rb-compound` on the current `dist/client` (run `yarn build:robusta` first: a build older than `src` stops the command) against a reference build of `--css <git-revision>` (default `HEAD`), made in a temporary worktree. Both builds are served locally with gzip. Per Locale and series, five passes (`--passes`), each a Lighthouse mobile run and a scroll trace to the pmf band. The command needs Google Chrome at `/Applications/Google Chrome.app` and takes several minutes; `--locale en` restricts it to one Locale.
+
+It prints both series side by side, one verdict per hypothesis of the performance epic, and one line per budget. Exit codes: 0 every budget met, 1 a budget missed, 2 measure unusable (stale build, missing Chrome, unknown revision, 404, no arrival on the pmf band, spread above 10 % after one replay).
+
+`performance-budgets.json` holds every threshold: the budgets (score 90 or more, no long paint task on the pmf band), the 50 ms of a long task, the 10 % spread limit and the verdict thresholds. The command reads it and never writes it.
+
+The long paint tasks are the `Paint`, `RasterTask` and `ImageDecodeTask` events starting within one second after the pmf band enters Chrome's raster margin, two view heights below the view. The scroll stops when the band enters the view, and the trace one second after.
+
+### Scripts over 100 KB
+
+`scripts/check-page-assets.mjs` lists the scripts a prerendered page downloads, by its `<script src>` and `<link rel="modulepreload">`, and fails the build on a script over 100 000 bytes raw whose name is not between backticks below. The 404 page mounts no script but preloads the same two. Sizes measured on the build of 2026-11-28.
+
+- `index`: 234 089 bytes raw, 70 443 gzip. React, TanStack Router and the Start runtime, plus code of the site: the header (`rb-nav`, `rb-lang`) and `noindex, nofollow`.
+- `preload-helper`: 127 854 bytes raw, 43 217 gzip. React, TanStack Router and the Start runtime, plus the text of the RB Compound page and of the Landing page.
+
+The total blocking time is 0 ms: nothing here is reduced. Taking the page text out of these chunks is another story, not opened: the score of 90 is met, 90 to 93 on the three Locales.
+
+### Baseline
+
+Median of five passes, mobile Lighthouse, 4x CPU slowdown, on the maintainer's machine. Reference is the old CSS (four SVG noises) at `HEAD` 1263a28; current is the working tree on 1263a28, whose `rb-compound.css` carries the `pmf-dirt.webp` tile (committed since in 14118d5). Measured 2026-11-28 with the raster-margin window. The three Locales agree within 0.5 KB and 75 ms of LCP; `en`:
+
+- Score: 88 reference, 88 current (budget 90: missed on all three Locales; `fr` and `es` read 89 on the reference)
+- LCP: 3304 ms reference, 3305 ms current
+- TBT: 0 ms on both
+- Long paint tasks on the pmf band: 0 on both; longest task 5.8 ms reference, 11.5 ms current. Even with the window opened at the raster margin, the old CSS shows no long paint task.
+- Weight, reference then current: stylesheet 28.2 and 27.9 KB, image 205.7 and 572 KB, font 89.6 KB, total 458.3 and 824.3 KB
+- Mascot: 720 px served for 478 displayed, ratio 1.51; wordmark: 1597 px served for 389 displayed
+- Fonts: four files, 44.8, 14.6, 15.4 and 14.7 KB
+
+Verdicts, identical in `en`, `fr` and `es`:
+
+- pmf-background: inconclusive, 0 long paint task on the reference (confirmed at 0.5, dismissed below 0.1). The old SVG noises cost no long paint task on this machine.
+- mascot: inconclusive, 1.51 (confirmed at 2, dismissed below 1.25)
+- blocking-css: confirmed, 750 ms (confirmed at 300)
+- static-js: dismissed, TBT 0 ms (dismissed below 100)
+- fonts: confirmed, 150.25 KB of fonts and wordmark (confirmed at 150)
+
+The pmf tile adds 366 KB of image weight and no measurable score or LCP change in `en`; `fr` and `es` lose 1 point and about 70 ms of LCP.
+
+A new measure adds its own block here, labelled with its commit; earlier blocks stay.
+
+### Image loading (349b148)
+
+Median of five passes, mobile Lighthouse, 4x CPU slowdown, on the maintainer's machine, measured 2026-11-28. Reference is `--css 14118d5`, the pmf-background series; current is 349b148.
+
+- Score: 88 reference, 89 current in `en`, `fr` and `es` (budget 90: still missed)
+- LCP: 3306 ms reference, 3169 ms current
+- CLS: 0.001
+- Long paint tasks on the pmf band: within budget
+- Weight, reference then current: image 572 and 497.2 KB, total 824.7 and 750.1 KB
+- Mascot: 560 px served for 478 displayed, ratio 1.17
+
+Verdict, `en`, `fr` and `es`:
+
+- mascot: dismissed, 1.17 (dismissed below 1.25)
+
+On `/`, the LCP element is the testimonial text, `figure.sk-testimonial`, so no image takes `fetchpriority`.
+
+### Font and asset weight (b60d867)
+
+Median of five passes, mobile Lighthouse, 4x CPU slowdown, on the maintainer's machine, measured 2026-11-28 on code equal to b60d867, against `--css 14118d5`.
+
+- Score, reference then current: `en` 91 and 90, `fr` 92 and 92, `es` 91 and 93 (budget 90: met on all three Locales)
+- LCP, reference then current: `en` 2927 and 3080 ms, `fr` 2858 and 3079 ms, `es` 2927 and 2855 ms
+- CLS: 0 or 0.001 on both series, in every Locale
+- Fonts: four files in every Locale (44.8, 14.6, 15.4 and 14.7 KB, 89.6 KB), each URL counted once: the preload and the stylesheet request of IBM Plex Sans normal are one fetch
+- Wordmark: 176 385 bytes at the baseline, 68 342 in the commit, 24.7 KB transferred in gzip
+- Total transferred, reference then current: about 788 and 714 KB in every Locale
+
+Verdict `fonts`: inconclusive at 114.32 KB (fonts 89.6 KB plus wordmark 24.7 KB) in `en`, `fr` and `es`; confirmed at 150, dismissed below 75.
 
 ## Deployment
 

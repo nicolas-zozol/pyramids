@@ -28,7 +28,7 @@ import { renderInRouter } from '../test-support/render-in-router.tsx';
 import { ListingPage, listingHead, rollTrail } from './index.ts';
 
 const { contact } = getSeoPyramidsConfig();
-const BRAND = ['💪', '🏗', 'Robusta Build'];
+const BRAND = ['💪', '🏗', '💪🏗️', 'Robusta Build', '·'];
 
 const isRoll = (page: PageUrl): page is RollUrl =>
   page.kind === 'blog-home' || page.kind === 'category';
@@ -146,7 +146,9 @@ describe('ListingPage', () => {
     );
 
     expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('sk-notes-preview'));
-    expect(html.match(/class="sk-box sk-notes-preview__post"/g)).toHaveLength(12);
+    expect(html.match(/class="sk-box sk-notes-preview__post"/g)).toHaveLength(
+      12,
+    );
     expect(html).not.toMatch(
       /<h2|sk-notes-preview__eyebrow|sk-notes-preview__all/,
     );
@@ -274,7 +276,7 @@ describe('the listing pages of the site', () => {
     }
   });
 
-  it('use class names of the design system and no other', async () => {
+  it('use class names of the design system or of the canvas’s stylesheet, and no other', async () => {
     const known = await designSystemClassNames();
 
     for (const html of pages.values())

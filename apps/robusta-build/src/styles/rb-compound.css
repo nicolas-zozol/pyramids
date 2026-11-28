@@ -1,0 +1,2825 @@
+/* =========================================================
+   rb-compound.css — proposals for robusta.build
+   load after tokens.css and components/bundle.css.
+
+   every value is a token of the design system: no new token.
+   the one exception is part 4, the pmf band: it leaves the system on purpose.
+   part 1 · new primitives (.sk-*): reusable, candidates for sketch.css
+   part 2 · section layouts (.rb-*): the pages of this canvas
+   part 3 · responsive rules
+
+   no script, and no media query for the layouts: .rb-sec is a named container and the
+   layouts answer to its width (the console of the system already
+   works this way). one row from 1024px, a ladder below, so an arrow
+   never points at nothing. the one media query asks before anything moves
+   (prefers-reduced-motion), for the popup.
+   ========================================================= */
+
+/* =========================================================
+   part 1 · new primitives
+   ========================================================= */
+
+/* ---------- night, proposed for the system: the console stands on the deep plum ----------
+   the night of tokens.css (#2a1e36) reads as black, and the ink stamp behind a console
+   cannot be told from it (1.1:1). brand-primary-deep is a token the system holds and does
+   not use yet: a console on it is plainly plum, and its text stays readable
+   (paper 14:1, gold 9.8:1, night-mute 6.9:1). this line belongs in tokens.css, as the value of night. */
+:root { --night: var(--brand-primary-deep); }
+
+/* ---------- mark: a small round sign set on a flow ----------
+   an empty element: the sign is drawn by the class.
+   --ok   purple, a check: done, or answered by boss
+   --you  gold, a question mark: left to the reader
+   --stop paper, dashed, a flag: a stop that can be planted or not
+   the paper outline keeps the line under it from touching the disk. */
+.sk-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: var(--stroke-thin) solid var(--ink);
+  border-radius: 52% 48% 50% 50% / 48% 52% 50% 50%;
+  outline: var(--stroke-bold) solid var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 16px/1 var(--font-sans);
+  vertical-align: middle;
+}
+.sk-mark::after { content: ""; display: block; }
+.sk-mark--ok { background: var(--brand-primary); }
+.sk-mark--ok::after {
+  width: 15px;
+  height: 15px;
+  background-color: var(--paper);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M3,12 Q6,15 9,18 Q14,8 19,4' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M3,12 Q6,15 9,18 Q14,8 19,4' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-mark--you { background: var(--brand-secondary); }
+.sk-mark--you::after { content: "?"; }
+.sk-mark--stop { border-style: dashed; }
+.sk-mark--stop::after { width: 16px; height: 18px; }
+
+/* ---------- flag: the stop sign, an ink pole and a gold cloth edged in purple ----------
+   the cloth is a rectangle caught by the wind, and it folds once: the panel tied to the
+   pole comes forward, the other goes behind it and hangs a little lower. the fold throws
+   a shadow on the far panel, and the back of the cloth shows under the near one.
+   the flag does not move. --sk-flag is the height of the pole, the rest follows.
+   its colors are fixed in the svg, like the banquise tiles: ink #1a1a1a, gold #ffcc3f,
+   purple #562571. the two shades are that purple, laid thin over the gold. */
+.sk-flag,
+.sk-mark--stop::after {
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 30'><defs><linearGradient id='s' gradientUnits='userSpaceOnUse' x1='14.8' y1='0' x2='20.4' y2='0'><stop offset='0' stop-color='%23562571' stop-opacity='.55'/><stop offset='1' stop-color='%23562571' stop-opacity='0'/></linearGradient></defs><g stroke='%23562571' stroke-width='1.5' stroke-linejoin='round'><path d='M10.2,7.4 Q18.4,5.4 25,7.8 Q23.6,13.8 24.8,20 Q17.5,18.2 10.2,19.4 Z' fill='%23ffcc3f'/><path d='M14.8,6.6 L20.4,6.7 L20.4,19.15 L14.8,18.95 Z' fill='url(%23s)' stroke='none'/><path d='M10.2,13.6 L14.8,14.6 L14.8,15 Q12.9,16.6 10.2,19.4 Z' fill='%23562571' fill-opacity='.62' stroke-width='1'/><path d='M3.9,4.6 Q9.2,2.6 14.8,3.4 Q15.8,9.2 14.8,15 Q9.4,13.6 3.9,15.6 Z' fill='%23ffcc3f'/></g><path d='M3.1,1.8 Q2.7,15 3,28.4' fill='none' stroke='%231a1a1a' stroke-width='1.9' stroke-linecap='round'/></svg>") no-repeat center / contain;
+}
+.sk-flag {
+  --sk-flag: 25px;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--sk-flag) * 0.9);
+  height: var(--sk-flag);
+  vertical-align: middle;
+}
+
+/* ---------- file: a small sheet with a folded corner, before the name of a document ---------- */
+.sk-file {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 17px;
+  margin-right: var(--sp-1);
+  vertical-align: -3px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 17'><path d='M2,1.6 L8.4,1.4 L12.1,5.1 Q12.3,10 12,15.4 Q7,15.9 2,15.5 Q1.7,8.5 2,1.6 Z' fill='%23fafaf7' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/><path d='M8.4,1.6 L8.5,5.1 L12,5.1' fill='none' stroke='%231a1a1a' stroke-width='1.2' stroke-linejoin='round'/></svg>") no-repeat center / contain;
+}
+
+/* ---------- lang: the flag of a country, before the name of its language ----------
+   a small cloth in the hand of the system, with the pen outline of .sk-file.
+   --fr: blue, paper and red, standing. --es: red, gold and red, lying, without the arms:
+   at this size they would be a blot. the colors are those of the flags, fixed in the svg
+   like the colors of the banquise tiles: they are no token.
+   an empty element. beside the name of a language it is hidden from readers: the name says
+   it. alone in a line of text it names the country: role="img" and the name of the country.
+   --fr also stands alone, as a file: assets/flag-fr.svg, the same drawing. change both. */
+.sk-lang {
+  display: inline-block;
+  flex: none;
+  width: 21px;
+  height: 14px;
+  margin-right: var(--sp-2);
+  vertical-align: -1px;
+  background: no-repeat center / contain;
+}
+.sk-lang--fr {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 14'><path d='M1.3,1.5 L7.2,1.2 L7.1,12.9 L1.4,12.6 Z' fill='%230055a4'/><path d='M7.2,1.2 L13.9,1.2 L13.9,12.9 L7.1,12.9 Z' fill='%23fafaf7'/><path d='M13.9,1.2 L19.7,1.4 L19.6,12.5 L13.9,12.9 Z' fill='%23ef4135'/><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/></svg>");
+}
+.sk-lang--es {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 14'><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='%23aa151b'/><path d='M1.1,4.3 L19.9,4.1 L19.9,9.8 L1.1,9.9 Z' fill='%23f1bf00'/><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/></svg>");
+}
+
+/* ---------- heart: the heart of "made with", in the hand of the flags ----------
+   the pen outline of .sk-lang around the red of the french flag, which stands beside it in
+   the footer: fixed in the svg like the colors of the flags, it is no token.
+   an empty element that stands for a word: role="img" and its name ("love").
+   it also stands alone, as a file: assets/heart.svg, the same drawing. change both. */
+.sk-heart {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 14px;
+  vertical-align: -2px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'><path d='M8,12.7 C5.6,10.9 1.5,8.3 1.4,5 C1.3,2.9 2.9,1.5 4.6,1.5 C6,1.5 7.3,2.3 8,3.7 C8.6,2.4 9.9,1.4 11.5,1.5 C13.3,1.6 14.7,3 14.6,5.1 C14.4,8.4 10.5,10.8 8,12.7 Z' fill='%23ef4135' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/></svg>") no-repeat center / contain;
+}
+
+/* ---------- varrow: the arrow of the flow, standing ----------
+   the same marker line and solid head as .sk-flow-arrow, drawn vertical: down, or --up.
+   two of them side by side, one each way, say an exchange. --sk-varrow sets the height. */
+.sk-varrow {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: var(--sk-varrow, 44px);
+  color: var(--ink);
+}
+.sk-varrow::before { /* the shaft */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 12px;
+  width: var(--stroke-bold);
+  margin-left: calc(var(--stroke-bold) / -2);
+  border-radius: var(--stroke-bold);
+  background: currentColor;
+}
+.sk-varrow::after { /* the head */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 18px;
+  height: 16px;
+  margin-left: -9px;
+  background: currentColor;
+  clip-path: polygon(0 0, 50% 22%, 100% 0, 50% 100%);
+}
+.sk-varrow--up::before { top: 12px; bottom: 2px; }
+.sk-varrow--up::after {
+  top: 0;
+  bottom: auto;
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
+/* ---------- strike: a pen line through a word that no longer holds ----------
+   on <s>. the same hand as .sk-scribble, drawn in ink across the middle. */
+.sk-strike {
+  position: relative;
+  display: inline-block;
+  color: var(--ink-mute);
+  text-decoration: none;
+}
+.sk-strike::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 50%;
+  height: 12px;
+  margin-top: -5px;
+  background-color: var(--ink);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2,7 Q25,4 50,6 T100,5 T150,7 T198,4' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2,7 Q25,4 50,6 T100,5 T150,7 T198,4' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+
+/* ---------- sticker fills and the chip ----------
+   --primary: the purple of the primary action, under a paper label.
+   --chip: a sticker cut to one word, in mono: the name of a command or an agent. */
+.sk-sticker--primary { background: var(--brand-primary); color: var(--paper); }
+.sk-sticker--secondary { background: var(--brand-secondary); color: var(--ink); }
+.sk-sticker--chip {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-4);
+  font: 600 20px/1.3 var(--font-mono);
+}
+
+/* ---------- callout: the yellow fill, and the label ----------
+   --yellow: the gold wash of the yellow sticker, under a callout that must be seen.
+   --label: a callout cut to a few words, set beside the thing it names.
+   a document takes its .sk-file in front of its name. */
+.sk-callout--yellow { background: var(--brand-secondary-soft); }
+.sk-callout--label {
+  padding: var(--sp-2) var(--sp-3);
+  font: 600 14px/1.3 var(--font-sans);
+  color: var(--ink);
+}
+
+/* ---------- frame: a marker line around a group, on the ink stamp ----------
+   the one who commands surrounds the ones who work. --sk-frame-ink colors the line.
+   tabs sit on its edge: .sk-frame-tab (top left), --file (top right, a paper label),
+   --foot (bottom right), --gold (the reader's color). */
+.sk-frame {
+  --sk-frame-ink: var(--brand-primary);
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  padding: var(--sp-7) var(--sp-6) var(--sp-6);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+}
+.sk-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--stroke-bold) solid var(--sk-frame-ink);
+  border-radius: inherit;
+  background-color: inherit;
+  pointer-events: none;
+}
+.sk-frame::after {
+  content: "";
+  position: absolute;
+  inset: 4px -4px -4px 4px;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--ink);
+}
+.sk-frame-tab {
+  position: absolute;
+  top: 0;
+  left: var(--sp-5);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-4);
+  transform: translateY(-55%) rotate(-1deg);
+  background: var(--brand-primary);
+  color: var(--paper);
+  font: 600 20px/1.3 var(--font-mono);
+  white-space: nowrap;
+}
+.sk-frame-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: inherit;
+}
+.sk-frame-tab::after {
+  content: "";
+  position: absolute;
+  inset: 3px -3px -3px 3px;
+  z-index: -2;
+  background: var(--ink);
+}
+.sk-frame-tab--gold { background: var(--brand-secondary); color: var(--ink); }
+.sk-frame-tab--file {
+  left: auto;
+  right: var(--sp-6);
+  transform: translateY(-55%) rotate(0.8deg);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 15px/1.6 var(--font-sans);
+}
+.sk-frame-tab--file::before { border: var(--stroke-thin) solid var(--ink); }
+.sk-frame-tab--foot {
+  top: auto;
+  bottom: 0;
+  left: auto;
+  right: var(--sp-6);
+  transform: translateY(55%) rotate(1deg);
+}
+
+/* ---------- rail and drop: the one who commands, above the row ----------
+   .sk-rail is a purple bar on the ink stamp; a .sk-drop hangs each step of the
+   flow from it by a dashed line, and can carry a .sk-mark. */
+.sk-rail {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-5);
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
+  background: var(--brand-primary);
+  color: var(--paper);
+}
+.sk-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: inherit;
+  pointer-events: none;
+}
+.sk-rail::after {
+  content: "";
+  position: absolute;
+  inset: 4px -4px -4px 4px;
+  z-index: -2;
+  background: var(--ink);
+}
+.sk-rail-name { font: 600 22px/1.2 var(--font-mono); }
+.sk-rail-say { flex: 1 1 16rem; font-size: 15px; line-height: 1.4; }
+.sk-rail-end {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-3);
+  border: var(--stroke-thin) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.sk-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: var(--sk-drop, 60px);
+}
+.sk-drop::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  margin-left: -1px;
+  border-left: var(--stroke) dashed var(--brand-primary);
+}
+.sk-drop > .sk-mark { position: relative; }
+
+/* ---------- loop: a lane whose edge is the way back ----------
+   the flow inside runs left to right; the marker line around it comes back,
+   with a head on the bottom edge and one on the left edge. .sk-loop-back names the return. */
+.sk-loop {
+  position: relative;
+  box-sizing: border-box;
+  padding: var(--sp-7) var(--sp-5);
+  border: var(--stroke-bold) solid var(--brand-primary);
+  border-radius: calc(var(--r-lg) * 2.4);
+  background: var(--paper);
+}
+.sk-loop::before { /* the way back, up the left edge */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 62%;
+  width: 18px;
+  height: 16px;
+  margin-left: -10px;
+  background: var(--brand-primary);
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.sk-loop::after { /* the way back, along the bottom edge */
+  content: "";
+  position: absolute;
+  left: var(--sp-7);
+  bottom: 0;
+  width: 16px;
+  height: 18px;
+  margin-bottom: -10px;
+  background: var(--brand-primary);
+  clip-path: polygon(100% 0, 0 50%, 100% 100%, 78% 50%);
+}
+.sk-loop-back {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max-content;
+  max-width: calc(100% - 2 * (var(--sp-7) + var(--sp-6)));
+  padding: 0 var(--sp-3);
+  transform: translate(-50%, 50%);
+  background: var(--paper);
+  color: var(--brand-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* ---------- console modifiers ----------
+   --compact: commands only, tighter lines, for a list that is counted more than read.
+   --was: the commands that are no longer typed; a line marked .is-cut is struck. */
+.sk-console--compact {
+  padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-4);
+  font-size: 13px;
+}
+.sk-console--compact .sk-console-line {
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--sp-2) 0;
+}
+.sk-console--was .sk-console-cmd,
+.sk-console--was .sk-console-cmd strong {
+  color: var(--night-mute);
+  font-weight: 400;
+}
+.sk-console--was .is-cut .sk-console-cmd {
+  text-decoration: line-through;
+  text-decoration-thickness: var(--stroke-thin);
+}
+
+/* ---------- cross: the hand-drawn no ----------
+   the other answer of .sk-check: two pen strokes, for the way out of a popup or a value
+   that is wrong. an empty inline element, ink by default: its colour is a token, the svg
+   is only its shape. */
+.sk-cross {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background-color: var(--ink);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M4.5,4 Q10,10.5 17.5,18 M17.5,4.5 Q11,10 4,17.5' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M4.5,4 Q10,10.5 17.5,18 M17.5,4.5 Q11,10 4,17.5' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
+  vertical-align: middle;
+}
+
+/* ---------- popup: one card over the page, for one short task ----------
+   .sk-popup is the layer: it covers the window, slides a sheet of dotted paper over the page
+   (the veil) and holds one card in its middle. the page stays where it was, pale under the sheet.
+   it is closed until something opens it, with no script:
+     :target    a link to its id opens it (<a href="#its-id">); a link to another id closes it
+     .is-open   drawn open: a mock, or a page the server sends back with it open
+   .sk-popup-veil   the sheet as a link out: a click beside the card closes. for the mouse only
+                    (aria-hidden, tabindex -1): the keyboard has .sk-popup-close
+   .sk-popup-card   the card: a sticker that stands higher than the others, on an 8px stamp.
+                    34rem wide; --small 30rem, --wide 44rem
+   .sk-popup-close  the way out, top right: a .sk-cross in a 44px target. last in the card, so
+                    the first tab stop is the task
+   .sk-popup-title  what the card is for, in one line
+     <div class="sk-popup" id="waiting-list" role="dialog" aria-labelledby="waiting-list-title">
+       <a class="sk-popup-veil" href="#back-there" aria-hidden="true" tabindex="-1"></a>
+       <div class="sk-box sk-sticker sk-popup-card">
+         <h2 class="sk-popup-title" id="waiting-list-title">know the day it opens.</h2>
+         ...
+         <a class="sk-popup-close" href="#back-there"><span class="sk-cross" aria-hidden="true"></span><span class="rb-sr">close</span></a>
+       </div>
+     </div>
+   the two links out point at the id of the place the reader came from: the page shows it again,
+   and the keyboard goes on from there.
+   put the layer beside the root of the page, not inside it: in older engines a container
+   (.rb-sec is one) holds position: fixed to its own box (the rule changed in 2024). the layer
+   is a container itself (sk-popup): under 720px the card takes the width, with less padding.
+   the veil is paper-2 at 88%, so the page stays in sight: the one translucent ground here. */
+.sk-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  container: sk-popup / inline-size;
+  box-sizing: border-box;
+  padding: var(--sp-6) var(--sp-4);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background-color: var(--paper-2);
+  background-color: color-mix(in srgb, var(--paper-2) 88%, transparent);
+  background-image: radial-gradient(var(--ink-faint) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.sk-popup:target,
+.sk-popup.is-open { display: flex; }
+.sk-popup-veil {
+  position: absolute;
+  inset: 0;
+}
+.sk-popup-card {
+  --sk-popup-width: 34rem;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(100%, var(--sk-popup-width));
+  margin: auto;
+  padding: var(--sp-6);
+}
+.sk-popup-card--small { --sk-popup-width: 30rem; }
+.sk-popup-card--wide  { --sk-popup-width: 44rem; }
+.sk-popup-card::after { inset: var(--sp-2) calc(var(--sp-2) * -1) calc(var(--sp-2) * -1) var(--sp-2); }
+.sk-popup-close {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.sk-popup-close:focus-visible {
+  outline: var(--stroke) dashed var(--brand-accent);
+  outline-offset: calc(var(--sp-1) * -1);
+}
+.sk-popup-title {
+  margin: 0 0 var(--sp-3);
+  font: 600 28px/1.15 var(--font-sans);
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  text-wrap: balance;
+}
+/* opening: the sheet comes in, and the card is set down on its stamp, which does not move.
+   only where motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  .sk-popup:target { animation: sk-popup-veil 160ms ease-out; }
+  .sk-popup:target > .sk-popup-card { animation: sk-popup-card 160ms ease-out; }
+  .sk-popup:target > .sk-popup-card::after { animation: sk-popup-stamp 160ms ease-out; }
+}
+@keyframes sk-popup-veil { from { opacity: 0; } }
+@keyframes sk-popup-card { from { transform: translate(calc(var(--sp-1) * -1), calc(var(--sp-1) * -1)); } }
+@keyframes sk-popup-stamp { from { inset: var(--sp-3) calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) var(--sp-3); } }
+
+/* ---------- field: a label, its input, and the lines under it ----------
+     <div class="sk-field">
+       <label for="email">your email</label>
+       <div class="sk-field-row">
+         <span class="sk-input-wrap"><input class="sk-input" id="email" type="email" required aria-describedby="email-note">
+           <span class="sk-check sk-field-ok" aria-hidden="true"></span></span>
+         <button class="sk-btn sk-btn--primary">send</button>
+       </div>
+       <p class="sk-field-error" id="email-error"><span class="sk-cross" aria-hidden="true"></span><span>what is wrong, and an example</span></p>
+       <p class="sk-field-note" id="email-note">the small print</p>
+     </div>
+   .sk-field-row holds the input and, beside it, the button that sends it; the button goes
+   under when the row is short. that button is off (see "button, disabled", below) until the
+   browser accepts the value of the input.
+   .sk-field-error says what is wrong, after a .sk-cross. it shows when the field carries
+   .is-invalid (the server sent the page back: then the input also takes aria-invalid and the
+   id of the error in aria-describedby) or once the reader has left a wrong value in it
+   (:user-invalid, no script). the input then takes the gold wash: never the colour alone,
+   the cross and the words say it first.
+   .sk-field-ok is the check of a right value, inside the input (.is-valid, or :user-valid). */
+.sk-field {
+  display: grid;
+  gap: var(--sp-2);
+}
+.sk-field > label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.sk-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.sk-field-row > .sk-input-wrap {
+  display: flex;
+  flex: 1 1 14rem;
+  box-sizing: border-box;
+  height: 52px;
+}
+.sk-field-row .sk-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.sk-field-row > .sk-btn {
+  box-sizing: border-box;
+  min-height: 52px;
+  justify-content: center;
+}
+.sk-field .sk-input::placeholder { color: var(--ink-mute); opacity: 1; }
+.sk-field-ok {
+  display: none;
+  flex: none;
+  align-self: center;
+  margin-right: var(--sp-3);
+}
+.sk-field-error {
+  display: none;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.sk-field-error > .sk-cross { width: 18px; height: 18px; margin-top: 2px; }
+.sk-field-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+.sk-field-note a { color: var(--ink); }
+.sk-field.is-invalid .sk-field-error { display: flex; }
+.sk-field.is-invalid .sk-input-wrap { background: var(--brand-secondary-soft); }
+.sk-field.is-valid .sk-field-ok { display: inline-block; }
+/* the same three, from what the reader typed. each rule stands alone: a browser that does not
+   know the selector drops that rule only */
+.sk-field:has(.sk-input:user-invalid) .sk-field-error { display: flex; }
+.sk-field:has(.sk-input:user-invalid) .sk-input-wrap { background: var(--brand-secondary-soft); }
+.sk-field:has(.sk-input:user-valid) .sk-field-ok { display: inline-block; }
+
+/* ---------- button, disabled: pencilled in, lying flat ----------
+   a button that cannot send yet loses what says "press me": no stamp under it, the paper-2
+   fill, its label and its pen line in ink-mute. nothing is faded: the label keeps 4.7:1 on
+   its fill. hover and press leave it still. one look for every kind of button, three ways in:
+     :disabled                a <button disabled>
+     [aria-disabled="true"]   the same, said by the page for a control that stays in the tab order
+     in a .sk-field           the button beside an input whose value the browser does not accept
+                              yet (:invalid: empty when required, or not an address). no script:
+                              it takes its ink and its stamp back the moment the value is right.
+                              it still answers a click, so the browser can say what is missing.
+   the pen line is the outline of .sk-btn (the same path), drawn as a mask: its colour is a token.
+   the three ways in share one :is() list: a browser that does not know :has() drops that one
+   only, and keeps the two others. */
+:is(.sk-btn:disabled,
+    .sk-btn[aria-disabled="true"],
+    .sk-field:has(.sk-input:invalid) .sk-field-row > .sk-btn) {
+  background: var(--paper-2);
+  color: var(--ink-mute);
+  transform: none;
+}
+:is(.sk-btn:disabled, .sk-btn[aria-disabled="true"]) { cursor: not-allowed; }
+/* the fill alone, without the inked outline */
+:is(.sk-btn:disabled,
+    .sk-btn[aria-disabled="true"],
+    .sk-field:has(.sk-input:invalid) .sk-field-row > .sk-btn)::before { background-image: none; }
+/* the stamp comes back under the button and becomes its pencil line */
+:is(.sk-btn:disabled,
+    .sk-btn[aria-disabled="true"],
+    .sk-field:has(.sk-input:invalid) .sk-field-row > .sk-btn)::after {
+  display: block;
+  inset: 0;
+  z-index: -1;
+  opacity: 1;
+  background: var(--ink-mute);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'><path d='M4,6 Q50,2 100,4 T196,6 Q198,30 196,54 Q140,58 100,56 T6,56 Q3,30 4,6 Z' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'><path d='M4,6 Q50,2 100,4 T196,6 Q198,30 196,54 Q140,58 100,56 T6,56 Q3,30 4,6 Z' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+
+/* the popup in a narrow window, by the width of its own layer: the card takes the width with
+   less padding, and the button of a field goes under it, as wide as it */
+@container sk-popup (max-width: 719px) {
+  .sk-popup-card { padding: var(--sp-5); }
+  .sk-popup-title { font-size: 24px; }
+  .sk-field-row > .sk-btn { flex: 1 1 100%; }
+}
+
+/* =========================================================
+   part 2 · section layouts
+   ========================================================= */
+
+/* ---------- section scaffold ---------- */
+.rb-sec {
+  container: rb-sec / inline-size;
+  background: var(--paper);
+  color: var(--fg-2);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.rb-sec--ruled { border-top: var(--stroke) dotted var(--ink-faint); }
+.rb-wrap {
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--sp-8) var(--sp-7);
+}
+/* links: signal blue, at the lowest specificity so any class can restyle one */
+:where(.rb-sec) a:where(:not(.sk-btn)) { color: var(--brand-accent); }
+:where(.rb-sec) a:where(:not(.sk-btn)):hover { color: var(--brand-accent-deep); }
+/* eyebrow: a line of comment, as in code: mono, grey, small.
+   it is a paragraph, never the heading: the heading is the big line.
+   placed after a title it is its tagline, and it hangs close under it. */
+.rb-eyebrow {
+  margin: 0 0 var(--sp-2);
+  font: 400 clamp(14px, 0.5cqi + 11px, 17px)/1.4 var(--font-mono);
+  color: var(--ink-mute);
+}
+.rb-title + .rb-eyebrow { margin: calc(var(--sp-2) * -1) 0 var(--sp-5); }
+.rb-hero-title + .rb-eyebrow {
+  margin: calc(var(--sp-3) * -1) 0 var(--sp-7);
+  font-size: clamp(15px, 0.6cqi + 12px, 19px);
+}
+.rb-title {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-sans);
+  font-size: clamp(34px, 5cqi, 56px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -1px;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.rb-lede {
+  margin: 0 0 var(--sp-7);
+  max-width: 64ch;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.rb-subhead {
+  width: fit-content;
+  max-width: 46ch;
+  margin: var(--sp-7) 0 var(--sp-5);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* ---------- board: the dotted band a diagram is drawn on ----------
+   with .paper-grid. the grid stays around text, never under it: text set
+   straight on the board takes .rb-patch, a paper ground of its own. */
+.rb-board {
+  margin: var(--sp-2) calc(var(--sp-7) * -1) 0;
+  padding: var(--sp-7);
+  /* full bleed at any width: out to the edges of .rb-sec, the diagram still on the text column */
+  margin-inline: calc(50% - 50cqi);
+  padding-inline: calc(50cqi - 50%);
+  border-block: var(--stroke-thin) dashed var(--ink-faint);
+}
+.rb-patch,
+.rb-board .rb-flow-text {
+  background: var(--paper);
+  outline: var(--sp-1) solid var(--paper);
+}
+
+/* ---------- the flow of six steps ---------- */
+.rb-flow {
+  --sk-step: 76px;
+  margin: 0;
+  padding: 0;
+}
+.rb-flow > .sk-flow-item { flex: 0 1 8.5rem; }
+.rb-flow-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.rb-agent {
+  font-size: clamp(20px, 2cqi, 26px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+}
+.rb-note {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-mute);
+  text-wrap: balance;
+}
+.rb-flow--slim { --sk-step: 56px; }
+.rb-flow--slim .rb-agent { font-size: clamp(18px, 1.7cqi, 22px); }
+
+/* ---------- mini: the flow told small, inside a card ----------
+   the same steps, arrows and names as the flow of six, sized for a door: small disks in
+   equal columns, a short note under each name. each arrow reaches into the empty sides of
+   the two columns it joins, so the columns keep their width for the words.
+   it takes the fork and the mascot of the big flow as they are (.rb-flow--forks,
+   .rb-flow--mascot), with shorter standing arrows, a closer fork, and room over the row
+   for the drawing, so its head stays clear of the lines above.
+   in a narrow section it is the ladder too, with small steps and short arrows. */
+.rb-flow--mini { --sk-step: 44px; --sk-varrow: 32px; padding: var(--sp-2) 0; }
+.rb-flow--mini > .sk-flow-item { flex: 1 1 0px; }
+.rb-flow--mini > .sk-flow-arrow {
+  flex: none;
+  width: var(--sp-7);
+  min-width: 0;
+  margin-inline: calc(var(--sp-4) * -1);
+}
+.rb-flow--mini .rb-agent { font-size: 17px; letter-spacing: 0; }
+.rb-flow--mini .rb-note { font-size: 13px; line-height: 1.35; }
+.rb-flow--mini.rb-flow--mascot { padding-top: var(--sp-6); }
+.rb-flow--mini .rb-fork-link { margin: var(--sp-2) 0 var(--sp-1); }
+/* in the grid of a forked row (further down), the same measure: equal columns, and a narrow track under each arrow */
+.rb-flow--mini.rb-flow--forks { grid-auto-columns: minmax(0, 1fr) var(--sp-4); }
+
+/* ---------- mascot step: one step gives its disk to Crystal Tux ----------
+   the pattern interrupt of a flow. the drawing stands on the line of the disks' feet
+   and rises above the row, so the labels and the arrows keep their places.
+   multiply and brightness let a drawing on a white ground take the paper's tone. */
+.rb-flow--mascot { padding-top: var(--sp-5); }
+.rb-flow-mascot {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: none;
+  height: calc(var(--sk-step, 64px) * 1.9);
+  margin: calc(var(--sk-step, 64px) * -0.9) 0 var(--sp-2);
+  mix-blend-mode: multiply;
+  filter: brightness(1.02);
+}
+
+/* a gate: a mark above the arrow between two steps */
+.rb-gate { min-width: 40px; }
+.rb-gate > .sk-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -46px 0 0 -14px;
+}
+
+/* ---------- fork: a side step under a step, and what the two exchange ----------
+   the flow is not always a line: storyman and bsman pass the open questions back and forth
+   before the row goes on. the side step hangs under its step (.rb-flow-forked), joined by
+   two standing arrows (.rb-fork-pair). the document they pass is named beside them, on a
+   yellow callout that carries its sheet: the pair stays on the line of the two steps, and
+   the callout runs out to the right of it.
+   a gate can name its file too: the name hangs under the arrow (.rb-gate-label). */
+.rb-fork-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+.rb-fork-pair {
+  grid-area: 1 / 2;
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-1);
+}
+.rb-fork-link > .sk-callout {
+  grid-area: 1 / 3;
+  justify-self: start;
+  width: max-content;
+  max-width: 15rem;
+  margin-left: var(--sp-2);
+  text-align: left;
+}
+.rb-gate-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-top: var(--sp-3);
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.rb-fork-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+/* ---------- say: a word about the whole row, on a callout ----------
+   a row with a fork (.rb-flow--forks) leaves room beside its side step. in the row the
+   callout stands there, at the bottom right, and takes no height; in the ladder it comes
+   after the last step. the word to keep takes .highlight-yellow. */
+.rb-flow--forks { position: relative; }
+.rb-flow-say {
+  max-width: 20rem;
+  margin: 0;
+  transform: rotate(-2deg);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+/* ---------- out: what a step leaves behind, on a yellow callout under it ----------
+   the docs outlive the row: they follow the new code, and the next stories start from them.
+   the callout carries its sheet like the one of the fork, and stands on the same line. it
+   hangs under its step (.rb-flow-outs) and runs out to the left: it is made for the last
+   step of a row. it keeps room under it for the word about the row (.rb-flow-say), so the
+   two never meet, whatever a translation does to either. */
+.rb-flow-out {
+  align-self: flex-end;
+  justify-self: end;
+  width: max-content;
+  max-width: 20rem;
+  margin: calc(var(--sp-3) + var(--sp-1)) 0 calc(var(--sp-9) + var(--sp-6));
+  text-align: left;
+  text-wrap: balance;
+}
+
+/* ---------- keys: what the marks mean, one line each ---------- */
+.rb-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--sp-4) var(--sp-6);
+  margin: var(--sp-6) 0 0;
+  padding: var(--sp-5) 0 0;
+  border-top: var(--stroke-thin) dashed var(--ink-faint);
+  list-style: none;
+}
+.rb-keys--plain {
+  padding-top: 0;
+  border-top: none;
+}
+.rb-keys > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.rb-keys > li > .sk-file { width: 22px; height: 26px; margin: 0 3px; }
+.rb-keys strong { display: block; color: var(--ink); font-weight: 600; }
+
+/* ---------- boss B: the rail above the row ---------- */
+.rb-flow--hung > .sk-flow-arrow { margin-top: calc(var(--sk-drop, 60px) + var(--sp-1)); }
+
+/* ---------- boss C: the loop ---------- */
+.rb-loopflow > .sk-flow-item,
+.rb-loopflow > .sk-flow-arrow { margin-top: calc(var(--sp-7) + var(--stroke-bold)); }
+.rb-loopflow > .sk-loop { flex: 1 1 auto; min-width: 0; }
+.sk-loop .rb-agent { font-size: clamp(18px, 1.85cqi, 24px); }
+
+/* ---------- boss D: the run chart ---------- */
+.rb-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5) var(--sp-6);
+  padding: var(--sp-6);
+}
+.rb-chart-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.rb-chart-say {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.rb-chart .rb-flow { --sk-step: 64px; }
+.rb-chart .rb-agent { font-size: clamp(18px, 1.7cqi, 22px); }
+.rb-run-label {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+.rb-run-label strong { display: block; font-size: 18px; color: var(--ink); }
+.rb-run {
+  display: grid;
+  grid-template-columns: repeat(6, 24px minmax(4px, 1fr));
+  align-items: center;
+  min-height: 48px;
+}
+.rb-run-line {
+  position: relative;
+  grid-row: 1;
+  grid-column: 1 / 13;
+  height: var(--stroke-bold);
+  border-radius: var(--stroke-bold);
+  background: var(--brand-primary);
+}
+.rb-run--5 > .rb-run-line { grid-column: 1 / 11; }
+.rb-run--4 > .rb-run-line { grid-column: 1 / 9; }
+.rb-run--3 > .rb-run-line { grid-column: 1 / 7; }
+.rb-run--2 > .rb-run-line { grid-column: 1 / 5; }
+.rb-run-line > .sk-flag {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.rb-run-line > .sk-mark {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+}
+/* sign: the name of a stop, on a chip above its mark. RLOQ over the question mark is the
+   pair that marks a blocking question in the page of the agents. */
+.rb-run-line > .rb-run-sign {
+  position: absolute;
+  right: 11px;
+  bottom: 20px;
+  padding: 0 var(--sp-2);
+  transform: translateX(50%);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.rb-run-dot {
+  position: relative;
+  grid-row: 1;
+  justify-self: center;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: var(--stroke-thin) dashed var(--ink-mute);
+  border-radius: 52% 48% 50% 50% / 48% 52% 50% 50%;
+  background: var(--paper);
+  color: var(--ink-mute);
+  font: 700 12px/1 var(--font-sans);
+}
+.rb-run-dot.is-run {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--brand-primary);
+  color: var(--paper);
+}
+.rb-run > :nth-child(2) { grid-column: 1; }
+.rb-run > :nth-child(3) { grid-column: 3; }
+.rb-run > :nth-child(4) { grid-column: 5; }
+.rb-run > :nth-child(5) { grid-column: 7; }
+.rb-run > :nth-child(6) { grid-column: 9; }
+.rb-run > :nth-child(7) { grid-column: 11; }
+.rb-chart-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: var(--sp-4);
+  border-top: var(--stroke-thin) dashed var(--ink-faint);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* ---------- boss E: the two lanes of a question ---------- */
+.rb-lanes {
+  display: grid;
+  gap: var(--sp-6);
+}
+.rb-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+}
+.rb-lane > .sk-flow-arrow { color: var(--brand-primary); }
+.rb-judge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  justify-self: center;
+  max-width: 11rem;
+  text-align: center;
+}
+.rb-judge-why {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-mute);
+}
+.rb-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.rb-verdict > p { margin: 0; color: var(--ink); }
+.rb-verdict-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: 18px;
+  font-weight: 600;
+}
+.rb-verdict .rb-oq-fields dt { color: var(--ink); }
+.rb-verdict .sk-mark { outline: none; }
+
+/* ---------- the open question, as it is written in the file ---------- */
+.rb-oq {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.rb-oq-q {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.rb-oq-key {
+  margin-right: var(--sp-1);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--brand-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rb-oq-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.rb-oq-fields dt {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+.rb-oq-fields dd { margin: 0; color: var(--ink-soft); }
+/* on a wash, the field names and the answers are ink */
+.sk-sticker--yellow .rb-oq-fields dt,
+.sk-sticker--green .rb-oq-fields dt,
+.sk-sticker--blue .rb-oq-fields dt,
+.sk-sticker--yellow .rb-oq-fields dd,
+.sk-sticker--green .rb-oq-fields dd,
+.sk-sticker--blue .rb-oq-fields dd { color: var(--ink); }
+.rb-oq-blank {
+  display: inline-block;
+  width: min(14rem, 100%);
+  height: 1.3em;
+  border-bottom: var(--stroke-thin) dashed var(--ink);
+  vertical-align: bottom;
+}
+
+/* ---------- versus: the seven commands and the two ---------- */
+.rb-versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-8);
+}
+.rb-versus > .sk-flow-arrow { color: var(--brand-primary); }
+.rb-versus-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.rb-versus-lead {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.rb-versus-lead--was { font-weight: 400; color: var(--ink-mute); }
+.rb-solo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-width: 60rem;
+  margin: var(--sp-8) auto 0;
+}
+
+/* ---------- offer: the callout and the one action ---------- */
+.rb-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-5) var(--sp-6);
+  margin-top: var(--sp-7);
+}
+.rb-offer > .sk-callout {
+  max-width: 38ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* ---------- site header ---------- */
+.rb-nav {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-6);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-7);
+  border-bottom: var(--stroke) dotted var(--ink-faint);
+}
+.rb-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.rb-logo-mark { font-size: 30px; line-height: 1; white-space: nowrap; }
+.rb-logo-word { display: block; width: auto; height: 46px; }
+.rb-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-6);
+  font-size: 17px;
+}
+.rb-nav-links > a:not(.sk-btn) { color: var(--ink); text-decoration: none; }
+.rb-nav-links > a.is-product { font-weight: 600; }
+.rb-nav-links > a.is-here {
+  background-image: linear-gradient(to right, var(--ink) 60%, transparent 60%);
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+  background-size: 6px 2px;
+  padding-bottom: var(--sp-1);
+}
+/* the languages, at the end of the links: each one is a flag alone, and the flag is the link.
+   the name of the language stays in the link, for readers (.rb-sr) and in its title.
+   the two flags stand closer than the links do, and each keeps a target of 44px. */
+.rb-langs {
+  display: inline-flex;
+  align-items: center;
+  margin-inline: calc(var(--sp-2) * -1);
+}
+.rb-lang {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-3) var(--sp-2);
+}
+.rb-lang > .sk-lang {
+  width: 30px;
+  height: 20px;
+  margin-right: 0;
+}
+.rb-lang:focus-visible { outline: var(--stroke) dashed var(--brand-accent); }
+/* the product's own name, after the house's: robusta build / RB Compound */
+.rb-crumb {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.rb-crumb-sep { color: var(--ink-mute); font-size: 24px; line-height: 1; }
+.rb-product {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+/* ---------- hero ---------- */
+.rb-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-7);
+}
+.rb-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0 0 var(--sp-4);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink-mute);
+}
+.rb-kicker > .sk-arrow-right { width: 40px; height: 18px; background-size: contain; }
+.rb-hero-title {
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-sans);
+  font-size: clamp(40px, 6.4cqi, 80px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.rb-hero-lede {
+  max-width: 35rem;
+  margin: 0 0 var(--sp-6);
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.rb-hero-lede strong { color: var(--ink); font-weight: 600; }
+/* body: the paragraphs of a hero, one idea each, stacked with a blank line between them.
+   the last one may be a short line on its own: the punchline. the actions come after a wide gap. */
+.rb-hero-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  max-width: 35rem;
+  margin: 0 0 var(--sp-8);
+}
+.rb-hero-body > p {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+/* a testimonial in a hero (.sk-testimonial, from the design system) keeps the measure of the paragraphs above it */
+.rb-hero .sk-testimonial { max-width: 35rem; }
+.rb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4) var(--sp-5);
+}
+.rb-hero--center { justify-items: center; text-align: center; }
+.rb-hero--center .rb-kicker,
+.rb-hero--center .rb-actions { justify-content: center; }
+.rb-hero--center .rb-hero-lede { max-width: 44rem; margin-inline: auto; }
+
+/* a link written as a path, under a card: robusta.build/rooftop → */
+.rb-go {
+  display: inline-block;
+  color: var(--ink);
+  font: 500 15px/1.4 var(--font-mono);
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke-thin);
+  text-underline-offset: 4px;
+}
+
+/* ---------- the building: one floor per product, the roof on top ---------- */
+.rb-building {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 100%;
+  max-width: 31rem;
+  margin: 0 auto;
+}
+.rb-roofline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-bottom: calc(var(--sp-4) * -1);
+  padding-right: var(--sp-5);
+}
+.rb-roofline > img { display: block; width: auto; height: 150px; }
+.rb-roofline-note {
+  max-width: 12rem;
+  margin: 0 0 var(--sp-7);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-mute);
+  text-align: right;
+}
+/* billboard: a picture standing on the roof, framed in ink on the stamp, held by two posts.
+   the picture keeps its own ratio. */
+.rb-roofline--board {
+  justify-content: center;
+  margin-bottom: 0;
+  padding-right: 0;
+}
+.rb-billboard {
+  position: relative;
+  box-sizing: border-box;
+  width: min(86%, 23rem);
+  margin-bottom: var(--sp-4);
+  border: var(--stroke) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow-offset);
+}
+.rb-billboard > img { display: block; width: 100%; height: auto; }
+.rb-billboard::before,
+.rb-billboard::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: var(--stroke-bold);
+  height: calc(var(--sp-4) + var(--stroke));
+  background: var(--ink);
+}
+.rb-billboard::before { left: 18%; }
+.rb-billboard::after { right: 18%; }
+.rb-floor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.rb-floor-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-4);
+}
+.rb-floor-name {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.rb-floor-kind { font-size: 14px; line-height: 1.4; color: var(--ink); }
+.rb-floor-say { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.rb-floor--ground .rb-floor-name { font-size: 20px; }
+.rb-floor--ground .rb-floor-say { color: var(--ink-soft); }
+
+/* ---------- doors: one card per product ---------- */
+.rb-doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: var(--sp-6);
+}
+.rb-door {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rb-door-where { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.rb-door-name {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.rb-door-say { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+/* note: a small line in a door, under what it explains: the terms of an offer, or what a picture shows */
+.rb-door-note { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.rb-door-note strong { font-weight: 600; }
+/* a flow inside a door: its notes take the ink, as every text of a door does. ink-mute is for the paper, not for a wash */
+.rb-door .rb-note { color: var(--ink); }
+/* a drawing in that flow blends with the fill of the door (multiply). the flow then stays on the door's
+   own layer: .sk-sticker > * would give it a layer of its own, and leave the drawing on a white square */
+.rb-door > .rb-flow--mascot { z-index: auto; }
+.rb-door > .rb-go { margin-top: auto; padding-top: var(--sp-2); }
+.rb-door > .rb-actions { margin-top: auto; padding-top: var(--sp-2); }
+/* soon: a gold tag beside the name of something that is not out yet */
+.rb-soon {
+  margin-left: var(--sp-2);
+  background: var(--brand-secondary);
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+/* out: a purple tag beside the name of something you can get today: the purple of the primary action */
+.rb-out {
+  margin-left: var(--sp-2);
+  background: var(--brand-primary);
+  color: var(--paper);
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+.rb-door > .sk-console { margin-top: var(--sp-2); }
+.rb-hero + .rb-doors { margin-top: var(--sp-7); }
+
+/* ---------- mat: a sketch of the Rooftop plan, tiles on a blue mat ---------- */
+.rb-matfig { margin: 0; }
+.rb-matfig > figcaption {
+  margin-top: var(--sp-4);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-mute);
+}
+.rb-mat {
+  display: grid;
+  gap: var(--sp-4);
+}
+.rb-mat-label {
+  margin: 0 0 var(--sp-2);
+  color: var(--ink);
+  font: 500 13px/1.4 var(--font-mono);
+}
+.rb-mat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: var(--sp-3);
+}
+.rb-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 72px;
+  padding: var(--sp-3);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.rb-tile-name { font-weight: 600; font-size: 14px; }
+.rb-tile--here { background: var(--brand-secondary-soft); }
+.rb-scrawl {
+  display: block;
+  width: 72%;
+  height: 6px;
+  border-radius: var(--r-sm);
+  background: var(--ink-faint);
+}
+.rb-scrawl--short { width: 44%; }
+.rb-pips { display: flex; gap: 3px; margin-top: auto; }
+.rb-pips > i {
+  box-sizing: border-box;
+  width: 12px;
+  height: 7px;
+  border: var(--stroke-thin) solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.rb-pips > i.is-on { background: var(--brand-primary); }
+
+/* ---------- strip: one sentence and one way out, under a hero ---------- */
+.rb-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-6);
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-5);
+  border-top: var(--stroke-thin) dashed var(--ink-faint);
+}
+.rb-strip > p {
+  flex: 1 1 24rem;
+  max-width: 46rem;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.rb-strip strong { color: var(--ink); font-weight: 600; }
+.rb-under { margin-top: var(--sp-8); }
+
+/* ---------- boss F: the rail and the run chart together ---------- */
+.rb-chart--bare { padding: 0; }
+.rb-chart--bare > .rb-chart-head { align-self: center; }
+
+/* ---------- a gate that carries a file: the document handed to the next agent ---------- */
+.rb-gate > .sk-file {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 24px;
+  margin: -44px 0 0 -10px;
+}
+
+/* ---------- cascade: the documents in the order they are written ----------
+   paper sheets down a stair, then the reader's gate, then the one dark block: the code. */
+.rb-cascade {
+  --sk-step: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  width: 100%;
+  max-width: 33rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.rb-sheet {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: min(19rem, 100%);
+  padding: var(--sp-2) var(--sp-4);
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.rb-sheet > .sk-step { margin-bottom: 0; }
+.rb-sheet-name { font-weight: 600; }
+.rb-sheet-who {
+  margin-left: auto;
+  padding-left: var(--sp-3);
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+.rb-cascade-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.rb-cascade-code { width: min(22rem, 100%); }
+/* the code block keeps the height of a sheet: the same padding, and the type size of the console */
+.rb-cascade-code > .sk-console { padding-block: var(--sp-2); font-size: 15px; }
+/* its one line reads like a sheet: what is done on the left, who does it on the right */
+.rb-cascade-code .sk-console-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: var(--sp-1) 0;
+}
+.rb-cascade-code .sk-console-agent { margin-left: auto; }
+
+/* ---------- between: a line of text that names two steps, with their disks ---------- */
+.rb-between {
+  --sk-step: 30px;
+  margin: 0 0 var(--sp-5);
+  max-width: 64ch;
+  font-size: 17px;
+  line-height: 2.3;
+  color: var(--ink-soft);
+}
+.rb-between > .sk-step { margin: 0 var(--sp-1) 0 2px; vertical-align: middle; }
+.rb-between > strong { color: var(--ink); font-weight: 600; }
+
+/* a dotted rule between two parts of a page */
+.rb-rule {
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: var(--stroke) dotted var(--ink-faint);
+}
+.rb-hero-note {
+  margin: var(--sp-5) 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+
+/* ---------- pair: two cards side by side, each under its tag ---------- */
+.rb-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--sp-6);
+}
+.rb-pair-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.rb-pair-tag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.rb-pair-tag strong { color: var(--ink); font-weight: 600; }
+.rb-aside {
+  margin: var(--sp-5) 0 0;
+  max-width: 60ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+/* stop: the note under the examples, for the questions that hold the pipeline (RLOQ) */
+.rb-stop {
+  max-width: 60rem;
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: var(--stroke-thin) dashed var(--ink-faint);
+}
+.rb-stop > .rb-pair-tag { font-size: 17px; line-height: 1.5; }
+.rb-stop > .rb-pair-tag > span:last-child { flex: 1 1 20rem; }
+.rb-example-lead {
+  margin: var(--sp-7) 0 var(--sp-3);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.rb-narrow { max-width: 60rem; margin-inline: auto; }
+
+/* ---------- plans: what is free and what comes with the accompaniment ---------- */
+.rb-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--sp-6);
+}
+.rb-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  color: var(--ink);
+}
+.rb-plan-name {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.rb-plan-price { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.rb-ticks {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.rb-ticks > li { display: flex; align-items: flex-start; gap: var(--sp-2); }
+.rb-ticks .sk-check { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.rb-plan-note { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-mute); }
+.rb-plan > .sk-btn { align-self: flex-start; margin-top: auto; }
+.rb-plan > .rb-go { align-self: flex-start; margin-top: auto; }
+
+/* ---------- doc list: the pages of a sub-site, one line each ---------- */
+.rb-doclist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--sp-5) var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rb-doclist > li { display: flex; flex-direction: column; gap: var(--sp-1); }
+.rb-doclist p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+
+/* ---------- price: try first, then the license on a tag ----------
+   two columns from 1024px: what there is to try for free and the way in, then the tag.
+   the tag is a sticker: the name of what is sold, the amount in the big type with its term
+   on a chip, the unit of the payment, the one action, and the small print of the checkout.
+   what else comes with the license stands under the tag, on a callout. */
+.rb-price {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-6) var(--sp-8);
+}
+.rb-price-try,
+.rb-price-buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-5);
+  min-width: 0;
+}
+.rb-price-try > .rb-ticks { gap: var(--sp-3); font-size: 18px; }
+.rb-price-try > .rb-ticks .sk-check { margin-top: 4px; }
+.rb-price-try > .rb-ticks strong { font-weight: 600; }
+.rb-price-tag {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: min(100%, 24rem);
+  color: var(--ink);
+}
+.rb-price-name { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.rb-price-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  font-size: clamp(48px, 6cqi, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+.rb-price-amount > .sk-sticker--chip { letter-spacing: 0; }
+.rb-price-note { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+.rb-price-tag > .sk-btn { align-self: flex-start; margin-top: var(--sp-3); }
+.rb-price-fine { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-mute); }
+.rb-price-buy > .sk-callout {
+  max-width: 26rem;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.rb-price-buy > .sk-callout strong { color: var(--ink); font-weight: 600; }
+@container rb-sec (min-width: 1024px) {
+  .rb-price { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); }
+}
+
+/* ---------- feature: a claim beside its sketch ---------- */
+.rb-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-6);
+}
+.rb-feature + .rb-feature { margin-top: var(--sp-8); }
+.rb-feature-title {
+  margin: 0 0 var(--sp-3);
+  font-size: clamp(24px, 2.6cqi, 32px);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.rb-feature-say { margin: 0; max-width: 34rem; font-size: 17px; line-height: 1.55; color: var(--ink-soft); }
+.rb-inbox { display: grid; gap: var(--sp-4); }
+.rb-features { display: grid; gap: var(--sp-8); }
+.rb-features > .rb-feature { margin-top: 0; }
+/* nest: boxes inside boxes, each named in mono: what contains what */
+.rb-nest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+.rb-nest-label { color: var(--ink); font: 500 13px/1.4 var(--font-mono); }
+.rb-nest-leaf { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+/* ---------- footer ---------- */
+.rb-foot {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-6);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-7) var(--sp-6);
+  border-top: var(--stroke) dotted var(--ink-faint);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+/* the flag that ends the line names the country: no name follows it, so it keeps no room
+   for one, and sits on the small text as the heart does */
+.rb-foot .sk-lang { margin-right: 0; vertical-align: -2px; }
+
+/* ---------- docs: the page of a sub-site's documentation ---------- */
+.rb-docs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-6) var(--sp-7);
+}
+.rb-docs-nav { font-size: 16px; line-height: 1.4; }
+.rb-docs-group {
+  margin: 0 0 var(--sp-2);
+  color: var(--ink-mute);
+  font: 500 13px/1.4 var(--font-mono);
+}
+.rb-docs-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  list-style: none;
+}
+.rb-docs-links a { color: var(--ink); text-decoration: none; }
+.rb-docs-links a.is-here {
+  font-weight: 600;
+  background-image: linear-gradient(to right, var(--ink) 60%, transparent 60%);
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+  background-size: 6px 2px;
+  padding-bottom: var(--sp-1);
+}
+.rb-prose { min-width: 0; max-width: 46rem; }
+.rb-prose > h1 {
+  margin: 0 0 var(--sp-4);
+  font-size: clamp(34px, 4.2cqi, 48px);
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+.rb-prose > h2 {
+  margin: var(--sp-7) 0 var(--sp-3);
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+}
+.rb-prose > p { margin: 0 0 var(--sp-4); font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+.rb-prose > .rb-eyebrow { margin: 0 0 var(--sp-2); font: 400 clamp(14px, 0.5cqi + 11px, 17px)/1.4 var(--font-mono); color: var(--ink-mute); }
+.rb-prose > .sk-console { margin: 0 0 var(--sp-5); }
+.rb-prose > .sk-sticker { margin: var(--sp-5) 0; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.rb-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-3) var(--sp-5);
+  margin: 0 0 var(--sp-5);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.rb-fields dt { font-family: var(--font-mono); font-size: 15px; color: var(--ink); }
+.rb-fields dd { margin: 0; color: var(--ink-soft); }
+.rb-toc { font-size: 14px; line-height: 1.4; }
+.rb-toc .rb-docs-links { gap: var(--sp-2); }
+.rb-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-6);
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-5);
+  border-top: var(--stroke-thin) dashed var(--ink-faint);
+}
+.rb-under-title {
+  margin: 0 0 var(--sp-5);
+  font-size: clamp(26px, 3.2cqi, 40px);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* ---------- home, the whole page: the sections under the building ---------- */
+
+/* head: a section title, and a link at the end of its line */
+.rb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-6);
+  margin-bottom: var(--sp-6);
+}
+.rb-head .rb-title { margin-bottom: 0; }
+.rb-head .rb-title + .rb-eyebrow { margin: var(--sp-2) 0 0; }
+
+/* band: a full-width panel on the darker paper, for a section that is a list of notes */
+.rb-band {
+  border-block: var(--stroke) dotted var(--ink-faint);
+  background: var(--paper-2);
+}
+
+/* shot: the place kept for a screenshot */
+.rb-shot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 10;
+  padding: var(--sp-4);
+  border: var(--stroke-thin) dashed var(--ink);
+  background: var(--paper);
+  color: var(--ink-mute);
+  font: 500 14px/1.4 var(--font-mono);
+  text-align: center;
+}
+
+/* a shot that holds its picture: the frame keeps its 16:10, the picture fills it from its top left corner */
+.rb-shot--img {
+  position: relative;
+  padding: 0;
+  border-style: solid;
+  overflow: hidden;
+}
+.rb-shot--img > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+/* --whole: from 1024px the frame takes the ratio of its picture and nothing is cut: for a wide
+   capture that must be seen from end to end. below 1024px it stays the 16:10 window on the top
+   left corner: shown whole on a phone, a wide capture would be too small to read.
+   the rules are in part 3. */
+/* two shots in one door: side by side when the door is wide enough, one under the other on a phone */
+.rb-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: var(--sp-4);
+}
+
+/* intro: a title on one side, its proofs on the other */
+.rb-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5) var(--sp-7);
+  align-items: end;
+  margin-bottom: var(--sp-7);
+}
+.rb-intro .rb-lede { margin-bottom: 0; }
+
+/* recipes: a parser as it is written, then what it returns.
+   the source goes in the console, as the system asks for any code that is read. */
+.rb-recipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--sp-7) var(--sp-6);
+  align-items: start;
+}
+.rb-recipe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  margin: 0;
+}
+.rb-recipe-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+/* one line of source. its indent is a class, so a line that wraps keeps it */
+.rb-line { display: block; }
+.rb-line--in { padding-left: 2ch; }
+.rb-line--in2 { padding-left: 4ch; }
+.rb-recipe-out {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-2) 0 0;
+}
+.rb-recipe-out > .sk-arrow-right { flex: none; width: 56px; }
+.rb-value {
+  display: inline-block;
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-4);
+  font: 600 16px/1.4 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* spices: the few words a parser is made of, each with what it means */
+.rb-spices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  gap: var(--sp-5);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rb-spices > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* install: the command, and where to go next */
+.rb-install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-5) var(--sp-7);
+  margin-top: var(--sp-7);
+}
+.rb-install > .sk-console { flex: 1 1 26rem; min-width: 0; }
+.rb-install-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+/* posts: the latest articles, a card each: the day, the title, the subject */
+.rb-posts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--sp-5) var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rb-post {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-5);
+  align-items: start;
+  box-sizing: border-box;
+  height: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rb-post-date {
+  grid-row: 1 / span 3;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 2.5rem;
+  padding-right: var(--sp-4);
+  border-right: var(--stroke-thin) dashed var(--ink-faint);
+  color: var(--ink-mute);
+  font: 500 14px/1.2 var(--font-mono);
+}
+.rb-post-date > strong { color: var(--ink); font: 600 30px/1 var(--font-sans); }
+.rb-post-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.rb-post-say {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.rb-post > .sk-tag { justify-self: start; }
+.rb-post:hover .rb-post-title {
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke-thin);
+  text-underline-offset: 4px;
+}
+
+/* workshop: the last word of the home, a card on the dotted band.
+   the host stands on paper of his own, so the drawing takes the paper's tone.
+   his picture is the presentation sheet, and it carries handwritten words: it is shown
+   18rem wide where the card has the room, so that they can be read. */
+.rb-workshop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--sp-7) var(--sp-5);
+}
+.rb-workshop > div { min-width: 0; }
+.rb-workshop-host {
+  justify-self: center;
+  width: min(100%, 18rem);
+  background: var(--paper);
+}
+.rb-workshop-host > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+  filter: brightness(1.02);
+}
+.rb-workshop .rb-title { font-size: clamp(30px, 4.2cqi, 46px); }
+.rb-workshop .rb-lede { margin-bottom: var(--sp-5); }
+.rb-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-5);
+  margin: 0 0 var(--sp-6);
+  padding: 0;
+  list-style: none;
+}
+.rb-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.rb-fact > strong { font-size: 22px; font-weight: 600; line-height: 1.2; }
+.rb-fine {
+  margin: var(--sp-4) 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+
+/* ---------- waiting list: the popup of a product that is not out yet ----------
+   two popups, one card each. the first asks for one thing, an email: on the left what the
+   reader will get; beside it a yellow note that answers what holds a hand back; under both,
+   across the card, the field. the second says it is done (.rb-done), under the stamp of a step.
+   in a narrow window the first card is one column: what the reader gets, the note, the field. */
+.rb-waitlist {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--sp-5) var(--sp-6);
+  align-items: start;
+}
+.rb-waitlist-head,
+.rb-waitlist-why { grid-column: 1; }
+.rb-waitlist-fyi {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  transform: rotate(0.6deg);
+}
+.rb-waitlist-form { grid-column: 1 / -1; }
+.rb-waitlist-say {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.rb-waitlist-label {
+  margin: 0 0 var(--sp-2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.rb-waitlist-promises {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+/* done: the stamp of a thing that went through: the purple disk of a step, a paper check in it */
+.rb-done {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+}
+.rb-done-mark { --sk-step: 64px; }
+.rb-done-mark > .sk-check { width: 30px; height: 30px; background-color: var(--paper); }
+.rb-done > .sk-popup-title { margin-bottom: 0; }
+.rb-done > .rb-actions { margin-top: var(--sp-3); }
+/* in a narrow popup the waiting list is one column, in the order of the page */
+@container sk-popup (max-width: 719px) {
+  .rb-waitlist { grid-template-columns: minmax(0, 1fr); }
+  .rb-waitlist > * { grid-column: 1; grid-row: auto; }
+  .rb-waitlist-fyi { align-self: stretch; }
+  /* touch targets: 44px and more for a link that stands alone */
+  .sk-popup a.rb-go { display: inline-block; padding-block: var(--sp-3); }
+}
+
+/* =========================================================
+   part 3 · responsive rules, by the width of .rb-sec
+   ========================================================= */
+
+@container rb-sec (min-width: 1024px) {
+  .rb-hero { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .rb-hero--center { grid-template-columns: minmax(0, 1fr); }
+  .rb-floor--roof { margin-inline: calc(var(--sp-5) * -1); transform: rotate(-0.4deg); }
+  .rb-doors--lead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .rb-shot--whole { display: block; aspect-ratio: auto; }
+  .rb-shot--whole > img { position: static; height: auto; }
+  .rb-cascade > li:nth-child(2) { margin-left: var(--sp-5); }
+  .rb-cascade > li:nth-child(3) { margin-left: calc(var(--sp-5) * 2); }
+  .rb-cascade > li:nth-child(4) { margin-left: calc(var(--sp-5) * 3); }
+  .rb-cascade > li:nth-child(5) { margin-left: calc(var(--sp-5) * 4); }
+  .rb-cascade > li:nth-child(6) { margin-left: calc(var(--sp-5) * 4); }
+  .rb-cascade > li:nth-child(7) { margin-left: calc(var(--sp-5) * 5); }
+  .rb-feature { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-7); }
+  .rb-feature--flip > :first-child { order: 2; }
+  .rb-docs { grid-template-columns: 14rem minmax(0, 1fr) 12rem; }
+  .sk-console--was { transform: rotate(-0.6deg); }
+  .rb-versus {
+    grid-template-columns: minmax(0, 5fr) 64px minmax(0, 8fr);
+    gap: var(--sp-4);
+  }
+  .rb-chart {
+    grid-template-columns: minmax(11rem, 21%) minmax(0, 1fr);
+    align-items: center;
+  }
+  .rb-chart-steps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr) 40px);
+    align-items: start;
+    gap: 0;
+  }
+  .rb-run { grid-template-columns: repeat(6, minmax(0, 1fr) 40px); }
+  .rb-run-dot { width: 28px; height: 28px; font-size: 13px; }
+  .rb-run-line > .sk-mark { width: 28px; height: 28px; margin-top: -14px; }
+  .rb-run-line > .rb-run-sign { right: 14px; bottom: 24px; }
+  .rb-run-line > .sk-flag { --sk-flag: 32px; }
+  .rb-intro { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  /* the host takes up to 18rem, and the text never less than 33rem */
+  .rb-workshop {
+    grid-template-columns: minmax(0, 18rem) minmax(33rem, 1fr);
+    gap: var(--sp-7);
+    padding: var(--sp-8) var(--sp-7);
+  }
+  .rb-lane {
+    grid-template-columns: minmax(0, 11fr) 48px auto 48px minmax(0, 9fr);
+    gap: var(--sp-3);
+  }
+}
+
+@container rb-sec (max-width: 1023px) {
+  /* the ladder: steps one under the other, each arrow pointing down at the next */
+  .rb-flow {
+    --sk-step: 56px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .rb-chart .rb-flow { --sk-step: 56px; }
+  .rb-flow > .sk-flow-item {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-4);
+    text-align: left;
+  }
+  .rb-flow > .sk-flow-item > .sk-step { margin-bottom: 0; }
+  /* in the ladder the drawing keeps the disk's place and spills 16px around it */
+  .rb-flow--mascot { padding-top: 0; }
+  .rb-flow > .sk-flow-item > .rb-flow-mascot {
+    width: 88px;
+    height: 88px;
+    margin: -16px;
+    object-fit: contain;
+  }
+  .rb-flow > .sk-flow-arrow,
+  .rb-lane > .sk-flow-arrow,
+  .rb-versus > .sk-flow-arrow {
+    flex: none;
+    width: 56px;
+    min-width: 0;
+    height: 28px;
+    margin: var(--sp-2) 0;
+  }
+  .rb-lane > .sk-flow-arrow,
+  .rb-versus > .sk-flow-arrow { justify-self: center; }
+  .rb-flow > .sk-flow-arrow::before,
+  .rb-lane > .sk-flow-arrow::before,
+  .rb-versus > .sk-flow-arrow::before {
+    left: 50%;
+    right: auto;
+    top: 2px;
+    bottom: 12px;
+    width: var(--stroke-bold);
+    height: auto;
+    margin: 0 0 0 calc(var(--stroke-bold) / -2);
+  }
+  .rb-flow > .sk-flow-arrow::after,
+  .rb-lane > .sk-flow-arrow::after,
+  .rb-versus > .sk-flow-arrow::after {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 0;
+    width: 18px;
+    height: 16px;
+    margin: 0 0 0 -9px;
+    clip-path: polygon(0 0, 50% 22%, 100% 0, 50% 100%);
+  }
+  /* a mini flow keeps small steps in the ladder, and short arrows close under them.
+     its drawing keeps the disk's place too, and spills 10px around it */
+  .rb-flow--mini { --sk-step: 40px; }
+  .rb-flow--mini.rb-flow--mascot { padding-top: var(--sp-2); }
+  .rb-flow--mini > .sk-flow-item > .rb-flow-mascot {
+    width: 60px;
+    height: 60px;
+    margin: -10px;
+  }
+  .rb-flow--mini > .sk-flow-arrow {
+    width: var(--sk-step);
+    height: 24px;
+    margin: var(--sp-2) 0 var(--sp-1);
+  }
+  .rb-gate > .sk-mark {
+    left: 100%;
+    top: 50%;
+    margin: -14px 0 0 var(--sp-2);
+  }
+  /* the sheet of a gate stands on the left edge of the steps' texts */
+  .rb-gate > .sk-file {
+    left: 100%;
+    top: 50%;
+    margin: -12px 0 0 var(--sp-4);
+  }
+  .rb-chart--bare > .rb-chart-steps { order: -1; }
+  .rb-docs-nav .rb-docs-links { flex-direction: row; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin-bottom: var(--sp-4); }
+  .rb-toc { display: none; }
+
+  /* boss B: the rail runs down the left, a dashed tick to each step */
+  .rb-flow--hung {
+    margin-left: var(--sp-5);
+    padding: var(--sp-5) 0 var(--sp-2) var(--sp-5);
+    border-left: var(--stroke-bold) solid var(--brand-primary);
+  }
+  .rb-flow--hung > .sk-flow-item { position: relative; }
+  .rb-flow--hung > .sk-flow-item::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(var(--sp-5) * -1);
+    width: calc(var(--sp-5) - var(--sp-1));
+    border-top: var(--stroke) dashed var(--brand-primary);
+  }
+  .rb-flow--hung > .sk-flow-arrow { margin: var(--sp-2) 0; }
+  .rb-flow--hung .sk-drop {
+    order: 3;
+    width: auto;
+    height: auto;
+    margin-left: auto;
+    padding-left: var(--sp-2);
+  }
+  .rb-flow--hung .sk-drop::before { display: none; }
+
+  /* boss C: the lane takes the full width, its label comes inside */
+  .rb-loopflow > .sk-flow-item { margin-top: 0; }
+  .rb-loopflow > .sk-flow-arrow { margin: var(--sp-2) 0 var(--sp-5); }
+  .sk-loop { padding: var(--sp-7) var(--sp-4) var(--sp-6); }
+  .sk-loop-back {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: none;
+    margin-top: var(--sp-5);
+    padding: 0;
+    transform: none;
+    text-align: left;
+  }
+}
+
+@container rb-sec (max-width: 640px) {
+  .rb-wrap { padding: var(--sp-7) var(--sp-4); }
+  /* in a narrow column niktux takes less room in a testimonial, as its guidelines ask */
+  .sk-testimonial { --niktux-size: 100px; }
+  .rb-nav { padding: var(--sp-4); }
+  .rb-logo-word { height: 38px; }
+  .rb-logo-mark { font-size: 24px; }
+  .rb-nav-links { gap: 0 var(--sp-5); font-size: 16px; }
+  /* touch targets: 44px and more for a link that stands alone */
+  .rb-nav-links > a:not(.sk-btn):not(.is-here),
+  .rb-foot a,
+  .rb-docs-links a,
+  a.rb-go { display: inline-block; padding-block: var(--sp-3); }
+  .rb-roofline > img { height: 120px; }
+  .rb-strip { margin-top: var(--sp-7); }
+  .rb-board {
+    margin-inline: calc(var(--sp-4) * -1);
+    padding: var(--sp-7) var(--sp-4) var(--sp-6);
+  }
+  .rb-board .sk-frame { padding: var(--sp-7) var(--sp-4) var(--sp-6); }
+  .rb-chart { padding: var(--sp-5) var(--sp-4); }
+  .sk-frame-tab--file { right: var(--sp-4); font-size: 14px; }
+  .sk-frame-tab--foot { right: var(--sp-4); }
+  /* the tab of a loop can carry a short sentence: it shrinks, and wraps if it must */
+  .sk-loop > .sk-frame-tab { max-width: calc(100% - var(--sp-7)); font-size: 16px; white-space: normal; }
+  .rb-offer { justify-content: flex-start; }
+  .rb-workshop { padding: var(--sp-6) var(--sp-4); }
+}
+
+@container rb-sec (max-width: 480px) {
+  .rb-oq-fields { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rb-oq-fields dd { margin-bottom: var(--sp-2); }
+}
+
+/* the fork, in the row: the row is laid on a grid, and each step sets its disk and its text
+   on the lines of that grid (subgrid). the notes of all the steps then share one line, and
+   what hangs under a step starts below every one of them: the callout beside the fork can
+   run under the next steps without meeting their text, whatever a translation does to the
+   notes. the columns keep the measures of the flex row: 8.5rem a step, and the arrows
+   share the rest. without subgrid the row stays the flex row it was. */
+@container rb-sec (min-width: 1024px) {
+  /* the word about the row: out of the flow, in the room beside the side step */
+  .rb-flow--forks > .rb-flow-say {
+    position: absolute;
+    right: 0;
+    bottom: var(--sp-5);
+    grid-area: auto;
+  }
+  @supports (grid-template-rows: subgrid) {
+    .rb-flow--forks {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 8.5rem) minmax(min-content, 1fr);
+      grid-template-rows: repeat(4, auto);
+      row-gap: var(--sp-1);
+    }
+    .rb-flow--forks > * { grid-row-start: 1; }
+    .rb-flow--forks > .sk-flow-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-row-end: span 2;
+      justify-items: center;
+      align-items: start;
+    }
+    .rb-flow--forks > .rb-flow-forked,
+    .rb-flow--forks > .rb-flow-outs { grid-row-end: span 4; }
+    /* what the step leaves starts on the line of the fork's callout, under every note */
+    .rb-flow-outs > .rb-flow-out { grid-row: 3 / span 2; align-self: start; }
+  }
+}
+
+/* the fork, in the ladder: the side step is set in under the text of its step,
+   and the line of the row runs down beside it, into the next arrow */
+@container rb-sec (max-width: 1023px) {
+  .rb-flow > .rb-flow-forked,
+  .rb-flow > .rb-flow-outs {
+    display: grid;
+    grid-template-columns: var(--sk-step) minmax(0, 1fr);
+    gap: 0 var(--sp-4);
+    align-items: center;
+  }
+  .rb-flow-forked > .sk-step,
+  .rb-flow-outs > .sk-step { grid-area: 1 / 1; }
+  .rb-flow-forked > .rb-flow-text,
+  .rb-flow-outs > .rb-flow-text { grid-area: 1 / 2; }
+  /* what a step leaves comes under its text, on the edge of the texts */
+  .rb-flow-outs > .rb-flow-out {
+    grid-area: 2 / 2;
+    justify-self: start;
+    width: auto;
+    margin: var(--sp-2) 0 0;
+  }
+  .rb-flow-forked > .rb-fork-link {
+    grid-area: 2 / 2;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    justify-self: start;
+    width: auto;
+    margin: var(--sp-2) 0;
+  }
+  /* the pair stands over the disk of the side step, the callout over its text */
+  .rb-fork-pair { min-width: var(--sk-step); }
+  .rb-fork-link > .sk-callout { width: auto; margin-left: 0; }
+  /* the word about the row comes after the last step */
+  .rb-flow--forks > .rb-flow-say { align-self: flex-start; margin-top: var(--sp-6); }
+  .rb-flow-forked > .rb-fork-step {
+    grid-area: 3 / 2;
+    flex-direction: row;
+    gap: var(--sp-4);
+    text-align: left;
+  }
+  .rb-fork-step > .sk-step { margin-bottom: 0; }
+  .rb-flow-forked::after {
+    content: "";
+    grid-area: 2 / 1 / 4 / 2;
+    justify-self: center;
+    align-self: stretch;
+    width: var(--stroke-bold);
+    margin: var(--sp-1) 0 calc(var(--sp-2) * -1 - 2px);
+    border-radius: var(--stroke-bold);
+    background: var(--ink);
+  }
+  /* the name of the file comes after its sheet: sp-4 to the sheet, 20px of sheet, sp-2 */
+  .rb-gate-label {
+    left: 100%;
+    margin: 0 0 0 calc(var(--sp-4) + 20px + var(--sp-2));
+    transform: translateY(-50%);
+  }
+}
+
+/* =========================================================
+   part 4 · pmf: the one band that leaves the system, on purpose
+   ========================================================= */
+
+/* a pattern interrupt: the page is paper from top to bottom, and this band is a dirty red.
+   two things here are not of the system: the red, and its dirt. the dirt is one prerendered tile,
+   assets/pmf-dirt.webp, black on transparent: scratches, a grain, a mottle, stains. it was drawn once
+   from the four svg noises that stood here, which the browser computed again at every paint.
+   the tile is 1280px square, one pixel per css pixel, and has no seam. only its grain repeats inside it,
+   every 256px, so a band 1280px wide shows no repeat. the red is the background colour: it is there
+   before the tile loads.
+   the dirt is black only, so under paper-coloured text the contrast can only grow: paper on the bare red
+   is 6.2:1, and about 7.3:1 on the average of the band. nothing but paper-coloured text and solid
+   stickers goes on the red: ink on it is 2.7:1, and gold 4.3:1. text set straight on the red is 16px and more.
+   everything else is a token or a primitive. its console is ink, on a paper stamp. */
+.rb-pmf {
+  --pmf-red: #b81c1c;
+  --night: var(--ink);
+  --night-mute: var(--ink-faint);
+  --night-rule: var(--ink-mute);
+  background-color: var(--pmf-red);
+  background-image: url("assets/pmf-dirt.webp");
+  background-size: 1280px 1280px;
+  color: var(--paper);
+}
+/* hazard tape: the band opens and closes on gold and ink stripes */
+.rb-pmf::before,
+.rb-pmf::after {
+  content: "";
+  display: block;
+  height: var(--sp-3);
+  border-block: var(--stroke) solid var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 10px, var(--brand-secondary) 10px 20px);
+}
+.rb-pmf a {
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke-thin);
+  text-underline-offset: 4px;
+}
+.rb-pmf a:hover { color: var(--brand-secondary-soft); }
+.rb-pmf .sk-console::after { background: var(--paper); }
+.rb-pmf .sk-strike { color: var(--paper); }
+.rb-pmf .sk-strike::after { background-color: var(--brand-secondary); }
+.rb-pmf .sk-frame-tab { background: var(--ink); }
+.rb-pmf .sk-frame-tab::after { background: var(--paper); }
+
+/* sr: words for a screen reader only, where a drawing says them to the eye */
+.rb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* keep: words and the drawings among them that stay on one line together */
+.rb-keep { white-space: nowrap; }
+
+/* the grid: the pitch and the mascot, then the command and the run.
+   below 1024px one column, and the mascot comes first. */
+.rb-pmf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tux" "say" "how" "run";
+  gap: var(--sp-6) var(--sp-7);
+}
+.rb-pmf-say { grid-area: say; min-width: 0; }
+.rb-pmf-how { grid-area: how; min-width: 0; }
+.rb-pmf-run {
+  grid-area: run;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+/* the mascot stands straight on the red: his picture has no ground, and takes no blend and no filter */
+.rb-pmf-tux {
+  grid-area: tux;
+  justify-self: center;
+  display: block;
+  width: min(72%, 17rem);
+  height: auto;
+}
+
+/* the title, in three beats: a small lead-in, the big line, and the answer on a gold sticker */
+.rb-pmf-title {
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-sans);
+  font-size: clamp(38px, 6.2cqi, 80px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: var(--paper);
+}
+.rb-pmf-pre {
+  display: block;
+  margin-bottom: var(--sp-2);
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.rb-pmf-go {
+  display: block;
+  width: fit-content;
+  margin-top: var(--sp-4);
+  padding: var(--sp-2) var(--sp-5);
+  transform: rotate(-2deg);
+  font-size: 0.72em;
+  line-height: 1.1;
+}
+.rb-pmf-eyebrow {
+  margin: 0 0 var(--sp-5);
+  font: 400 clamp(16px, 0.5cqi + 13px, 20px)/1.4 var(--font-mono);
+  color: var(--paper);
+}
+.rb-pmf-lede {
+  max-width: 35rem;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--paper);
+  text-wrap: pretty;
+}
+/* a word of code in the pitch: the system's paper chip, at the size of the line */
+.rb-pmf-lede code { font-size: 0.85em; }
+
+/* facts: the guard rails, one line each, behind a gold dash */
+.rb-pmf-facts {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-6) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--paper);
+}
+.rb-pmf-facts > li { position: relative; padding-left: var(--sp-5); }
+.rb-pmf-facts > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: var(--sp-3);
+  height: var(--stroke-bold);
+  border-radius: var(--stroke-bold);
+  background: var(--brand-secondary);
+}
+
+/* the lane: the six steps in their order, and its edge is the way back to the next epic.
+   a step that runs is a paper sheet, as in the cascade of the hero. a step that is skipped
+   keeps its number on a dashed dot, as in the run chart of boss, and its name is struck in gold. */
+.rb-pmf-lane {
+  --sk-step: 30px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 27rem;
+  margin-bottom: var(--sp-5);
+  padding: var(--sp-6) var(--sp-4) calc(var(--sp-6) + var(--sp-2));
+  border: var(--stroke-bold) solid var(--paper);
+  border-radius: calc(var(--r-lg) * 2.4);
+}
+.rb-pmf-lane::before { /* the way back, up the left edge */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 42%;
+  width: 18px;
+  height: 16px;
+  margin-left: calc((18px + var(--stroke-bold)) / -2);
+  background: var(--paper);
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.rb-pmf-lane::after { /* the way back, along the bottom edge */
+  content: "";
+  position: absolute;
+  left: 14%;
+  bottom: 0;
+  width: 16px;
+  height: 18px;
+  margin-bottom: calc((18px + var(--stroke-bold)) / -2);
+  background: var(--paper);
+  clip-path: polygon(100% 0, 0 50%, 100% 100%, 78% 50%);
+}
+.rb-pmf-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rb-pmf-kept { width: 100%; }
+.rb-pmf-kept > .rb-sheet-who {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 0;
+  text-align: right;
+  text-wrap: balance;
+}
+.rb-pmf-cut {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* dot: the place of a step's disk, whatever stands in it */
+.rb-pmf-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--sk-step);
+}
+.rb-pmf-dot > .sk-mark { outline: none; }
+/* again: the name of the way back, a gold sticker on the bottom edge */
+.rb-pmf-again {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin: 0;
+  padding: var(--sp-1) var(--sp-4);
+  transform: translate(-50%, 55%) rotate(-1deg);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.rb-pmf-credit {
+  margin: var(--sp-7) 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--paper);
+}
+
+@container rb-sec (min-width: 1024px) {
+  .rb-pmf-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "say tux" "how run";
+    gap: var(--sp-7);
+    align-items: start;
+  }
+  .rb-pmf-say { align-self: center; }
+  .rb-pmf-tux { align-self: center; width: min(100%, 24rem); }
+}
+
+@container rb-sec (max-width: 640px) {
+  .rb-pmf-lane { padding-inline: var(--sp-3); }
+}

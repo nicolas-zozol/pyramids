@@ -23,8 +23,8 @@
   --ink-mute:     #6b6b66;   /* secondary captions */
   --ink-faint:    #a8a59a;   /* tertiary, dotted lines */
   --paper-dot:    #dcd9d0;   /* the dots of dotted-grid paper: 1.35:1 on paper, far under any text */
-  --night:        #2a1e36;   /* ink with a drop of plum; the console moved to brand-primary-deep, night read too dark */
-  --night-mute:   #b9adc6;   /* notes and the prompt in the console (6.9:1 on brand-primary-deep); not text on paper (2:1) */
+  --night:        var(--brand-primary-deep);   /* the ground of the console, the one dark surface: plainly plum, the ink stamp shows behind it */
+  --night-mute:   #b9adc6;   /* notes and the prompt in the console (6.9:1 on night); not text on paper (2:1) */
   --night-rule:   #57486a;   /* dashed rules between console lines: decoration only */
 
   /* -------- brand: luxury palette --------
@@ -74,6 +74,35 @@
   --bg-2:        var(--paper-2);
   --border:      var(--ink);
   --border-soft: var(--ink-faint);
+
+  /* -------- articles: the figures of blog articles --------
+     read by the .sk-figure classes of sketch.css only, never outside a figure. */
+  --chart-text:       var(--ink);              /* title, names and values of a figure */
+  --chart-text-mute:  var(--ink-mute);         /* subtitle, source, tick labels; never under 14px */
+  --chart-axis:       var(--ink);              /* the axis line and every box outline, at the pen line */
+  --chart-grid:       var(--ink-faint);        /* gridlines and ticks: decoration, never a value alone */
+  --chart-data:       var(--ink-mute);         /* the neutral series, gray first */
+  --chart-accent:     var(--brand-primary);    /* the one thing the title talks about; one per figure */
+  --chart-accent-alt: var(--brand-secondary);  /* a second highlighted category: a fill inside a chart-axis outline only */
+  --chart-wash:       var(--paper-2);          /* a waiting cell, a quiet zone: inside a chart-axis outline */
+  --chart-alert:      #c2410c;                 /* the error state of a figure only, with a cross or a label; never beside chart-accent */
+  --chart-roughness-frame: 0.8;                /* Rough.js roughness of the boxes and long annotation lines, one stroke */
+  --chart-roughness-data:  0;                  /* data marks are plain svg shapes, never passed through Rough.js */
+  --chart-seed:            7;                  /* Rough.js seed of a figure's first shape, +1 per shape */
+
+  /* -------- articles: the text of blog articles --------
+     read by the .sk-article classes of sketch.css only, never outside an article. fixed sizes,
+     not the fluid --t-* steps: an article is read for minutes, and on a phone the column
+     narrows, the type does not. */
+  --article-measure:          640px;  /* the width of the text: about 77 characters a line at 18px */
+  --article-wide:             720px;  /* the column, and what breaks out of the text: figures, code, testimonials */
+  --article-title-size:       40px;   /* the h1, from sm */
+  --article-title-phone-size: 32px;   /* the h1 under sm */
+  --article-lede-size:        22px;   /* the standfirst, .sk-article-lede */
+  --article-h2-size:          28px;
+  --article-h3-size:          22px;
+  --article-body-size:        18px;   /* running text, lists and quotations; never smaller */
+  --article-body-leading:     1.6;
 
   /* -------- type families --------
      IBM Plex Sans is the single family for body, headings, UI.

@@ -330,7 +330,8 @@
        <li class="sk-console-line"><code class="sk-console-cmd"><strong class="sk-console-agent">epicman</strong> create an epic</code>
          <span class="sk-console-note">writes the epic and its stories</span></li>
      </ol>
-   a plain block of code: <pre class="sk-console">. use it alone, not with .sk-box or .sk-sticker. */
+   a plain block of code: <pre class="sk-console">, the words to spot in .sk-console-key (or strong), gold.
+   use it alone, not with .sk-box or .sk-sticker. */
 .sk-console {
   position: relative;
   z-index: 0; /* its own stacking context: the stamp shows on any background */
@@ -356,7 +357,7 @@
 }
 .sk-console::before {
   inset: 0;
-  background: var(--brand-primary-deep); /* night read too dark */
+  background: var(--night);
   z-index: -1;
 }
 .sk-console::after {
@@ -397,8 +398,9 @@ pre.sk-console {
   color: var(--night-mute);
 }
 .sk-console-agent,
-.sk-console-cmd strong {
-  color: var(--brand-secondary); /* gold: the console's one colour */
+.sk-console-key,
+.sk-console strong {
+  color: var(--brand-secondary); /* gold: the console's one colour, for the words to spot */
   font-weight: 600;
 }
 .sk-console-note {
@@ -460,6 +462,686 @@ pre.sk-console {
   border-left: 1px dashed rgba(0,0,0,0.15);
   border-right: 1px dashed rgba(0,0,0,0.15);
 }
+
+/* ---------- sr: words for a screen reader only, where a drawing says them to the eye ---------- */
+.sk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- github: the mark of GitHub, before the label of a link to it ----------
+   the octicon mark-github (MIT), in the colour of the text around it. */
+.sk-github {
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/></svg>") no-repeat center / contain;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/></svg>") no-repeat center / contain;
+}
+
+/* ---------- mark: a small round sign set on a flow ----------
+   an empty element: the sign is drawn by the class.
+   --ok   purple, a check: the run went to the end
+   --you  gold, a question mark: a question that waits for the reader
+   the paper outline keeps the line under it from touching the disk. */
+.sk-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: var(--stroke-thin) solid var(--ink);
+  border-radius: 52% 48% 50% 50% / 48% 52% 50% 50%;
+  outline: var(--stroke-bold) solid var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+.sk-mark::after { content: ""; display: block; }
+.sk-mark--ok { background: var(--brand-primary); }
+.sk-mark--ok::after {
+  width: 15px;
+  height: 15px;
+  background-color: var(--paper);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M3,12 Q6,15 9,18 Q14,8 19,4' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M3,12 Q6,15 9,18 Q14,8 19,4' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-mark--you { background: var(--brand-secondary); }
+.sk-mark--you::after { content: "?"; }
+
+/* ---------- flag: the stop the reader plants ----------
+   the flag of the Claude Design system as a class: gold cloth folded once, its shadow in mixes of the plum
+   and the gold, a purple outline, an ink pole. --flag-size sets its height. the colours are fixed in
+   the drawing (gold #ffcc3f, purple #562571, ink #1a1a1a). */
+.sk-flag {
+  --flag-size: 64px;
+  display: inline-block;
+  flex: none;
+  height: var(--flag-size);
+  aspect-ratio: 262 / 308;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='40 36 262 308'><defs><linearGradient id='fold-shade' gradientUnits='userSpaceOnUse' x1='186' y1='0' x2='252' y2='0'><stop offset='0' stop-color='%23a5735a'/><stop offset='1' stop-color='%23ffcc3f'/></linearGradient></defs><path d='M150,90 Q220,88 289,106 Q282,176 288,247 Q210,224 134,238 L134,180 Z' fill='url(%23fold-shade)'/><path d='M134,196 L182,196 L142,236 L134,238 Z' fill='%2396655e'/><path d='M182,194 L188,194 L188,234 L142,236 Z' fill='%23ffcc3f'/><path d='M143,231 L181,197' fill='none' stroke='%23562571' stroke-width='10' stroke-linecap='round'/><path d='M150,90 Q220,88 289,106 Q282,176 288,247 Q210,224 134,238 L134,180' fill='none' stroke='%23562571' stroke-width='12' stroke-linejoin='round' stroke-linecap='round'/><path d='M72,74 Q128,50 186,68 Q192,128 188,188 Q130,172 72,198 Z' fill='%23ffcc3f' stroke='%23562571' stroke-width='12' stroke-linejoin='round'/><path d='M57,48 L57,334' fill='none' stroke='%231a1a1a' stroke-width='18' stroke-linecap='round'/></svg>") no-repeat center / contain;
+  vertical-align: middle;
+}
+
+/* ---------- file: a small sheet with a folded corner, before the name of a document ---------- */
+.sk-file {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 17px;
+  margin-right: var(--sp-1);
+  vertical-align: -3px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 17'><path d='M2,1.6 L8.4,1.4 L12.1,5.1 Q12.3,10 12,15.4 Q7,15.9 2,15.5 Q1.7,8.5 2,1.6 Z' fill='%23fafaf7' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/><path d='M8.4,1.6 L8.5,5.1 L12,5.1' fill='none' stroke='%231a1a1a' stroke-width='1.2' stroke-linejoin='round'/></svg>") no-repeat center / contain;
+}
+
+/* ---------- lang: the flag of a language, drawn by hand with the pen outline of .sk-file ----------
+   --en the Union Jack, --fr standing blue, paper and red, --es red and gold without the arms,
+   a blot at this size. the colours are those of the flags, fixed in the svg: they are no token.
+   an empty element, hidden from readers: the name of the language goes beside it. */
+.sk-lang {
+  display: inline-block;
+  flex: none;
+  width: 30px;
+  height: 20px;
+  vertical-align: middle;
+  background: no-repeat center / contain;
+}
+.sk-lang--en {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 14'><defs><clipPath id='c'><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z'/></clipPath></defs><g clip-path='url(%23c)'><rect width='21' height='14' fill='%23012169'/><path d='M0,0 L21,14 M21,0 L0,14' stroke='%23fafaf7' stroke-width='2.8'/><path d='M0,0 L21,14 M21,0 L0,14' stroke='%23c8102e' stroke-width='1'/><path d='M10.5,0 L10.5,14 M0,7 L21,7' stroke='%23fafaf7' stroke-width='4'/><path d='M10.5,0 L10.5,14 M0,7 L21,7' stroke='%23c8102e' stroke-width='2.2'/></g><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/></svg>");
+}
+.sk-lang--fr {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 14'><path d='M1.3,1.5 L7.2,1.2 L7.1,12.9 L1.4,12.6 Z' fill='%230055a4'/><path d='M7.2,1.2 L13.9,1.2 L13.9,12.9 L7.1,12.9 Z' fill='%23fafaf7'/><path d='M13.9,1.2 L19.7,1.4 L19.6,12.5 L13.9,12.9 Z' fill='%23ef4135'/><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/></svg>");
+}
+.sk-lang--es {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 14'><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='%23aa151b'/><path d='M1.1,4.3 L19.9,4.1 L19.9,9.8 L1.1,9.9 Z' fill='%23f1bf00'/><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/></svg>");
+}
+
+/* ---------- varrow: the arrow of the flow, standing ----------
+   the marker line and solid head of .sk-flow-arrow, drawn vertical: down, or --up.
+   two side by side, one each way, say an exchange. --sk-varrow sets the height. */
+.sk-varrow {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: var(--sk-varrow, 44px);
+  color: var(--ink);
+}
+.sk-varrow::before { /* the shaft */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 12px;
+  width: var(--stroke-bold);
+  margin-left: calc(var(--stroke-bold) / -2);
+  border-radius: var(--stroke-bold);
+  background: currentColor;
+}
+.sk-varrow::after { /* the head */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 18px;
+  height: 16px;
+  margin-left: -9px;
+  background: currentColor;
+  clip-path: polygon(0 0, 50% 22%, 100% 0, 50% 100%);
+}
+.sk-varrow--up::before { top: 12px; bottom: 2px; }
+.sk-varrow--up::after {
+  top: 0;
+  bottom: auto;
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
+/* ---------- strike: a pen line through a word that no longer holds ----------
+   on <s>, the hand of .sk-scribble drawn in ink across the middle. --light: paper words
+   and a gold line, for a dark ground. */
+.sk-strike {
+  position: relative;
+  display: inline-block;
+  color: var(--ink-mute);
+  text-decoration: none;
+}
+.sk-strike::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 50%;
+  height: 12px;
+  margin-top: -5px;
+  background-color: var(--ink);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2,7 Q25,4 50,6 T100,5 T150,7 T198,4' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2,7 Q25,4 50,6 T100,5 T150,7 T198,4' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-strike--light { color: var(--paper); }
+.sk-strike--light::after { background-color: var(--brand-secondary); }
+
+/* ---------- callout fills ----------
+   --yellow: the gold wash, under a callout that must be seen.
+   --label: a callout cut to a few words, beside the thing it names; a document
+   takes its .sk-file before its name. */
+.sk-callout--yellow { background: var(--brand-secondary-soft); }
+.sk-callout--label {
+  padding: var(--sp-2) var(--sp-3);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* ---------- console on ink: for a ground the deep plum would not stand out from ---------- */
+.sk-console--ink::before { background: var(--ink); }
+
+/* ---------- banquise: bands that close a section or a panel ----------
+   drawings from assets/decor (160-square, one ground line at 92.5% of their height) stand on an
+   ice floe over water (.sk-floe, between sections) or on a snow drift (.sk-snowline, under a panel).
+   --decor-size sets their height; the negative margin puts every ground line on the band.
+   the bands' colors are fixed in their svgs: ice #e8f2fc, water #0b65c2, snow #fbfbf8, ink #1a1a1a. */
+.sk-floe,
+.sk-snowline {
+  --decor-size: 96px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: var(--sp-4);
+  overflow: hidden;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+}
+.sk-floe {
+  padding: var(--sp-5) var(--sp-7) 34px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'><rect y='19' width='120' height='21' fill='%230b65c2'/><path d='M12,31 q7,-4 14,0 M72,34 q7,-4 14,0' fill='none' stroke='%238fbfee' stroke-width='2' stroke-linecap='round'/><path d='M0,6 Q30,2 60,6 T120,6 L120,20 Q90,24 60,20 T0,20 Z' fill='%23e8f2fc'/><path d='M0,13 L120,13' fill='none' stroke='%23bcd8f2' stroke-width='2.5' stroke-dasharray='22 18'/><path d='M0,6 Q30,2 60,6 T120,6' fill='none' stroke='%231a1a1a' stroke-width='3'/><path d='M0,20 Q30,24 60,20 T120,20' fill='none' stroke='%231a1a1a' stroke-width='3'/></svg>");
+  background-size: 120px 40px;
+}
+.sk-snowline {
+  --decor-size: 72px;
+  padding: var(--sp-4) var(--sp-6) 15px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 22'><path d='M0,8 Q25,2 50,8 T100,8 L100,22 L0,22 Z' fill='%23fbfbf8'/><path d='M30,15 q5,-2 10,0 M78,17 q4,-2 8,0' fill='none' stroke='%23dce6f1' stroke-width='2' stroke-linecap='round'/><path d='M0,8 Q25,2 50,8 T100,8' fill='none' stroke='%231a1a1a' stroke-width='2.5'/></svg>");
+  background-size: 100px 22px;
+}
+.sk-floe > img,
+.sk-snowline > img {
+  display: block;
+  flex: none;
+  width: auto;
+  height: var(--decor-size);
+  margin-bottom: calc(var(--decor-size) * -0.075);
+}
+
+/* ---------- testimonial: Niktux speaking from a box ----------
+   a hand-cut card holds what he says; niktux-thinks-centered stands small in its bottom-right corner.
+   the name line is optional.
+     <figure class="sk-testimonial">
+       <blockquote class="sk-testimonial-quote"><p>His words.</p></blockquote>
+       <figcaption class="sk-testimonial-author"><strong>Name</strong> Role, Company</figcaption>   (optional)
+       <img class="sk-testimonial-niktux" src="assets/niktux-thinks-centered.png" alt="">
+     </figure>
+   --niktux-size sets the size of his picture; the text keeps clear of his corner. */
+.sk-testimonial {
+  --niktux-size: 120px;
+  position: relative;
+  z-index: 0; /* its own stacking context: the stamp shows on any background, and Niktux blends into the card's paper */
+  box-sizing: border-box;
+  min-height: calc(var(--niktux-size) * 1.22);
+  margin: 0;
+  padding: var(--sp-6) calc(var(--niktux-size) * 0.82) var(--sp-5) var(--sp-6);
+  transform: rotate(-0.4deg);
+}
+.sk-testimonial::before,
+.sk-testimonial::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' stroke='black' stroke-width='3' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' stroke='black' stroke-width='3' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-testimonial::before { /* the paper, cut by hand, with its pen line */
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%,
+    var(--paper);
+}
+.sk-testimonial::after { /* the same ink stamp as a sticker, cut to the same edge */
+  inset: 4px -4px -4px 4px;
+  z-index: -2;
+  background: var(--ink);
+}
+.sk-testimonial-niktux {
+  position: absolute;
+  right: 0; /* his picture stays inside the card: past its edge the white ground would show */
+  bottom: 0;
+  display: block;
+  width: var(--niktux-size);
+  height: var(--niktux-size);
+  object-fit: contain;
+  mix-blend-mode: multiply; /* his white ground takes the card's paper */
+  filter: brightness(1.02);
+  pointer-events: none;
+}
+.sk-testimonial-quote {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.sk-testimonial-quote::before { /* the quote mark: gold with a purple outline, like the flag, breaking out of the card */
+  content: "\201C";
+  position: absolute;
+  top: -0.36em;
+  left: calc(var(--sp-6) - 0.08em);
+  color: var(--brand-secondary);
+  -webkit-text-stroke: 3px var(--brand-primary);
+  paint-order: stroke fill;
+  font-family: var(--font-sans);
+  font-size: var(--t-display);
+  font-weight: 700;
+  line-height: 1;
+}
+.sk-testimonial-quote p {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--t-lead);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.sk-testimonial-quote p + p { margin-top: var(--sp-3); }
+.sk-testimonial-author { /* optional */
+  display: block;
+  margin-top: var(--sp-3);
+  color: var(--ink-mute);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+.sk-testimonial-author::before { content: "— "; }
+.sk-testimonial-author strong {
+  margin-right: 0.35em;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* =========================================================
+   articles — blog articles: the text and the figures
+   a category of its own (rules: articles/README.md): the .sk-article classes,
+   the only rules that read the article-* tokens, and the .sk-figure classes,
+   the only rules that read the chart-* tokens. nothing here styles an element
+   outside a .sk-article or a .sk-figure.
+   ========================================================= */
+
+/* ---------- article: the column and the text of a blog article ----------
+   the wrapper of an article written in Markdown: the bare elements inside it are styled, so its
+   html needs no class but these three.
+     <article class="sk-article" lang="en">
+       <h1>The title of the article.</h1>
+       <p class="sk-article-lede">What the article shows, in two or three lines.</p>
+       <p class="sk-article-meta">Robusta Build · 12 min read · November 2026</p>
+       <h2>…</h2> <p>…</p> <ul>…</ul> <blockquote>…</blockquote> <table>…</table>
+       <pre class="sk-console"><code>…</code></pre>
+       <figure class="sk-figure">…</figure>
+     </article>
+   text keeps to the measure (--article-measure); figures, code blocks and testimonials take the
+   wide column (--article-wide), as does anything given .sk-article-wide. under that width
+   everything takes the room there is: the page gives the side gutters. mobile first: the base
+   rules are the phone's, the sm query restores the title's size and the table's layout. */
+.sk-article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(var(--article-measure), 100%) minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--article-wide);
+  margin-inline: auto;
+  color: var(--fg-2);
+  font-family: var(--font-sans);
+  font-size: var(--article-body-size);
+  font-weight: 400;
+  line-height: var(--article-body-leading);
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+.sk-article > * { /* one rhythm: each block sets the space above itself */
+  grid-column: 2;
+  min-width: 0;
+  margin: var(--sp-5) 0 0;
+}
+.sk-article > :first-child { margin-top: 0; }
+
+/* the head of the article: title, standfirst, meta line, closed by the hand-drawn rule */
+.sk-article > h1 {
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-size: var(--article-title-phone-size); /* --article-title-size from sm */
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  text-wrap: balance;
+}
+.sk-article > .sk-article-lede {
+  margin-top: var(--sp-4);
+  color: var(--fg-2);
+  font-size: var(--article-lede-size);
+  font-weight: 400;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.sk-article > .sk-article-meta {
+  margin-top: var(--sp-4);
+  padding-bottom: var(--sp-6);
+  color: var(--fg-3);
+  font-size: var(--t-small);
+  line-height: 1.4;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'><path d='M2,7 Q15,3 30,7 T60,7 T90,8 T120,6 T150,7 T180,7 T198,7' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat left bottom / 100% 14px;
+}
+.sk-article > .sk-article-meta + * { margin-top: var(--sp-6); }
+
+/* running text */
+.sk-article > p,
+.sk-article > ul:not([class]),
+.sk-article > ol:not([class]),
+.sk-article > blockquote {
+  color: var(--fg-2);
+  font: inherit;
+  text-wrap: pretty;
+}
+.sk-article > h2,
+.sk-article > h3,
+.sk-article > h4 {
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-wrap: balance;
+  scroll-margin-top: var(--sp-5);
+}
+.sk-article > h2 {
+  margin-top: var(--sp-8);
+  font-size: var(--article-h2-size);
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+.sk-article > h3 {
+  margin-top: var(--sp-7);
+  font-size: var(--article-h3-size);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.sk-article > h4 { /* rare: a run of 600 at the size of the text */
+  margin-top: var(--sp-6);
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+}
+/* a heading holds on to what it introduces */
+.sk-article > h2 + * { margin-top: var(--sp-4); }
+.sk-article > h3 + *,
+.sk-article > h4 + * { margin-top: var(--sp-3); }
+.sk-article > h2 + h3 { margin-top: var(--sp-5); }
+
+/* lists: a dash, as in handwritten notes; numbers in 600 */
+.sk-article > ul:not([class]),
+.sk-article > ol:not([class]),
+.sk-article > :is(ul, ol):not([class]) :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.sk-article > ul:not([class]),
+.sk-article > :is(ul, ol):not([class]) ul { list-style-type: "\2013\00a0\00a0"; }
+.sk-article > :is(ul, ol):not([class]) li + li { margin-top: var(--sp-2); }
+.sk-article > :is(ul, ol):not([class]) :is(ul, ol) { margin: var(--sp-2) 0 0; }
+.sk-article > :is(ul, ol):not([class]) li::marker { color: var(--fg-3); }
+.sk-article > :is(ul, ol):not([class]) ol > li::marker,
+.sk-article > ol:not([class]) > li::marker {
+  color: var(--fg-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sk-article > :is(ul, ol):not([class]) li > p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.sk-article > :is(ul, ol):not([class]) li > p + p { margin-top: var(--sp-3); }
+
+/* a quotation: the pen line down its left side */
+.sk-article > blockquote {
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-5);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'><path d='M3.4,0.5 Q2,50 3,99.5' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat left top / 6px 100%;
+}
+.sk-article > blockquote > p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.sk-article > blockquote > p + p { margin-top: var(--sp-3); }
+.sk-article > blockquote > :is(footer, cite) { /* who said it */
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--fg-3);
+  font-size: var(--t-small);
+  font-style: normal;
+  line-height: 1.4;
+}
+
+/* inline text. zero specificity: inside a console, a figure or a testimonial, their own rules win */
+:where(.sk-article) a {
+  color: var(--brand-accent);
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke-thin);
+  text-underline-offset: 0.18em;
+}
+:where(.sk-article) a:hover { color: var(--brand-accent-deep); }
+:where(.sk-article) a:focus-visible {
+  outline: var(--stroke) dashed var(--brand-accent);
+  outline-offset: 2px;
+}
+:where(.sk-article) strong {
+  color: var(--fg-1);
+  font-weight: 600;
+}
+:where(.sk-article) em { font-style: italic; }
+:where(.sk-article) mark { /* the gold highlighter, as .highlight-yellow */
+  padding: 0 2px;
+  background: linear-gradient(transparent 55%, var(--brand-secondary-soft) 55%);
+  color: inherit;
+}
+:where(.sk-article) code { /* inline code follows the size of its line */
+  padding: 1px 5px;
+  font-size: 0.89em;
+}
+
+/* what takes the wide column: figures, code, testimonials, and anything given .sk-article-wide */
+.sk-article > .sk-figure,
+.sk-article > pre,
+.sk-article > .sk-console,
+.sk-article > .sk-testimonial,
+.sk-article > .sk-article-wide {
+  grid-column: 1 / -1;
+  margin-top: var(--sp-6);
+}
+.sk-article > :is(.sk-figure, pre, .sk-console, .sk-testimonial, .sk-article-wide) + :not(h2, h3, h4) { margin-top: var(--sp-6); }
+
+/* code blocks: the console, at 14px so that 80 columns fit the wide column */
+.sk-article > pre.sk-console {
+  padding-right: var(--sp-5);
+  font-size: var(--t-code);
+  line-height: 1.55;
+}
+.sk-article > pre.sk-console code { font-size: inherit; }
+.sk-article > pre:not(.sk-console) { /* a block that missed its class: still night, never paper */
+  border: none;
+  border-radius: 0;
+  background: var(--night);
+  color: var(--paper);
+}
+.sk-article > pre:not(.sk-console) code {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* tables: the pen line under the head, dashed rules between the rows */
+.sk-article > table { /* on a phone: columns of equal width, long words hyphenated (the article has its lang) */
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--fg-2);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+}
+.sk-article > table th {
+  padding: 0 var(--sp-3) var(--sp-2) 0;
+  hyphens: auto;
+  border-bottom: var(--stroke-thin) solid var(--ink);
+  color: var(--fg-1);
+  font-weight: 600;
+  text-align: left;
+  vertical-align: bottom;
+}
+.sk-article > table td {
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+  hyphens: auto;
+  border-bottom: var(--stroke-thin) dashed var(--border-soft);
+  vertical-align: top;
+}
+.sk-article > table tr:last-child > td { border-bottom: none; }
+.sk-article > table :is(th, td):last-child { padding-right: 0; }
+
+/* pictures, and their caption */
+.sk-article > p > img,
+.sk-article > img,
+.sk-article > figure:not([class]) > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.sk-article > figure:not([class]) > figcaption {
+  margin-top: var(--sp-2);
+  color: var(--fg-3);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+
+/* a break in the text: a short hand-drawn rule */
+.sk-article > hr {
+  justify-self: center;
+  width: 120px;
+  height: 14px;
+  margin-top: var(--sp-7);
+  border: 0;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'><path d='M2,7 Q15,3 30,7 T60,7 T90,8 T120,6 T150,7 T180,7 T198,7' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-article > hr + * { margin-top: var(--sp-7); }
+
+/* ---------- figure: the common frame of every article figure ----------
+   a sibling of the testimonial card: paper cut by hand, the pen line, the ink stamp.
+   it stays level (no rotation): an axis and a row of boxes must read straight.
+     <figure class="sk-figure">
+       <figcaption class="sk-figure-head">
+         <p class="sk-figure-title">A sentence that states the finding.</p>
+         <p class="sk-figure-sub">What is shown: unit, scope, period.</p>      (optional)
+       </figcaption>
+       <div class="sk-figure-body" role="img" aria-label="The figure, said in one or two sentences.">
+         <svg>…</svg>
+       </div>
+       <p class="sk-figure-source">Source: where the numbers or the case come from.</p>   (optional)
+     </figure> */
+.sk-figure {
+  position: relative;
+  z-index: 0; /* its own stacking context: the stamp shows on any background */
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(var(--sp-4), 5%, var(--sp-5)); /* 24px in an article column, 16px on a phone */
+  color: var(--chart-text);
+  font-family: var(--font-sans);
+}
+.sk-figure::before,
+.sk-figure::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' stroke='black' stroke-width='3' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' stroke='black' stroke-width='3' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%;
+}
+.sk-figure::before { /* the paper, cut by hand, with its pen line */
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0.8,1.5 Q25,0.2 50,1 T99.2,0.8 Q100,25 99.4,50 T99,98.6 Q75,99.8 50,99 T0.6,99.2 Q0,75 0.7,50 T0.8,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></svg>") no-repeat center / 100% 100%,
+    var(--paper);
+}
+.sk-figure::after { /* the ink stamp, on the frame only: nothing inside a figure is stamped */
+  inset: 4px -4px -4px 4px;
+  z-index: -2;
+  background: var(--ink);
+}
+.sk-figure-head {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.sk-figure-title { /* states the finding: a sentence, with its capital */
+  margin: 0;
+  color: var(--chart-text);
+  font-family: var(--font-sans);
+  font-size: var(--t-h4);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.sk-figure-sub {
+  margin: var(--sp-1) 0 0;
+  color: var(--chart-text-mute);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.sk-figure-body { /* the drawing. text in it inherits 14px, the floor of a figure */
+  margin: var(--sp-5) 0 0;
+  color: var(--chart-text);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 400;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.sk-figure-body > svg {
+  display: block;
+  overflow: visible;
+  fill: var(--chart-text); /* the default of svg text; a shape names its own fill */
+}
+.sk-figure-source {
+  margin: var(--sp-4) 0 0;
+  color: var(--chart-text-mute);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 400;
+  line-height: 1.4;
+}
+/* ---------- end of articles ---------- */
 
 /* =========================================================
    marketing sections — layout
@@ -526,6 +1208,15 @@ pre.sk-console {
   font-family: var(--font-sans);
   font-size: var(--t-lead);
   color: var(--ink);
+  text-decoration: none;
+}
+/* a language as its flag alone: the flag is the link, 44px to the touch */
+.sk-site-header__flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   text-decoration: none;
 }
 
@@ -816,6 +1507,65 @@ pre.sk-console {
   text-underline-offset: 2px;
 }
 
+/* the fork: a side step hangs under its step, joined by two standing arrows, one each way,
+   and the document they pass back and forth is named on a yellow callout between them */
+.sk-flow-diagram__fork {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+.sk-flow-diagram__pair { display: flex; justify-content: center; gap: var(--sp-1); }
+.sk-flow-diagram__exchange { width: max-content; max-width: 15rem; text-align: left; }
+/* a passage: the arrow to the next step, and the document handed along it */
+.sk-flow-diagram__passage { display: flex; align-self: center; }
+.sk-flow-diagram__handoff {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  background-color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: var(--t-tiny);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+/* out: what a step leaves behind, on a yellow callout under it */
+.sk-flow-diagram__out {
+  align-self: stretch;
+  margin: var(--sp-4) 0 0;
+  text-align: left;
+  text-wrap: balance;
+}
+/* the mascot of a step: a drawing in the place of the disk, the pattern interrupt of the row.
+   multiply lets a drawing on a white ground take the paper's tone. */
+.sk-flow-diagram__step-mascot {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 96px;
+  margin-bottom: var(--sp-2);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: brightness(1.02);
+}
+/* say: a word about the whole row, on a tilted callout under it */
+.sk-flow-diagram__say {
+  display: block;
+  width: fit-content;
+  max-width: 20rem;
+  margin: var(--sp-6) auto 0;
+  transform: rotate(-2deg);
+  font-family: var(--font-sans);
+  font-size: var(--t-h4);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
 /* ---------- questions list ----------
    plain paper, no dots: the entries are documents, read closely. */
 .sk-questions-list { padding: var(--sp-7) max(var(--sp-4), calc(50% - 640px + var(--sp-4))); background-color: var(--paper); }
@@ -886,6 +1636,32 @@ pre.sk-console {
   max-width: var(--measure);
   margin: var(--sp-6) 0 0;
 }
+
+.sk-questions-list__between {
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  color: var(--ink-soft);
+  max-width: var(--measure);
+  margin: 0 0 var(--sp-5);
+}
+/* stop: the questions that hold the pipeline, behind a dashed rule: the gold mark, the chip, the line */
+.sk-questions-list__stop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  max-width: 60rem;
+  margin: var(--sp-6) 0 0;
+  padding-top: var(--sp-5);
+  border-top: var(--stroke-thin) dashed var(--ink-faint);
+  font-family: var(--font-sans);
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.sk-questions-list__sign { font-size: var(--t-small); }
+.sk-questions-list__stop-say { flex: 1 1 20rem; }
+.sk-questions-list__stop-name { color: var(--ink); font-weight: 600; }
 
 /* ---------- principles list ---------- */
 .sk-principles-list { padding: var(--sp-7) max(var(--sp-4), calc(50% - 640px + var(--sp-4))); }
@@ -1316,7 +2092,9 @@ pre.sk-console {
 }
 .sk-product-hero__code { width: min(22rem, 100%); }
 .sk-product-hero__console { padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-4); font-size: var(--t-code); }
-.sk-product-hero__console-line { grid-template-columns: minmax(0, 1fr); padding: var(--sp-2) 0; }
+.sk-product-hero__console-line { display: flex; align-items: baseline; gap: var(--sp-3); padding: var(--sp-2) 0; }
+/* its one line reads like a sheet: what is done on the left, who does it on the right */
+.sk-product-hero__console-agent { margin-left: auto; }
 
 /* ---------- product doors ---------- */
 .sk-product-doors {
@@ -1747,6 +2525,410 @@ pre.sk-console {
   margin-top: var(--sp-3);
 }
 
+/* ---------- run chart ----------
+   one pipeline and its ways to run: the steps on a card, and one line per run under them,
+   its dots under the steps it reaches, its stop at the end. one column below lg, where the
+   steps become a list and each run is named above its line. */
+.sk-run-chart { padding: var(--sp-7) max(var(--sp-4), calc(50% - 640px + var(--sp-4))); background-color: var(--paper); }
+.sk-run-chart__head { margin-bottom: var(--sp-6); }
+.sk-run-chart__eyebrow {
+  margin: 0 0 var(--sp-1);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  color: var(--ink-mute);
+}
+.sk-run-chart__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-h1);
+  line-height: 1;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.sk-run-chart__intro {
+  max-width: var(--measure);
+  margin: var(--sp-4) 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-lead);
+  color: var(--ink);
+}
+.sk-run-chart__board {
+  padding: var(--sp-6) 0;
+  border-block: var(--stroke-thin) dashed var(--ink-faint);
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+.sk-run-chart__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5) var(--sp-6);
+  padding: var(--sp-5) var(--sp-4);
+}
+.sk-run-chart__lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.sk-run-chart__say {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-h4);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.sk-run-chart__steps {
+  --sk-step: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.sk-run-chart__step {
+  display: grid;
+  grid-template-columns: var(--sk-step) minmax(0, 1fr);
+  column-gap: var(--sp-3);
+  align-items: center;
+}
+.sk-run-chart__disk { grid-row: 1 / span 2; margin-bottom: 0; font-size: var(--t-body); }
+.sk-run-chart__agent {
+  font-family: var(--font-sans);
+  font-size: var(--t-h4);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.sk-run-chart__sub {
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--ink-mute);
+}
+.sk-run-chart__arrow { display: none; }
+.sk-run-chart__label {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+.sk-run-chart__name { display: block; font-size: var(--t-h4); color: var(--ink); }
+.sk-run-chart__run {
+  display: grid;
+  grid-template-columns: repeat(var(--sk-run-steps, 6), 24px minmax(4px, 1fr));
+  align-items: center;
+  min-height: 48px;
+}
+.sk-run-chart__line {
+  position: relative;
+  grid-row: 1;
+  grid-column-start: 1;
+  height: var(--stroke-bold);
+  border-radius: var(--stroke-bold);
+  background: var(--brand-primary);
+}
+.sk-run-chart__mark {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+}
+.sk-run-chart__flag { --flag-size: 25px; position: absolute; right: 0; bottom: 0; }
+/* sign: the name of a stop, on a chip above its mark */
+.sk-run-chart__sign {
+  position: absolute;
+  right: 11px;
+  bottom: 20px;
+  padding: 0 var(--sp-2);
+  transform: translateX(50%);
+  font-size: var(--t-tiny);
+  line-height: 1.6;
+}
+.sk-run-chart__dot {
+  position: relative;
+  grid-row: 1;
+  justify-self: center;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: var(--stroke-thin) dashed var(--ink-mute);
+  border-radius: 52% 48% 50% 50% / 48% 52% 50% 50%;
+  background: var(--paper);
+  color: var(--ink-mute);
+  font-family: var(--font-sans);
+  font-size: var(--t-tiny);
+  font-weight: 700;
+  line-height: 1;
+}
+.sk-run-chart__dot--run {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--brand-primary);
+  color: var(--paper);
+}
+.sk-run-chart__example { max-width: 960px; margin: var(--sp-7) auto 0; }
+.sk-run-chart__example-title {
+  margin-bottom: var(--sp-4);
+  font-family: var(--font-sans);
+  font-size: var(--t-lead);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.sk-run-chart__offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-4) var(--sp-5);
+  margin-top: var(--sp-6);
+}
+.sk-run-chart__caveat { max-width: 36rem; font-family: var(--font-sans); font-size: var(--t-small); }
+
+/* ---------- pmf band ----------
+   the one band that leaves the paper, on purpose: a pattern interrupt. two things here are
+   not of the system: the red, and its dirt, drawn by svg noise in four tiles of different
+   sizes so the eye finds no repeat. the dirt is black only, so paper text can only gain
+   contrast: 6.2:1 on the bare red, about 7.3:1 on the average of the band. nothing but
+   paper text and solid stickers goes on the red, and no text under 16px. hazard tape opens
+   and closes it. one column below lg, the mascot first. */
+.sk-pmf-band {
+  --sk-pmf-red: #b81c1c;
+  background-color: var(--sk-pmf-red);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='900'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.3 .0022' numOctaves='3' seed='12' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -10 2.9'/></filter><rect width='520' height='900' filter='url(%23f)' opacity='.55'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 1.95'/></filter><rect width='256' height='256' filter='url(%23f)' opacity='.55'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.05'/></filter><rect width='500' height='500' filter='url(%23f)' opacity='.22'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.0045 .0065' numOctaves='6' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 3.6'/></filter><rect width='1200' height='800' filter='url(%23f)' opacity='.4'/></svg>");
+  background-size: 520px 900px, 256px 256px, 500px 500px, 1200px 800px;
+  color: var(--paper);
+}
+.sk-pmf-band__tape {
+  display: block;
+  height: var(--sp-3);
+  border-block: var(--stroke) solid var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 10px, var(--brand-secondary) 10px 20px);
+}
+.sk-pmf-band__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tux" "say" "how" "run";
+  gap: var(--sp-6) var(--sp-7);
+  padding: var(--sp-8) max(var(--sp-4), calc(50% - 640px + var(--sp-4))) 0;
+}
+.sk-pmf-band__say { grid-area: say; min-width: 0; }
+.sk-pmf-band__how { grid-area: how; min-width: 0; }
+.sk-pmf-band__run {
+  grid-area: run;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: var(--sp-4) 0 var(--sp-5);
+}
+/* the mascot stands straight on the red: his picture has no ground, and takes no blend */
+.sk-pmf-band__mascot {
+  grid-area: tux;
+  justify-self: center;
+  display: block;
+  width: min(72%, 17rem);
+  height: auto;
+}
+/* the title in three beats: a small lead-in, the big line, the answer on a gold sticker */
+.sk-pmf-band__title {
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-sans);
+  font-size: var(--t-display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: var(--paper);
+}
+.sk-pmf-band__pre {
+  display: block;
+  margin-bottom: var(--sp-2);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.sk-pmf-band__go {
+  display: block;
+  width: fit-content;
+  margin-top: var(--sp-4);
+  padding: var(--sp-2) var(--sp-5);
+  transform: rotate(-2deg);
+  font-size: var(--t-h1);
+  line-height: 1.1;
+}
+.sk-pmf-band__eyebrow {
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-mono);
+  font-size: var(--t-body);
+  line-height: 1.4;
+  color: var(--paper);
+}
+.sk-pmf-band__lede {
+  max-width: 35rem;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-h4);
+  line-height: 1.5;
+  color: var(--paper);
+  text-wrap: pretty;
+}
+/* facts: the guard rails, one line each, behind a gold dash */
+.sk-pmf-band__facts {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-6) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: var(--t-h4);
+  line-height: 1.45;
+  color: var(--paper);
+}
+.sk-pmf-band__fact {
+  padding-left: var(--sp-5);
+  background: linear-gradient(var(--brand-secondary), var(--brand-secondary)) no-repeat 0 0.62em / var(--sp-3) var(--stroke-bold);
+}
+/* the lane: the steps in their order, and its edge the way back to the next epic. a step
+   that runs is a paper sheet; a step skipped keeps its number on a dashed dot, struck in gold */
+.sk-pmf-band__lane {
+  --sk-step: 30px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 27rem;
+  padding: var(--sp-6) var(--sp-4) calc(var(--sp-6) + var(--sp-2));
+  border: var(--stroke-bold) solid var(--paper);
+  border-radius: calc(var(--r-lg) * 2.4);
+}
+.sk-pmf-band__back-up { /* the way back, up the left edge */
+  position: absolute;
+  left: 0;
+  top: 42%;
+  width: 18px;
+  height: 16px;
+  margin-left: calc((18px + var(--stroke-bold)) / -2);
+  background: var(--paper);
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.sk-pmf-band__back-left { /* the way back, along the bottom edge */
+  position: absolute;
+  left: 14%;
+  bottom: 0;
+  width: 16px;
+  height: 18px;
+  margin-bottom: calc((18px + var(--stroke-bold)) / -2);
+  background: var(--paper);
+  clip-path: polygon(100% 0, 0 50%, 100% 100%, 78% 50%);
+}
+.sk-pmf-band__tab {
+  position: absolute;
+  top: 0;
+  left: var(--sp-5);
+  transform: translateY(-50%);
+  padding: var(--sp-1) var(--sp-4);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sk-pmf-band__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-pmf-band__kept {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-4);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: 1.3;
+  color: var(--ink);
+}
+.sk-pmf-band__disk { margin-bottom: 0; font-size: var(--t-small); }
+.sk-pmf-band__name { font-weight: 600; }
+.sk-pmf-band__who {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: right;
+  font-size: var(--t-small);
+  color: var(--ink-mute);
+  text-wrap: balance;
+}
+.sk-pmf-band__cut {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sk-pmf-band__dot {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-inline: 3px;
+  border: var(--stroke-thin) dashed var(--paper);
+  border-radius: 52% 48% 50% 50% / 48% 52% 50% 50%;
+  color: var(--paper);
+  font-size: var(--t-tiny);
+  font-weight: 700;
+  line-height: 1;
+}
+/* again: the name of the way back, a gold sticker on the bottom edge */
+.sk-pmf-band__again {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin: 0;
+  padding: var(--sp-1) var(--sp-4);
+  transform: translate(-50%, 55%) rotate(-1deg);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.sk-pmf-band__credit {
+  margin: 0;
+  padding: var(--sp-6) max(var(--sp-4), calc(50% - 640px + var(--sp-4))) var(--sp-8);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--paper);
+}
+.sk-pmf-band__link {
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke-thin);
+  text-underline-offset: 4px;
+}
+
 /* =========================================================
    responsive — the five widths, each written once
    =========================================================
@@ -1784,6 +2966,13 @@ pre.sk-console {
 
   .sk-principles-list__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sk-site-footer            { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sk-run-chart      { padding: var(--sp-7) max(var(--sp-5), calc(50% - 640px + var(--sp-5))); }
+  .sk-run-chart__card { padding: var(--sp-6) var(--sp-5); }
+  .sk-pmf-band__grid { padding: var(--sp-8) max(var(--sp-5), calc(50% - 640px + var(--sp-5))) 0; }
+  .sk-pmf-band__credit { padding: var(--sp-6) max(var(--sp-5), calc(50% - 640px + var(--sp-5))) var(--sp-8); }
+  .sk-article > h1 { font-size: var(--article-title-size); }
+  .sk-article > table { table-layout: auto; }
+  .sk-article > table :is(th, td) { padding-right: var(--sp-4); hyphens: manual; }
 }
 
 /* -------- md — the horizontal padding reaches its full width and the
@@ -1809,6 +2998,10 @@ pre.sk-console {
   .sk-services-grid__list    { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sk-flow-diagram__caveat   { justify-content: flex-end; }
   .sk-notes-preview__head    { flex-wrap: nowrap; }
+  .sk-run-chart      { padding: var(--sp-8) max(var(--sp-7), calc(50% - 640px + var(--sp-7))); }
+  .sk-pmf-band__grid { padding: var(--sp-8) max(var(--sp-7), calc(50% - 640px + var(--sp-7))) 0; }
+  .sk-pmf-band__credit { padding: var(--sp-7) max(var(--sp-7), calc(50% - 640px + var(--sp-7))) var(--sp-8); }
+  .sk-run-chart__offer { justify-content: flex-end; }
 }
 
 /* -------- lg — the hero splits, the grids reach their full count, and the
@@ -1830,11 +3023,32 @@ pre.sk-console {
   .sk-product-hero           { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .sk-product-hero__sheet    { margin-left: calc(var(--sk-depth, 0) * var(--sp-5)); }
   .sk-product-hero__gate     { margin-left: calc(var(--sk-depth, 0) * var(--sp-5)); }
-  .sk-product-hero__code     { margin-left: calc(var(--sk-depth, 0) * var(--sp-5)); }
+  .sk-product-hero__code     { width: min(22rem, calc(100% - var(--sk-depth, 0) * var(--sp-5))); margin-left: calc(var(--sk-depth, 0) * var(--sp-5)); }
   .sk-home-hero__floor--roof { margin-inline: calc(var(--sp-5) * -1); transform: rotate(-0.4deg); }
   .sk-product-doors__list    { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .sk-library-showcase__intro { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
   .sk-workshop__card         { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-7); padding: var(--sp-8) var(--sp-7); }
+  /* the fork, the passage and the mascot of a row on one line */
+  .sk-flow-diagram__steps--mascot { padding-top: calc(var(--sk-step) * 0.9); }
+  .sk-flow-diagram__step-mascot { max-width: none; height: calc(var(--sk-step) * 1.9); margin-top: calc(var(--sk-step) * -0.9); }
+  .sk-flow-diagram__passage { position: relative; flex: 1 1 32px; min-width: 32px; align-self: flex-start; }
+  .sk-flow-diagram__handoff { position: absolute; top: calc(var(--sk-step) / 2 + var(--sp-3)); left: 50%; transform: translateX(-50%); flex-direction: column; gap: 2px; }
+  .sk-flow-diagram__out { align-self: flex-end; width: max-content; max-width: 20rem; margin-top: var(--sp-6); }
+  .sk-flow-diagram__say { margin: var(--sp-5) 0 0 auto; }
+  /* the run chart: the names on the left, the steps and the runs on a shared grid */
+  .sk-run-chart__card { grid-template-columns: minmax(11rem, 21%) minmax(0, 1fr); align-items: center; padding: var(--sp-6); }
+  .sk-run-chart__steps { --sk-step: 64px; display: grid; grid-template-columns: repeat(var(--sk-run-steps, 6), minmax(0, 1fr) 40px); align-items: start; gap: 0; }
+  .sk-run-chart__step { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); text-align: center; }
+  .sk-run-chart__disk { margin-bottom: var(--sp-2); font-size: var(--t-h3); }
+  .sk-run-chart__arrow { display: block; min-width: 0; }
+  .sk-run-chart__run { grid-template-columns: repeat(var(--sk-run-steps, 6), minmax(0, 1fr) 40px); }
+  .sk-run-chart__dot { width: 28px; height: 28px; }
+  .sk-run-chart__mark { width: 28px; height: 28px; margin-top: -14px; }
+  .sk-run-chart__sign { right: 14px; bottom: 24px; }
+  .sk-run-chart__flag { --flag-size: 32px; }
+  .sk-pmf-band__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "say tux" "how run"; gap: var(--sp-7); align-items: start; }
+  .sk-pmf-band__say { align-self: center; }
+  .sk-pmf-band__mascot { align-self: center; width: min(100%, 24rem); }
 }
 
 /* -------- xl — the caption leaves the flow for the mascot's top-right corner.

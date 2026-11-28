@@ -32,7 +32,7 @@ import '@robusta/pyramids-design-system/sketch.css';
 
 The robusta site links them from the head of its root route, `apps/robusta-build/src/routes/__root.tsx`.
 
-`colors_and_type.css` defines the CSS variables (`--paper`, `--ink`, `--font-sans`, `--t-h1`, …) and loads no font: the header of that file says how a consumer supplies the faces. `fonts.css`, linked before it, is the Google Fonts delivery for a consumer with no build step. `sketch.css` defines the hand-drawn primitives (`.sk-box`, `.sk-btn`, `.sk-callout`, `.sk-arrow-right`, …) and the layout of the marketing sections, and depends on those variables.
+`colors_and_type.css` defines the CSS variables (`--paper`, `--ink`, `--font-sans`, `--t-h1`, …) and loads no font: the header of that file says how a consumer supplies the faces. `fonts.css`, linked before it, is the Google Fonts delivery for a consumer with no build step, IBM Plex Sans with its italic in 400 and 600. `sketch.css` defines the hand-drawn primitives (`.sk-box`, `.sk-btn`, `.sk-callout`, `.sk-arrow-right`, …) and the layout of the marketing sections, and depends on those variables.
 
 ## Import — assets
 
@@ -46,7 +46,9 @@ import thinks   from '@robusta/pyramids-design-system/assets/niktux-thinks.webp'
 Available assets:
 - Niktux, the mascot, in WebP illustrations:
   - `niktux-thinks.webp` — thinking, 720×720
+  - `niktux-thinks-centered.webp` — thinking, centred on a white ground, the picture of `.sk-testimonial`, 720×720
   - `niktux-gangster.webp` — Niktux in a suit, aiming a revolver, on a transparent ground, 720×720
+  - `niktux-gangster-560.webp` — the same picture at 560×560, for the smaller `srcset` candidate of the pmf mascot
   - `niktux-stonks.webp` — Niktux in a suit, arms crossed, before a rising gold arrow on a purple grid of figures, 960×720
   - `niktux-presentation.webp` — Nicolas as Niktux, with handwritten notes around him, 720×720
   - `niktux-working-hard.webp` — working hard, 720×720
@@ -54,7 +56,7 @@ Available assets:
   - `niktux-throw-money.webp` — throwing money, 720×720
   - `niktux-furious-at-computer.webp` — furious at the computer, 720×600
   - `niktux-pack-ice.webp` — on the pack ice, 1600×533
-- `robusta-build-wordmark.svg` — the napkin wordmark, vectorized (1597×273)
+- `robusta-build-wordmark.svg` — the napkin wordmark, vectorized (1597×273), 68 342 bytes. Its path data is minified once with `svgo@4` (`convertPathData`, precision 1), outside the repository; the file is committed, nothing optimises it at build.
 - `decor/*.svg` — the pack-ice decor, 17 drawings for dividers and panel feet, exported as `assets/decor/<name>.svg`: penguins, a polar bear, an oak, igloos, a snowman, towers, houses, phone booths, a rainbow. Each sits in a 160×160 box on the same ground line (y = 148), so they line up in a frieze; ink outline 3, details 2, fills from the brand hues and their nuances, plus a green for the oak. Gallery: `preview/decor.html`
 
 ## Import — components
@@ -114,6 +116,7 @@ colors_and_type.css        — css vars: color, type scale, semantic styles, pap
 sketch.css                 — hand-drawn primitives, marketing section layout, breakpoints
 
 assets/                    — mascot and wordmark, listed under Import — assets
+articles/                  — the rules of blog articles, their text and their figures, and one guideline per piece
 
 ui_kits/
   marketing/
@@ -137,10 +140,11 @@ The voice is the design. Get the writing right and the visuals follow.
 
 ### casing
 
-- **lowercase as default**, including headlines and most UI labels.
+- **a sentence starts with a capital letter**: every headline, paragraph, note and caption, and every `//` line of a page. `We ship things that last.`, never `we ship things that last.`
+- **lowercase stays fine in bullet points**, like these, and in short UI labels: menu links, buttons, tags, the names and captions inside a diagram. buttons and tags are lowercased by their class in any case.
 - **proper nouns keep their capitalization** — "Postgres," "Kafka," "Robusta Build." never "robusta build" mid-sentence.
 - **acronyms stay caps** — SLO, AWS, gRPC.
-- avoid Title Case In Buttons. it's `book a call`, not `Book A Call`.
+- avoid Title Case, in buttons and in headlines. it's `book a call`, not `Book A Call`; `Invest in your code for the long term`, not `Invest In Your Code For The Long Term`.
 
 ### punctuation
 
@@ -157,9 +161,9 @@ The voice is the design. Get the writing right and the visuals follow.
 
 ### examples
 
-> ✅ `we build software you can still maintain in five years.`
-> ✅ `your stack has grown faster than your invariants. let's fix that.`
-> ✅ `// note to self: this is the tricky part.`
+> ✅ `We build software you can still maintain in five years.`
+> ✅ `Your stack has grown faster than your invariants. Let's fix that.`
+> ✅ `// Note to self: this is the tricky part.`
 > ❌ `🚀 Robusta Build is a Premier Engineering Solutions Provider!`
 > ❌ `We empower teams to deliver excellence at scale.` *(generic SaaS)*
 > ❌ `BOOK A CALL TODAY` *(shouty title case)*
@@ -297,7 +301,8 @@ The visual language is built from these motifs, CSS classes of `sketch.css` exce
 - **callouts** — `.sk-callout` — speech-bubble framing for emphasized notes.
 - **arrows** — `.sk-arrow-right` — the light pen arrow for copy (`request → queue → worker`).
 - **flows** — `.sk-flow` lays out `.sk-flow-item` columns joined by `.sk-flow-arrow`, a bold marker arrow; `.sk-step` is a numbered disk on the ink stamp, `--primary`, `--secondary` or `--accent` for its fill; `--sk-step` on the row sizes the steps.
-- **console** — `.sk-console` on an `ol` or a `pre` — code on `--brand-primary-deep`, the one dark surface: a hand-cut night sticker on the ink stamp. `.sk-console-line` per command, `.sk-console-cmd` on its `code` after a `›` prompt, `.sk-console-agent` in gold on the agent's `strong`, `.sk-console-note` beside it, under it below 560px of console. Only code goes dark: never a section, a card or a page.
+- **flag** — `.sk-flag` — the stop the reader plants: a gold cloth folded once, a purple outline, an ink pole; `--flag-size` sets its height, 64px by default.
+- **console** — `.sk-console` on an `ol` or a `pre` — code on `--night`, the deep plum (`--brand-primary-deep`), the one dark surface: a hand-cut night sticker on the ink stamp. `.sk-console-line` per command, `.sk-console-cmd` on its `code` after a `›` prompt, `.sk-console-agent` in gold on the agent's `strong`, `.sk-console-note` beside it, under it below 560px of console. In a `pre`, `.sk-console-key` or a `strong` sets the words to spot in gold. Only code goes dark: never a section, a card or a page.
 - **scribbles** — `.sk-scribble` — pink under-squiggle for emphasized words.
 - **separators** — `.sk-divider` — wavy section breaks.
 - **highlighter washes** — `.highlight-blue/green/pink/yellow` on text spans.
@@ -305,6 +310,10 @@ The visual language is built from these motifs, CSS classes of `sketch.css` exce
 - **tags** — `.sk-tag` — small inline labels.
 - **buttons** — `.sk-btn`, `.sk-btn--primary`, `.sk-btn--ghost`.
 - **inputs** — `.sk-input` inside `.sk-input-wrap`.
+- **banquise bands** — `.sk-floe` between two sections (drawings on an ice floe over water), `.sk-snowline` as a panel's last child (drawings on a snow drift); the drawings come from `assets/decor/`, `--decor-size` sets their height. At most two or three bands per page.
+- **testimonial** — `.sk-testimonial` on a `figure`, with `.sk-testimonial-quote` on its `blockquote`, `.sk-testimonial-author` on an optional `figcaption` and `.sk-testimonial-niktux` on an `img` of `niktux-thinks-centered.webp`, `alt=""`, last. Niktux speaks from a hand-cut card, small in its bottom-right corner; `--niktux-size` sets him, 120px by default, about 100px in a narrow column. Without a name line the words are Niktux's, in Robusta Build's voice; with one, they are that person's, word for word and with their agreement. One per section.
+- **article** — `.sk-article` on the `article` of a blog article written in Markdown: the column (`--article-wide`, 720px) and its text on the measure (`--article-measure`, 640px), at 18px. It styles the bare elements of its direct children, so the rendered HTML needs no class; `.sk-article-lede` and `.sk-article-meta` mark the standfirst and the meta line, `.sk-article-wide` gives the wide column to anything else than a figure, a console or a testimonial. The only rules that read the `--article-*` tokens, used inside an article only. Rules and sizes: `articles/README.md` and `articles/Article.md`.
+- **article figures** — `.sk-figure`, with `.sk-figure-head`, `.sk-figure-title`, `.sk-figure-sub`, `.sk-figure-body` and `.sk-figure-source`: the frame of a figure in a blog article, the only rules that read the `--chart-*` tokens. A category apart, used inside an article only.
 
 The marketing sections carry their layout as classes of `sketch.css`, one block per section named after its component in kebab-case: `.sk-hero`, `.sk-site-header`, `.sk-site-footer`, `.sk-services-grid`, `.sk-flow-diagram`, `.sk-questions-list`, `.sk-principles-list`, `.sk-notes-preview`, `.sk-cta`, the home page's `.sk-home-hero` (the building, one floor per product), `.sk-product-doors`, `.sk-library-showcase` and `.sk-workshop`, and `.sk-brand-logo` for the logo. A part is `.sk-<section>__<part>` and a variant `--<modifier>`, as in `.sk-hero__title` or `.sk-services-grid__card--tilt-left`.
 

@@ -10,10 +10,12 @@ import {
   HomeHero,
   LibraryShowcase,
   NotesPreview,
+  PmfBand,
   PrinciplesList,
   ProductDoors,
   ProductHero,
   QuestionsList,
+  RunChart,
   ServicesGrid,
   SiteFooter,
   SiteHeader,
@@ -139,18 +141,83 @@ const RENDERS: Record<string, ExportRenders> = {
       <FlowDiagram
         mascotSrc={MASCOT}
         steps={[
-          { n: 1, label: '', sub: '' },
-          { n: 2, label: '', sub: '' },
+          { n: 1, label: '', sub: '', handoff: '' },
+          { n: 2, label: '', sub: '', side: true, exchange: '' },
+          { n: 3, label: '', sub: '', out: '' },
+          { n: 4, label: '', sub: '', mascot: { src: MASCOT, alt: '' } },
         ]}
+        say={['']}
       />
     ),
-    passed: ['1', '2'],
+    passed: ['1', '2', '3'],
+  },
+  RunChart: {
+    withoutText: (
+      <RunChart
+        steps={[{ n: 1, label: '', sub: '' }]}
+        runs={[{ name: '', say: [], reach: 1, stop: 'flag', label: '' }]}
+      />
+    ),
+    withEmptyItems: (
+      <RunChart
+        eyebrow=""
+        title=""
+        intro=""
+        conductor=""
+        say=""
+        steps={[{ n: 1, label: '', sub: '' }]}
+        runs={[
+          {
+            name: '',
+            say: [''],
+            reach: 1,
+            stop: 'question',
+            sign: '',
+            label: '',
+          },
+        ]}
+        example={{ lead: '', struck: '', rest: '', lines: [] }}
+        caveat=""
+        action={{ label: '', href: '/github', icon: 'github' }}
+      />
+    ),
+    passed: ['1'],
+  },
+  PmfBand: {
+    withoutText: <PmfBand mascotSrc={MASCOT} />,
+    withEmptyItems: (
+      <PmfBand
+        pre=""
+        title=""
+        go=""
+        eyebrow=""
+        lede={['']}
+        mascotSrc={MASCOT}
+        mascotAlt=""
+        lines={[{ agent: 'boss', command: '', note: [''] }]}
+        facts={['']}
+        lane={{
+          tab: '',
+          label: '',
+          steps: [
+            { n: 1, name: '', who: '', kept: true },
+            { n: 2, name: '', kept: false },
+          ],
+          skipped: '',
+          again: '',
+        }}
+        credit={{ lead: '', label: '', href: '/pmf' }}
+      />
+    ),
+    passed: ['1', '2', 'boss'],
   },
   QuestionsList: {
     withoutText: <QuestionsList labels={NO_LABELS} />,
     withEmptyItems: (
       <QuestionsList
         labels={NO_LABELS}
+        between=""
+        stop={{ sign: '', name: '', say: [''] }}
         entries={[
           {
             key: 'OQ-A-1',
@@ -241,7 +308,7 @@ const RENDERS: Record<string, ExportRenders> = {
         cascade={[
           { kind: 'sheet', name: '', who: '' },
           { kind: 'gate', label: '', say: '' },
-          { kind: 'command', agent: 'tddman' },
+          { kind: 'command', agent: 'tddman', command: '' },
         ]}
       />
     ),

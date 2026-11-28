@@ -8,7 +8,9 @@ import {
   FlowDiagram,
   Hero,
   NotesPreview,
+  PmfBand,
   PrinciplesList,
+  RunChart,
   ServicesGrid,
   SiteFooter,
   SiteHeader,
@@ -45,10 +47,12 @@ const EVERY_COMPONENT: ReactNode[] = [
   <PrinciplesList key="principles" />,
   <NotesPreview key="notes" />,
   <CTA key="cta" mascotSrc={MASCOT} />,
+  <RunChart key="runs" />,
+  <PmfBand key="pmf" mascotSrc={MASCOT} />,
 ];
 
 describe('the package', () => {
-  it('exports the six primitives and the fourteen sections, and no other component', () => {
+  it('exports the six primitives and the sixteen sections, and no other component', () => {
     assert.deepEqual(Object.keys(designSystem).sort(), [
       'BrandLogo',
       'CTA',
@@ -57,10 +61,12 @@ describe('the package', () => {
       'HomeHero',
       'LibraryShowcase',
       'NotesPreview',
+      'PmfBand',
       'PrinciplesList',
       'ProductDoors',
       'ProductHero',
       'QuestionsList',
+      'RunChart',
       'ServicesGrid',
       'SiteFooter',
       'SiteHeader',

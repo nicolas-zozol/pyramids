@@ -32,11 +32,11 @@ interface LocaleLink {
   label: string;
 }
 
-/** The links of the header to the other Locales, in document order. */
+/** The links of the header to the other Locales, in document order: each one a flag, its name for readers only. */
 function localeLinks(html: string): LocaleLink[] {
   return [
     ...html.matchAll(
-      /(<a\b[^>]*class="sk-site-header__link"[^>]*>)([^<]*)<\/a>/g,
+      /(<a\b[^>]*class="rb-lang"[^>]*>)<span class="sk-lang[^"]*" aria-hidden="true"><\/span><span class="rb-sr">([^<]*)<\/span><\/a>/g,
     ),
   ].map(([, tag, label]) => ({
     href: /\shref="([^"]*)"/.exec(tag)?.[1] ?? '',
@@ -63,7 +63,7 @@ const hrefsOfLocaleLinks = async (path: string) =>
   localeLinks(await headerAt(path)).map((link) => link.href);
 
 describe('Header', () => {
-  it('is the design system’s site header, its wordmark leading to the landing page of its Locale through the router', async () => {
+  it('is the canvas’s site header, its wordmark leading to the landing page of its Locale through the router', async () => {
     for (const locale of LOCALES) {
       const landing = buildUrl(urlScheme, { kind: 'landing', locale });
       const html = await renderInRouter(
@@ -72,14 +72,14 @@ describe('Header', () => {
       );
       const [wordmark] = anchorsTo(html, landing);
 
-      expect(html).toMatch(/<header class="sk-site-header"/);
-      expect(wordmark).toContain('class="sk-site-header__brand"');
+      expect(html).toMatch(/<header class="rb-nav"/);
+      expect(wordmark).toContain('class="rb-logo"');
       expect(anchorsTo(html, landing)).toHaveLength(1);
       expect(html).toContain(`src="${wordmarkSrc}"`);
     }
   });
 
-  it('carries the links to Rooftop, RB Compound and Masala Parser, one link per other Locale, named in its own language by its page copy, then the contact call to action of its Locale', async () => {
+  it('carries the links to RB Compound, Rooftop and Masala Parser, one flag per other Locale, named in its own language by its page copy, then the contact call to action of its Locale', async () => {
     for (const locale of LOCALES) {
       const others = LOCALES.filter((other) => other !== locale);
       const html = await renderInRouter(
@@ -96,12 +96,12 @@ describe('Header', () => {
       );
       expect(hrefs(html)).toEqual([
         landingOf(locale),
-        `${landingOf(locale)}#rooftop`,
         buildUrl(urlScheme, {
           kind: 'product',
           locale,
           product: 'rb-compound',
         }),
+        `${landingOf(locale)}#rooftop`,
         `${landingOf(locale)}#masala`,
         ...others.map(landingOf),
         `mailto:${contact.decoyEmail}`,
@@ -220,11 +220,9 @@ describe('Header', () => {
       ([tag]) => tag,
     );
 
-    expect(html).toMatch(/<header class="sk-site-header"/);
+    expect(html).toMatch(/<header class="rb-nav"/);
     expect(withLang).toHaveLength(2);
-    expect(withLang.every((tag) => tag.includes('sk-site-header__link'))).toBe(
-      true,
-    );
+    expect(withLang.every((tag) => tag.includes('rb-lang'))).toBe(true);
   });
 
   it('throws naming a Locale the site does not declare', () => {
@@ -346,15 +344,19 @@ describe('Footer', () => {
     expect(spanish).not.toContain('sk-site-footer__col');
   });
 
-  it('shows no version line', async () => {
+  it('ends on one line, made with a drawn heart in Toulouse and the drawn French flag, and shows no version line', async () => {
+    const { footer } = getPageCopy('en');
     const html = await renderInRouter(<Footer locale="en" rolls={[]} />);
-    const bottom =
-      /class="sk-site-footer__bottom">([\s\S]*?)<\/div><\/footer>/.exec(
-        html,
-      )?.[1];
+    const bottom = /class="sk-site-footer__bottom">([\s\S]*?)<\/footer>/.exec(
+      html,
+    )?.[1];
 
-    expect(bottom).toBe(
-      `<div>${htmlText(getPageCopy('en').footer.copyright)}</div>`,
+    expect(bottom?.match(/<div>/g)).toHaveLength(1);
+    expect(bottom).toContain(
+      `<span class="sk-heart" role="img" aria-label="${footer.love}"></span>`,
+    );
+    expect(bottom).toContain(
+      `<span class="sk-lang sk-lang--fr" role="img" aria-label="${footer.country}"></span>`,
     );
   });
 

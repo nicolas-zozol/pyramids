@@ -12,13 +12,26 @@ import { getCounterparts, getLocaleRolls } from '@/page-data/index.ts';
 import { urlScheme } from '@/routing/scheme.ts';
 import { parseUrl } from '@/routing/url-scheme/index.ts';
 import { getPageCopy } from '@/seopyramids.config.ts';
+import plexSansNormalWoff2 from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
 import fontsCss from '@/styles/fonts.css?url';
 import globalsCss from '@/styles/globals.css?url';
+import rbCompoundCss from '@/styles/rb-compound.css?url';
 
 // Load order is a contract: Tailwind's preflight sits in `@layer base`, the
-// design system's element rules are unlayered and win, and `sketch.css` reads
-// the tokens `colors_and_type.css` defines.
-const STYLESHEETS = [fontsCss, globalsCss, colorsAndTypeCss, sketchCss];
+// design system's element rules are unlayered and win, `sketch.css` reads
+// the tokens `colors_and_type.css` defines, and `rb-compound.css`, the
+// canvas's stylesheet copied verbatim, comes last as it does in the canvas.
+const STYLESHEETS = [
+  fontsCss,
+  globalsCss,
+  colorsAndTypeCss,
+  sketchCss,
+  rbCompoundCss,
+];
+
+// The one font file the top of every page renders; the italic, Caveat and Plex
+// Mono files stay discovered by the stylesheet.
+const FONT_PRELOADS = [plexSansNormalWoff2];
 
 export const Route = createRootRoute({
   // The root match stays across client navigations and would keep the first
@@ -48,7 +61,16 @@ export const Route = createRootRoute({
         { name: 'description', content: description },
         { name: 'robots', content: 'noindex, nofollow' },
       ],
-      links: STYLESHEETS.map((href) => ({ rel: 'stylesheet', href })),
+      links: [
+        ...STYLESHEETS.map((href) => ({ rel: 'stylesheet', href })),
+        ...FONT_PRELOADS.map((href) => ({
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          crossOrigin: 'anonymous' as const,
+          href,
+        })),
+      ],
     };
   },
   shellComponent: RootDocument,

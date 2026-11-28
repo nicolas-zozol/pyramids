@@ -5,14 +5,15 @@
   "private": true,
   "scripts": {
     "dev": "yarn emit:v1-map && yarn copy:assets && vite dev",
-    "build": "yarn check:types && yarn check:source && yarn check:translations && yarn emit:v1-map && yarn copy:assets && vite build && node scripts/check-route-table.mjs && node scripts/emit-site-files.mjs && node scripts/emit-redirects.mjs && node scripts/check-seo.mjs",
+    "build": "yarn check:types && yarn check:source && yarn check:translations && yarn emit:v1-map && yarn copy:assets && vite build && node scripts/check-route-table.mjs && node scripts/emit-site-files.mjs && node scripts/emit-redirects.mjs && node scripts/check-seo.mjs && node scripts/check-page-assets.mjs",
     "check:source": "node scripts/check-source.mjs",
     "check:translations": "node scripts/check-translations.mjs",
     "check:types": "tsc -p tsconfig.json --noEmit",
     "emit:v1-map": "node scripts/emit-v1-map.mjs",
     "copy:assets": "node scripts/copy-article-images.mjs",
     "lint": "eslint src --ext .ts,.tsx",
-    "test": "vitest run"
+    "test": "vitest run",
+    "measure": "node scripts/measure-performance.mjs"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^5.3.0",
@@ -41,6 +42,8 @@
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "8.57.0",
     "eslint-plugin-react": "^7.35.2",
+    "lighthouse": "12.8.2",
+    "puppeteer-core": "25.19.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5",
     "vite": "^8.3.2",

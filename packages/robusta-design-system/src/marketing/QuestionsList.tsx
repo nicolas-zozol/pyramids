@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { renderRuns, type TextRun } from './text-runs.tsx';
 
 /** One open question as an agent writes it: its key, the question, the one answer it proposes, why, and the answer it got. */
 export interface QuestionEntry {
@@ -9,6 +10,13 @@ export interface QuestionEntry {
   rationale: string;
   /** `lgtm`, or the reader's own answer. */
   resolution: string;
+}
+
+/** The questions that hold the pipeline: their sign on a gold chip, their name, and what they do. */
+export interface QuestionsStop {
+  sign: string;
+  name: string;
+  say: TextRun[];
 }
 
 /** The field names of an entry, as the format writes them. */
@@ -25,10 +33,14 @@ export interface QuestionsListProps {
   title?: ReactNode;
   /** Paragraph between the title and the entries. */
   intro?: ReactNode;
+  /** The line that leads into the entries. */
+  between?: string;
   labels: QuestionLabels;
   entries?: QuestionEntry[];
   /** Line under the entries, what an answer may be. */
   legend?: ReactNode;
+  /** Under the legend, behind a dashed rule: the questions that hold the pipeline. */
+  stop?: QuestionsStop;
   className?: string;
   style?: CSSProperties;
 }
@@ -43,9 +55,11 @@ export function QuestionsList({
   eyebrow,
   title,
   intro,
+  between,
   labels,
   entries = [],
   legend,
+  stop,
   className,
   style,
 }: QuestionsListProps) {
@@ -60,6 +74,7 @@ export function QuestionsList({
         {title ? <h2 className="sk-questions-list__title">{title}</h2> : null}
         {intro ? <p className="sk-questions-list__intro">{intro}</p> : null}
       </div>
+      {between ? <p className="sk-questions-list__between">{between}</p> : null}
       <div className="sk-questions-list__entries">
         {entries.map((entry) => (
           <article
@@ -84,6 +99,24 @@ export function QuestionsList({
         ))}
       </div>
       {legend ? <p className="sk-questions-list__legend">{legend}</p> : null}
+      {stop ? (
+        <p className="sk-questions-list__stop">
+          <span className="sk-mark sk-mark--you" aria-hidden="true" />
+          {stop.sign ? (
+            <span className="sk-sticker sk-sticker--secondary sk-sticker--chip sk-questions-list__sign">
+              {stop.sign}
+            </span>
+          ) : null}
+          <span className="sk-questions-list__stop-say">
+            {stop.name ? (
+              <strong className="sk-questions-list__stop-name">
+                {stop.name}
+              </strong>
+            ) : null}{' '}
+            {renderRuns(stop.say, 'sk-questions-list__stop-name')}
+          </span>
+        </p>
+      ) : null}
     </section>
   );
 }

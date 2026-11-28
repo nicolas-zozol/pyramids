@@ -17,6 +17,8 @@ import { Route as CategoryRoute } from './{-$locale}/articles/c/$category/index.
 import { Route as CategoryRollRoute } from './{-$locale}/articles/c/$category/p/$n.tsx';
 import { Route as ArticleRoute } from './{-$locale}/articles/$slug.tsx';
 import { Route as CategorisedArticleRoute } from './{-$locale}/articles/c/$category/$slug.tsx';
+import { Route as RbCompoundRoute } from './{-$locale}/rb-compound.tsx';
+import { Route as NotFoundRoute } from './404.tsx';
 import { Route as RootRoute } from './__root.tsx';
 import { routeTree } from '../routeTree.gen.ts';
 
@@ -39,6 +41,14 @@ vi.mock('../page-data/index.ts', async (importOriginal) => ({
   getNotesFeed,
   getRollPage,
   getLocaleRolls: ({ data }: { data: { locale: string } }) => localeRolls(data),
+}));
+
+/** Vitest reads a `?url` stylesheet as an empty string: the sheets get the names the build gives them. */
+vi.mock('@/styles/rb-compound.css?url', () => ({
+  default: '/assets/rb-compound-BBdZ4QAh.css',
+}));
+vi.mock('@/styles/rb-compound-sections.css?url', () => ({
+  default: '/assets/rb-compound-sections-AbCd_-12.css',
 }));
 
 beforeEach(() => {
@@ -211,6 +221,37 @@ describe('the root route', () => {
       expect(
         await headOf(RootRoute.options.head, { loaderData: { locale } }),
       ).toEqual(getPageCopy(locale).head);
+  });
+
+  // R-FONTASSETWEIGHT-01, R-FONTASSETWEIGHT-02, R-FONTASSETWEIGHT-41
+  it('preloads only the IBM Plex Sans normal font file, the same on every Locale, after the five stylesheets', async () => {
+    const linksOf = async (locale: string) =>
+      (
+        (await RootRoute.options.head?.({
+          loaderData: { locale },
+        } as never)) as { links: Record<string, string>[] }
+      ).links;
+    const [en, fr, es] = await Promise.all(LOCALES.map(linksOf));
+
+    expect(en.slice(0, 5).map((link) => link.rel)).toEqual(
+      Array(5).fill('stylesheet'),
+    );
+    const preloads = en.filter((link) => link.rel === 'preload');
+    expect(preloads).toHaveLength(1);
+    expect(preloads[0]).toMatchObject({
+      rel: 'preload',
+      as: 'font',
+      type: 'font/woff2',
+      crossOrigin: 'anonymous',
+    });
+    expect(preloads[0].href).toContain('ibm-plex-sans-latin-wght-normal');
+    expect(preloads[0].href).not.toContain('italic');
+    expect(en.slice(5)).toEqual(preloads);
+    expect(fr).toEqual(en);
+    expect(es).toEqual(en);
+    expect(
+      en.some((link) => /caveat|ibm-plex-mono|italic/.test(link.href ?? '')),
+    ).toBe(false);
   });
 });
 
@@ -410,5 +451,83 @@ describe('the four listing routes', () => {
     expect(
       (match?.loaderData as unknown as { posts: unknown[] }).posts,
     ).toHaveLength(9);
+  });
+});
+
+interface HeadLink {
+  rel: string;
+  href?: string;
+}
+
+/** The stylesheet links of the root route, then those of the page route, as HeadContent concatenates them. */
+async function stylesheetsOf(
+  pageHead: ((context: never) => unknown) | undefined,
+  pageContext: object,
+  locale: string,
+): Promise<string[]> {
+  const linksOf = async (
+    head: ((context: never) => unknown) | undefined,
+    context: object,
+  ) =>
+    (((await head?.(context as never)) ?? {}) as { links?: HeadLink[] })
+      .links ?? [];
+  const links = [
+    ...(await linksOf(RootRoute.options.head, { loaderData: { locale } })),
+    ...(await linksOf(pageHead, pageContext)),
+  ];
+  return links
+    .filter((link) => link.rel === 'stylesheet')
+    .map((link) => link.href ?? '');
+}
+
+const SECTIONS_SHEET = /rb-compound-sections/;
+const COMMON_SHEET = /rb-compound-[A-Za-z0-9_-]{8}\.css/;
+
+// R-CSSJSWEIGHT-25
+describe('the stylesheets of each route', () => {
+  it('link no rb-compound-sections.css on an article, a listing or the 404 page, in every Locale', async () => {
+    for (const locale of LOCALES) {
+      const page = await articlePage({ locale, slug: 'quitter-gmail' }).catch(
+        () => undefined,
+      );
+      const checked = [
+        await stylesheetsOf(
+          ArticleRoute.options.head,
+          { loaderData: page },
+          locale,
+        ),
+        await stylesheetsOf(
+          BlogHomeRoute.options.head,
+          { params: { locale } },
+          locale,
+        ),
+        await stylesheetsOf(NotFoundRoute.options.head, {}, locale),
+      ];
+
+      for (const sheets of checked) {
+        expect(sheets.join(' | ')).toMatch(COMMON_SHEET);
+        expect(sheets.some((href) => SECTIONS_SHEET.test(href))).toBe(false);
+      }
+    }
+  });
+
+  // R-CSSJSWEIGHT-62 turns it on once the canvas answer is copied.
+  it.skip('link rb-compound.css then rb-compound-sections.css on the Landing page and the RB Compound page, in every Locale', async () => {
+    for (const locale of LOCALES)
+      for (const route of [LandingRoute, RbCompoundRoute]) {
+        const sheets = await stylesheetsOf(
+          route.options.head,
+          { params: { locale } },
+          locale,
+        );
+        const common = sheets.findIndex((href) => COMMON_SHEET.test(href));
+        const sections = sheets.findIndex((href) => SECTIONS_SHEET.test(href));
+
+        expect(common).toBeGreaterThan(-1);
+        expect(sections).toBeGreaterThan(common);
+        expect(sheets.filter((href) => SECTIONS_SHEET.test(href))).toHaveLength(
+          1,
+        );
+      }
   });
 });
