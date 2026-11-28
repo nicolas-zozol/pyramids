@@ -83,6 +83,23 @@ describe('ArticleView', () => {
     expect(html).toContain('<p>Le corps de l’article.</p>');
   });
 
+  it('sets every fenced block of the body as a console of the design system', async () => {
+    const html = await renderInRouter(
+      <ArticleView
+        page={{
+          ...coverless,
+          html: '<pre><code class="language-js">const a = 1;\n</code></pre>\n<p>Then <code>a</code>.</p>',
+        }}
+      />,
+    );
+
+    expect(html).toContain(
+      '<pre class="sk-console"><code class="language-js">const a = 1;',
+    );
+    expect(html).not.toContain('<pre>');
+    expect(html).toContain('<p>Then <code>a</code>.</p>');
+  });
+
   it('states the article’s own locale on the article element', async () => {
     const html = await renderInRouter(<ArticleView page={coverless} />);
 
