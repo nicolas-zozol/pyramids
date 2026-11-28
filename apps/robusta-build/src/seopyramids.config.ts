@@ -431,7 +431,7 @@ const en: PageCopy = {
   head: {
     title: 'Robusta Build',
     description:
-      'Articles by Nicolas Zozol on software: the web, JavaScript, TypeScript, blockchain and privacy.',
+      'Articles by Robusta Build on software: the web, JavaScript, TypeScript, blockchain and privacy.',
   },
   article: {
     navLabel: 'Keep reading',
@@ -445,14 +445,14 @@ const en: PageCopy = {
     blogTitle: 'articles',
     head: {
       blogHome: {
-        title: 'Articles by Nicolas Zozol, Robusta Build',
+        title: 'Articles by Robusta Build',
         description:
-          'Every article by Nicolas Zozol on software, newest first: the web, JavaScript, TypeScript, blockchain and privacy.',
+          'Every article by Robusta Build on software, newest first: the web, JavaScript, TypeScript, blockchain and privacy.',
       },
       category: {
-        title: '{category}: articles by Nicolas Zozol',
+        title: '{category}: articles by Robusta Build',
         description:
-          'The articles by Nicolas Zozol filed under {category}, newest first.',
+          'The articles by Robusta Build filed under {category}, newest first.',
       },
       pageSuffix: ' (page {page})',
     },
@@ -465,9 +465,9 @@ const en: PageCopy = {
   },
   landing: {
     head: {
-      title: 'Robusta Build: Nicolas Zozol, building software with AI agents',
+      title: 'Robusta Build: building software with AI agents',
       description:
-        'Nicolas Zozol makes RB Compound, six agents for Claude Code, and Rooftop, the view from above that lets you steer them. Also Masala Parser, a library of parser combinators, and AI workshops for teams.',
+        'Robusta Build makes RB Compound, six agents for Claude Code, and Rooftop, the view from above that lets you steer them. Also Masala Parser, a library of parser combinators, and AI workshops for teams.',
     },
     hero: {
       title: 'Invest in your code for the long term',
@@ -607,7 +607,7 @@ const en: PageCopy = {
     head: {
       title: 'RB Compound: build software with AI agents, documents first',
       description:
-        'RB Compound is the workflow Nicolas Zozol uses to build software with AI agents: a story, a design you approve, then test-first code. Free for noncommercial use, boss included.',
+        'RB Compound is the workflow Robusta Build uses to build software with AI agents: a story, a design you approve, then test-first code. Free for noncommercial use, boss included.',
     },
     code: {
       label: 'github.com/robusta-build/rb-compound',
@@ -1082,7 +1082,7 @@ const fr: PageCopy = {
   head: {
     title: 'Robusta Build',
     description:
-      'Articles de Nicolas Zozol sur le logiciel : le web, JavaScript, TypeScript, la blockchain et la vie privée.',
+      'Articles de Robusta Build sur le logiciel : le web, JavaScript, TypeScript, la blockchain et la vie privée.',
   },
   article: {
     navLabel: 'Pour continuer la lecture',
@@ -1096,14 +1096,14 @@ const fr: PageCopy = {
     blogTitle: 'articles',
     head: {
       blogHome: {
-        title: 'Articles de Nicolas Zozol, Robusta Build',
+        title: 'Articles de Robusta Build',
         description:
-          'Tous les articles de Nicolas Zozol sur le logiciel, du plus récent au plus ancien : le web, JavaScript, TypeScript, la blockchain et la vie privée.',
+          'Tous les articles de Robusta Build sur le logiciel, du plus récent au plus ancien : le web, JavaScript, TypeScript, la blockchain et la vie privée.',
       },
       category: {
-        title: '{category} : articles de Nicolas Zozol',
+        title: '{category} : articles de Robusta Build',
         description:
-          'Les articles de Nicolas Zozol classés dans {category}, du plus récent au plus ancien.',
+          'Les articles de Robusta Build classés dans {category}, du plus récent au plus ancien.',
       },
       pageSuffix: ' (page {page})',
     },
@@ -1116,10 +1116,9 @@ const fr: PageCopy = {
   },
   landing: {
     head: {
-      title:
-        'Robusta Build : Nicolas Zozol, construire du logiciel avec des agents IA',
+      title: 'Robusta Build : construire du logiciel avec des agents IA',
       description:
-        'Nicolas Zozol fait RB Compound, six agents pour Claude Code, et Rooftop, la vue d’en haut pour les piloter. Et aussi Masala Parser, une bibliothèque de parser combinators, et des workshops IA pour les équipes.',
+        'Robusta Build fait RB Compound, six agents pour Claude Code, et Rooftop, la vue d’en haut pour les piloter. Et aussi Masala Parser, une bibliothèque de parser combinators, et des workshops IA pour les équipes.',
     },
     hero: {
       title: 'Investissez dans votre code sur le long terme',
@@ -1263,7 +1262,7 @@ const fr: PageCopy = {
       title:
         'RB Compound : construire du logiciel avec des agents IA, la documentation d’abord',
       description:
-        'RB Compound est le workflow de Nicolas Zozol pour construire du logiciel avec des agents IA : une story, un design que vous approuvez, puis du code écrit test-first. Gratuit pour un usage non commercial, boss compris.',
+        'RB Compound est le workflow de Robusta Build pour construire du logiciel avec des agents IA : une story, un design que vous approuvez, puis du code écrit test-first. Gratuit pour un usage non commercial, boss compris.',
     },
     code: {
       label: 'github.com/robusta-build/rb-compound',
@@ -1745,7 +1744,7 @@ const es: PageCopy = {
   head: {
     title: 'Robusta Build',
     description:
-      'Artículos de Nicolas Zozol sobre software: la web, JavaScript, TypeScript, blockchain y privacidad.',
+      'Artículos de Robusta Build sobre software: la web, JavaScript, TypeScript, blockchain y privacidad.',
   },
   article: {
     navLabel: 'Seguir leyendo',
@@ -1759,14 +1758,14 @@ const es: PageCopy = {
     blogTitle: 'artículos',
     head: {
       blogHome: {
-        title: 'Artículos de Nicolas Zozol, Robusta Build',
+        title: 'Artículos de Robusta Build',
         description:
-          'Todos los artículos de Nicolas Zozol sobre software, del más reciente al más antiguo: la web, JavaScript, TypeScript, blockchain y privacidad.',
+          'Todos los artículos de Robusta Build sobre software, del más reciente al más antiguo: la web, JavaScript, TypeScript, blockchain y privacidad.',
       },
       category: {
-        title: '{category}: artículos de Nicolas Zozol',
+        title: '{category}: artículos de Robusta Build',
         description:
-          'Los artículos de Nicolas Zozol archivados en {category}, del más reciente al más antiguo.',
+          'Los artículos de Robusta Build archivados en {category}, del más reciente al más antiguo.',
       },
       pageSuffix: ' (página {page})',
     },
@@ -1779,10 +1778,9 @@ const es: PageCopy = {
   },
   landing: {
     head: {
-      title:
-        'Robusta Build: Nicolas Zozol, construir software con agentes de IA',
+      title: 'Robusta Build: construir software con agentes de IA',
       description:
-        'Nicolas Zozol hace RB Compound, seis agentes para Claude Code, y Rooftop, la vista desde arriba para dirigirlos. Y también Masala Parser, una biblioteca de parser combinators, y talleres de IA para equipos.',
+        'Robusta Build hace RB Compound, seis agentes para Claude Code, y Rooftop, la vista desde arriba para dirigirlos. Y también Masala Parser, una biblioteca de parser combinators, y talleres de IA para equipos.',
     },
     hero: {
       title: 'Invierte en tu código a largo plazo',
@@ -1924,7 +1922,7 @@ const es: PageCopy = {
       title:
         'RB Compound: construir software con agentes de IA, primero la documentación',
       description:
-        'RB Compound es el workflow de Nicolas Zozol para construir software con agentes de IA: una story, un design que tú apruebas y luego código escrito test-first. Gratis para uso no comercial, boss incluido.',
+        'RB Compound es el workflow de Robusta Build para construir software con agentes de IA: una story, un design que tú apruebas y luego código escrito test-first. Gratis para uso no comercial, boss incluido.',
     },
     code: {
       label: 'github.com/robusta-build/rb-compound',
