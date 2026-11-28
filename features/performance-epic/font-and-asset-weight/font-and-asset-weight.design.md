@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** font-and-asset-weight
 **Infix:** FONTASSETWEIGHT
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit b60d867)
 **Sources:** [story](font-and-asset-weight.story.md), [brainstorm](font-and-asset-weight.brainstorm.md), [epic](../performance.epic.md)
 
 ## Goal

@@ -36,7 +36,7 @@ Contrainte structurante : `src/styles/rb-compound.css` est la copie verbatim de 
 - [performance-baseline](performance-baseline/performance-baseline.story.md) — mesurer la page RB Compound et fixer les budgets (landed)
 - [pmf-background](pmf-background/pmf-background.story.md) — remplacer le fond SVG bruité de la bande pmf (submitted)
 - [image-loading](image-loading/image-loading.story.md) — dimensionner et charger les images au bon moment (submitted)
-- `font-and-asset-weight` — polices, wordmark (story à écrire)
+- [font-and-asset-weight](font-and-asset-weight/font-and-asset-weight.story.md) — précharger la police du corps, alléger le wordmark (submitted)
 - `css-js-weight` — poids du CSS et du JS de chaque page (story à écrire)
 
 ## Boundaries
@@ -70,6 +70,7 @@ Les stories ne changent aucune autre API entre l'app et le module.
 - 2026-11-28 : `pmf-background` livrée et validée (commit 14118d5) : port de la tuile Claude Design `pmf-dirt.webp`, bande pmf posée sur la tuile prérendue du canvas. Mesure en/fr/es : Lighthouse mobile 88, LCP environ 3306 ms, aucune longue tâche de peinture. Poids d'image 205,7 → 572 KB. AC-2 et le recadrage à 390 px de AC-6 restent à la QA de l'utilisateur.
 
 - 2026-11-28 : `image-loading` livrée et validée (commit 349b148) : images sous le pli chargées en lazy, mascotte pmf servie à 560 px. Mesure `yarn measure --css 14118d5` en/fr/es : Lighthouse mobile 88 → 89 (budget 90 toujours manqué), LCP 3306 → 3169 ms, poids d'image 572 → 497,2 KB, total 824,7 → 750,1 KB, CLS 0,001, budget de longue tâche de peinture tenu. AC-5 (ancre `#pmf`, écran large 2x qui charge le 720) reste à la QA de l'utilisateur.
+- 2026-11-28 : `font-and-asset-weight` livrée et validée (commit b60d867) : IBM Plex Sans normale préchargée depuis la route racine, wordmark 176 385 → 68 342 octets (svgo précision 1, écart de pixels 0,0066 % en 1x, 0,0059 % en 2x), `yarn measure` corrigé (police préchargée comptée une fois, verdict fr NaN). Mesure `--css 14118d5` : Lighthouse mobile en 90, fr 92, es 93 (budget 90 tenu), LCP environ 2,9-3,1 s, polices + wordmark 114,3 KB, total environ 788 → 714 KB.
 
 ## À faire
 
@@ -78,7 +79,6 @@ Les stories ne changent aucune autre API entre l'app et le module.
     - QA utilisateur de `image-loading` : AC-5, ancre `#pmf` et écran large 2x qui charge le 720, laissés à l'utilisateur
 
 * Batch B3
-    - [font-and-asset-weight](font-and-asset-weight/font-and-asset-weight.story.md) — story à écrire
     - [css-js-weight](css-js-weight/css-js-weight.story.md) — story à écrire; la part CSS passe par Claude Design
 
 ## Décisions structurantes
@@ -89,6 +89,8 @@ Les stories ne changent aucune autre API entre l'app et le module.
 - 2026-11-28 : verdicts de `performance-baseline` sur les hypothèses. Fond pmf : non concluant, aucune longue tâche de peinture ni avec les bruits SVG ni avec la tuile, et la tuile coûte 366 KB d'image. Mascotte : non concluant. CSS bloquant : confirmé, FCP de 750 ms. JS statique : écarté, TBT de 0. Polices : confirmées, tout juste au seuil.
 
 - 2026-11-28 : verdict de `image-loading` sur la mascotte : écarté. Servie à 560 px pour 478 affichés (ratio 1,17), elle n'explique pas le score. Le LCP Lighthouse de `/` est un texte (`figure.sk-testimonial`) : aucune image ne reçoit `fetchpriority`. Le score de 89 reste à gagner côté CSS et polices.
+
+- 2026-11-28 : verdict de `font-and-asset-weight` sur les polices et le wordmark : non concluant. Polices + wordmark pèsent 114,3 KB, sous le seuil de 150 KB. Le budget de 90 est tenu (en 90, fr 92, es 93) : il reste à confirmer sur `css-js-weight`.
 
 ## Hors scope
 

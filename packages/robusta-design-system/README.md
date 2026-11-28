@@ -56,7 +56,7 @@ Available assets:
   - `niktux-throw-money.webp` — throwing money, 720×720
   - `niktux-furious-at-computer.webp` — furious at the computer, 720×600
   - `niktux-pack-ice.webp` — on the pack ice, 1600×533
-- `robusta-build-wordmark.svg` — the napkin wordmark, vectorized (1597×273), 68 342 bytes (176 385 before). Its path data went once through `svgo@4` with `convertPathData` at precision 1, outside the repository; only the `d` attributes changed. Pixel diff against the previous file, rendered at 389 px on white, a pixel differing above 64 on one RGBA channel: 0.0066 % in 1x, 0.0059 % in 2x (budget 0.5 %).
+- `robusta-build-wordmark.svg` — the napkin wordmark, vectorized (1597×273), 68 342 bytes. Its path data is minified once with `svgo@4` (`convertPathData`, precision 1), outside the repository; the file is committed, nothing optimises it at build.
 - `decor/*.svg` — the pack-ice decor, 17 drawings for dividers and panel feet, exported as `assets/decor/<name>.svg`: penguins, a polar bear, an oak, igloos, a snowman, towers, houses, phone booths, a rainbow. Each sits in a 160×160 box on the same ground line (y = 148), so they line up in a frieze; ink outline 3, details 2, fills from the brand hues and their nuances, plus a green for the oak. Gallery: `preview/decor.html`
 
 ## Import — components

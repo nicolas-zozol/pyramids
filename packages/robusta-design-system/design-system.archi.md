@@ -18,7 +18,7 @@
 - `colors_and_type.css` — les Design tokens dans `:root` et les styles d'élément, de `html` à `pre`. Aucune police chargée.
 - `sketch.css` — les classes `.sk-*` des primitives, la mise en page des huit sections, puis la section responsive.
 - `fonts.css` — IBM Plex Sans, IBM Plex Mono et Caveat depuis Google Fonts, pour un consommateur sans build ; le site robusta ne le charge pas.
-- `assets/` — Niktux, la mascotte, en douze fichiers WebP dont `niktux-gangster-560.webp`, la mascotte pmf en 560 px, variante de `niktux-gangster.webp`, 720 px, et les deux toits `rooftop-*`, le wordmark `robusta-build-wordmark.svg`, 1597×273, et le décor banquise sous `decor/` : 17 dessins SVG de 160×160 sur une même ligne de sol, pour les séparations et les bas de panneaux.
+- `assets/` — Niktux, la mascotte, en douze fichiers WebP dont `niktux-gangster-560.webp`, la mascotte pmf en 560 px, variante de `niktux-gangster.webp`, 720 px, et les deux toits `rooftop-*`, le wordmark `robusta-build-wordmark.svg`, 1597×273, 68 342 octets, ses tracés allégés une fois à la source, et le décor banquise sous `decor/` : 17 dessins SVG de 160×160 sur une même ligne de sol, pour les séparations et les bas de panneaux.
 - `preview/` — les planches HTML du système, dont `marketing-page.html`, les huit sections en une page à redimensionner depuis 320 px ; `ui_kits/marketing/`, le prototype JSX des sections ; `uploads/`, les images sources ; `SKILL.md`, le skill de la marque. Aucun n'est livré : `package.json#files` s'arrête à `dist`, `*.css`, `assets` et `README.md`.
 - `src/test-support/` — le rendu statique et `readableText`, le texte qu'un lecteur en reçoit, puis la lecture des fichiers livrés et celle des sources de `src/`, pour les specs ; hors build.
 

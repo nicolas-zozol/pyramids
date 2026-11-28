@@ -2,7 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: font-and-asset-weight
 infix: FONTASSETWEIGHT
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: 'b60d867'
 ---
 
 # Story : Alléger les polices et le wordmark
@@ -13,31 +15,46 @@ En tant que visiteur de robusta.build, je veux que le texte s'affiche dans la bo
 
 ## Contexte & objectif
 
-La baseline de `performance-baseline` (`apps/robusta-build/README.md`, `## Performance`) confirme l'hypothèse des polices, tout juste au seuil : 150,25 Ko de polices et de wordmark pour un seuil de 150. Quatre fichiers de police (44,8, 14,6, 15,4 et 14,7 Ko, soit 89,6 Ko) et un wordmark SVG de 176 Ko à la source, environ 60 Ko servi compressé. Score mobile 88, LCP d'environ 3,3 s, budget de 90 manqué. Le wordmark est un seul chemin SVG aux coordonnées à une décimale, affiché à 389 px pour un `viewBox` de 1597 px.
+La baseline mesurait 150,25 Ko de polices et de wordmark pour un seuil de 150, le wordmark SVG pesant 176 Ko à la source. Livré : IBM Plex Sans normal préchargé depuis la route racine, wordmark passé à 68 342 octets par svgo (précision 1, lancé une fois, résultat commité). Mesure `--css 14118d5` : 114,3 Ko, verdict `fonts` non concluant (sous 150), score mobile 90, 92 et 93.
 
-Le but : sortir du seuil `fonts` de `performance-budgets.json` (150 Ko), pas passer sous 75 Ko : viser plus bas demanderait de sous-ensembler les polices ou d'abandonner l'italique, ce qui change l'aspect. Deux leviers, dans le dépôt et sans optimiseur au build. Les polices : seul IBM Plex Sans normal, que rend le haut de chaque page, est préchargé depuis la route racine ; `fonts.css` ne change pas. Seul le wordmark fait baisser le poids ; seul le préchargement change l'ordre de chargement. Le wordmark : le fichier SVG est allégé une fois, à la source, sans changer son dessin ni son rendu à 389 px en 2x ; l'outil est svgo lancé une fois par `npx`, jamais ajouté en dépendance, et le résultat est commité. Au besoin, la précision des coordonnées descend au demi-unité plutôt que de retracer une courbe.
+## Delivered
 
-Hors périmètre : les attributs de chargement des `<img>` et la mascotte pmf (`image-loading`), le fond de la bande pmf (`pmf-background`), le poids de `rb-compound.css` et de `sketch.css` (`css-js-weight`, `rb-compound.css` ne s'édite pas dans le dépôt), le sous-ensemble des polices, l'abandon d'une chasse Mono ou de l'italique.
+### Requirements
 
-## Acceptance Criteria
+- R-FONTASSETWEIGHT-01: `head().links` de `src/routes/__root.tsx` ajoute, après les cinq feuilles, un lien `rel="preload"`, `as="font"`, `type="font/woff2"`, `crossOrigin="anonymous"` vers `ibm-plex-sans-latin-wght-normal.woff2`, importé par `?url`. La liste `STYLESHEETS` et son ordre ne changent pas.
+- R-FONTASSETWEIGHT-02: aucun lien de préchargement ne nomme `ibm-plex-sans-latin-wght-italic.woff2`, `caveat-latin-wght-normal.woff2` ni un fichier `ibm-plex-mono`.
+- R-FONTASSETWEIGHT-03: `src/styles/fonts.css` et `src/styles/fonts.spec.ts` ne changent pas : les déclarations existantes restent (AC-FONTASSETWEIGHT-2).
+- R-FONTASSETWEIGHT-21: `packages/robusta-design-system/assets/robusta-build-wordmark.svg` est remplacé par la sortie de svgo : seul l'attribut `d` du `<path>` change ; le fichier pèse 88 000 octets ou moins.
+- R-FONTASSETWEIGHT-22: au plus 0,5 % des pixels du rendu diffèrent (canal RGBA écarté de plus de 64 sur 255), en 1x comme en 2x. Mesuré : 0,0066 % en 1x, 0,0059 % en 2x.
+- R-FONTASSETWEIGHT-23: l'export du wordmark, `assets.ts`, `Header.tsx`, `Footer.tsx`, le `alt` et `seopyramids.config.ts` ne changent pas.
+- R-FONTASSETWEIGHT-41: `src/routes/-heads.spec.tsx` vérifie la tête de la route racine sur une page de chaque Locale.
+- R-FONTASSETWEIGHT-61: le HTML prérendu des pages, d'un article et de `404.html` porte le même préchargement.
+- R-FONTASSETWEIGHT-62: la mesure `--css 14118d5` est consignée dans `## Performance` du README de l'app.
 
-- AC-FONTASSETWEIGHT-1 : Given une page prérendue des trois Locales (`en`, `fr`, `es`), When un visiteur arrive en haut de page, Then le fichier de police du premier affichage, IBM Plex Sans normal, est demandé dès le HTML par un seul `preload` posé par la route racine (mode CORS, même lien sur les trois Locales), et la police de secours est remplacée sans que le CLS dépasse celui de la baseline.
-- AC-FONTASSETWEIGHT-2 : Given les polices déclarées dans `src/styles/fonts.css`, When la page RB Compound s'affiche, Then chaque fichier de police téléchargé sert à un texte de la page, aucun `preload` ne nomme un fichier que la page n'utilise pas (italique, Caveat), et ces fichiers ne sont téléchargés que sur les pages qui les utilisent. Les déclarations existantes restent ; ce critère se vérifie à la liste réseau de la page.
-- AC-FONTASSETWEIGHT-3 : Given le wordmark `robusta-build-wordmark.svg`, When il est rendu dans l'en-tête et le pied de page, Then son fichier source pèse 88 Ko ou moins (176 Ko à la baseline), et un diff de pixels à 389 px, en 1x et en 2x, reste sous le seuil fixé par le design ; l'en-tête et le pied de page montrent le même dessin.
-- AC-FONTASSETWEIGHT-4 : Given la mesure rejouée sur le commit combiné des stories de l'epic (`yarn workspace @robusta/robusta-build run measure`), When elle s'achève, Then le verdict `fonts` n'est plus confirmé (moins de 150 Ko de polices et de wordmark), le rapport nomme le commit mesuré, et le score Lighthouse mobile n'est pas inférieur à 88 sur les trois Locales.
-- AC-FONTASSETWEIGHT-5 : Given les cas limites, When ils sont rejoués, Then un navigateur sans JavaScript affiche le texte dans les bonnes polices ; un navigateur qui refuse le préchargement affiche le texte dans la police de secours puis dans la bonne, sans texte invisible ; un texte en gras ou en italique d'un poids déclaré garde son dessin ; une page sans Caveat ni italique ne les télécharge ni ne les précharge, et une page qui les utilise les télécharge seule ; un `preload` sans `crossorigin` ne charge pas la police deux fois ; le `alt` du wordmark, et le CSS du canvas ne changent pas ; l'URL `logo` des données structurées garde sa construction (`${SITE_ORIGIN}${wordmarkSrc}`) et désigne le wordmark servi, son hash de contenu changeant avec le fichier allégé.
+### Acceptance Criteria
+
+- AC-FONTASSETWEIGHT-1 : Given une page prérendue des trois Locales, When un visiteur arrive en haut de page, Then IBM Plex Sans normal est demandé dès le HTML par un seul `preload` posé par la route racine, sans CLS au-delà de la baseline.
+- AC-FONTASSETWEIGHT-2 : Given les polices de `fonts.css`, When la page RB Compound s'affiche, Then chaque fichier téléchargé sert à un texte de la page et aucun `preload` ne nomme un fichier inutilisé.
+- AC-FONTASSETWEIGHT-3 : Given le wordmark, When il est rendu dans l'en-tête et le pied de page, Then son fichier pèse 88 Ko ou moins et le diff de pixels à 389 px reste sous le seuil.
+- AC-FONTASSETWEIGHT-4 : Given la mesure rejouée, When elle s'achève, Then le verdict `fonts` n'est plus confirmé, le rapport nomme le commit, et le score mobile n'est pas inférieur à 88 sur les trois Locales.
+- AC-FONTASSETWEIGHT-5 : Given les cas limites, When ils sont rejoués, Then sans JavaScript, sans préchargement, en gras ou en italique, sans Caveat ni italique, `preload` en mode CORS, `alt` et données structurées : aucun changement d'aspect ni double téléchargement.
 
 ## Boundaries
 
-Aucune API entre l'app et le module ne change : `src/design-system/assets.ts` importe toujours `robusta-build-wordmark.svg` de `packages/robusta-design-system/assets` par le même chemin, et l'export `wordmarkSrc` garde son nom. Le fichier SVG est remplacé par une version plus légère (même `viewBox`, même `<title>`, même `aria-label`). Côté app, la tête du document, `src/routes/__root.tsx` (un lien `preload` vers IBM Plex Sans normal), change ; `src/styles/fonts.css` ne change pas ; ce contrat de tête est interne à l'app. `rb-compound.css` ne s'édite pas (copie verbatim du canvas).
+Aucune API entre l'app et le module ne change : `src/design-system/assets.ts` importe toujours `robusta-build-wordmark.svg` par le même chemin, `wordmarkSrc` garde son nom. Le fichier SVG est plus léger (même `viewBox`, `<title>`, `aria-label`). Côté app, la tête de `src/routes/__root.tsx` (`FONT_PRELOADS`, un lien `preload`) est interne ; `fonts.css` et `rb-compound.css` ne changent pas.
+
+## Decisions
+
+- 2026-11-28 — wordmark en précision 1 de svgo, sans passer à 0. Why: 68 342 octets, sous 88 000, diff de pixels 0,0066 % (OQ-FONTASSETWEIGHT-3).
+- 2026-11-28 — `yarn measure` corrigé dans le même commit : une police préchargée compte une fois, le verdict `fonts` n'est plus NaN sur `fr`. Why: sans cela la mesure surévaluait les polices.
+- 2026-11-28 — verdict `fonts` non concluant à 114,3 Ko. Why: sous 150, au-dessus de 75, les polices ne se sous-ensemblent pas (OQ-FONTASSETWEIGHT-2).
 
 ## Documentation updates
 
-- change `## Performance` in `apps/robusta-build/README.md` — why: ajouter le bloc de la mesure après correction, daté de son commit, sans toucher à la baseline
-- change `apps/robusta-build/robusta-build.archi.md` — why: dire que seul IBM Plex Sans normal est préchargé, depuis la route racine
-- change `packages/robusta-design-system/README.md` et `design-system.archi.md` — why: le wordmark est allégé, son poids et sa méthode d'allègement à la source (pas d'optimiseur au build)
+- changed `## Performance` in `apps/robusta-build/README.md`
+- changed `apps/robusta-build/robusta-build.archi.md`
+- changed `packages/robusta-design-system/README.md` et `design-system.archi.md`
 
 ## Dependencies
 
-- Dep 1 : aucune bloquante. `image-loading` (B2, en cours) change les attributs des `<img>`, dont celui du wordmark dans `Header.tsx` ; cette story ne touche que le fichier SVG et les liens de `__root.tsx`, pas le balisage de `Header.tsx`.
-- Dep 2 : les mesures de `image-loading` et de cette story se lisent sur des commits distincts ; rejouer `yarn measure` après la fusion des deux ; le verdict `fonts` se lit sur le commit combiné.
+- Dep 1 : `image-loading` : lifted, mesure rejouée sur du code égal à b60d867.
