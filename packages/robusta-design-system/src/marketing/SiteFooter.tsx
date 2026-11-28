@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { BrandLogo } from '../primitives/BrandLogo.tsx';
 import { PlainLink, type SkLinkComponent } from '../primitives/SkLink.tsx';
 
@@ -21,8 +21,8 @@ export interface SiteFooterProps {
   /** Free-text tagline rendered next to the logo. */
   tagline?: string;
   columns?: FooterColumn[];
-  /** Bottom-left line. */
-  copyright?: string;
+  /** Bottom-left line: a text, or a line of text and drawings. */
+  copyright?: ReactNode;
   /** Bottom-right line. */
   versionLine?: string;
   /** Renders the section's anchors, a router link for instance; a plain `<a>` when absent. */

@@ -11,6 +11,7 @@
 import gangster from '@robusta/pyramids-design-system/assets/niktux-gangster.webp';
 import presentationMascot from '@robusta/pyramids-design-system/assets/niktux-presentation.webp';
 import stonks from '@robusta/pyramids-design-system/assets/niktux-stonks.webp';
+import thinksCentered from '@robusta/pyramids-design-system/assets/niktux-thinks-centered.webp';
 import ctaMascot from '@robusta/pyramids-design-system/assets/niktux-thinks.webp';
 import workingHard from '@robusta/pyramids-design-system/assets/niktux-working-hard.webp';
 import wordmark from '@robusta/pyramids-design-system/assets/robusta-build-wordmark.svg';
@@ -29,6 +30,9 @@ export const presentationMascotSrc: string = presentationMascot;
 
 /** `niktux-stonks.webp`, Niktux before a board of figures and a climbing arrow, the billboard on the roof of the home's hero, at the URL the bundler published it under. */
 export const stonksBillboardSrc: string = stonks;
+
+/** `niktux-thinks-centered.webp`, Niktux thinking, centred in his square, the mascot under the testimonial of the home's hero, at the URL the bundler published it under. */
+export const testimonialMascotSrc: string = thinksCentered;
 
 /** `niktux-thinks.webp`, the closing block's mascot, at the URL the bundler published it under. */
 export const ctaMascotSrc: string = ctaMascot;

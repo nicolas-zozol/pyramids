@@ -38,18 +38,16 @@ beforeAll(async () => {
 });
 
 describe('the layout of the landing page and the chrome', () => {
-  it('uses class names of the design system and no other', async () => {
-    const designSystemClasses = await designSystemClassNames();
+  it('uses class names of the design system or of the canvas’s stylesheet, and no other', async () => {
+    const known = await designSystemClassNames();
 
-    expect(
-      classNames(page).filter((name) => !designSystemClasses.has(name)),
-    ).toEqual([]);
+    expect(classNames(page).filter((name) => !known.has(name))).toEqual([]);
   });
 
-  it('is set by no class, inline style, @media or responsive variant of the site’s own', async () => {
+  it('is set by no inline style, @media or responsive variant of the site’s own', async () => {
     for (const [path, source] of await sourcesOf(SOURCES)) {
       expect(source, path).not.toMatch(
-        /className|style=|@media|\b(sm|md|lg|xl|2xl|mob):/,
+        /style=|@media|\b(sm|md|lg|xl|2xl|mob):/,
       );
     }
   });

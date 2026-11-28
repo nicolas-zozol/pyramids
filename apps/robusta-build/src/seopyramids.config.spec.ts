@@ -227,7 +227,7 @@ describe('the copy of the landing page and of the page of RB Compound in every L
     const copy = getSeoPyramidsConfig().pageCopy;
 
     expect(strings(copy).join('\n')).not.toMatch(
-      /PME|Haute-Garonne|sur place|Renault|BCG|startups?/i,
+      /PME|Haute-Garonne|sur place|Renault|BCG/i,
     );
     for (const locale of LOCALES)
       for (const page of [
@@ -272,7 +272,7 @@ describe('the copy of the landing page and of the page of RB Compound in every L
       'docman',
     ];
 
-    expect(agents.title).toMatch(/^six agents\b/);
+    expect(agents.title).toMatch(/^Six agents\b/);
     expect(agents.steps.map((step) => step.label)).toEqual(six);
     expect(agents.intro).toMatch(/^RB Compound\b/);
     expect(agents.example?.lines.map((line) => line.agent)).toEqual([
@@ -287,7 +287,7 @@ describe('the copy of the landing page and of the page of RB Compound in every L
     expect(agentWords(agents)).not.toContain('boss');
     expect(agents.caveat).toMatch(/PolyForm Noncommercial 1\.0\.0/);
     expect(agents.caveat).not.toMatch(/open source/);
-    expect(agents.caveatLink?.href).toBe(
+    expect(getPageCopy('en').rbCompound.code.href).toBe(
       'https://github.com/robusta-build/rb-compound',
     );
   });
@@ -329,8 +329,13 @@ describe('the copy of the landing page and of the page of RB Compound in every L
       expect(labels, locale).toEqual({
         proposition: 'Proposition:',
         rationale: 'Rationale:',
+        rloq: 'rloq:',
         resolution: 'Resolution:',
       });
+      expect(
+        entries.map((entry) => entry.rloq),
+        locale,
+      ).toEqual([false, true]);
       expect(
         entries.map((entry) => entry.key),
         locale,
@@ -356,7 +361,7 @@ describe('the copy of the landing page and of the page of RB Compound in every L
         'opt',
         'map',
       ]);
-      expect(landing.masala.eyebrow, locale).toMatch(/open source/);
+      expect(landing.masala.eyebrow, locale).toMatch(/open source/i);
       expect(
         strings({ ...landing, masala: {} }).join('\n') +
           strings(rbCompound).join('\n'),
@@ -376,12 +381,14 @@ describe('the copy of the landing page and of the page of RB Compound in every L
     }
   });
 
-  it('states the same four rules of the workflow in every Locale', () => {
-    for (const locale of LOCALES)
-      expect(
-        getPageCopy(locale).rbCompound.principles.principles,
-        locale,
-      ).toHaveLength(4);
+  it('offers RB Compound agent by agent or with boss, and prices its commercial license at 20 € once, in every Locale', () => {
+    for (const locale of LOCALES) {
+      const { plans, price } = getPageCopy(locale).rbCompound;
+
+      expect(plans.byAgent.ticks, locale).toHaveLength(4);
+      expect(plans.withBoss.ticks, locale).toHaveLength(4);
+      expect(price.tag.amount, locale).toMatch(/^(€20|20 €)$/);
+    }
   });
 });
 

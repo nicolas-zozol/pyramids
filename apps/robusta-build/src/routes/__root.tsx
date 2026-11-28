@@ -14,11 +14,19 @@ import { parseUrl } from '@/routing/url-scheme/index.ts';
 import { getPageCopy } from '@/seopyramids.config.ts';
 import fontsCss from '@/styles/fonts.css?url';
 import globalsCss from '@/styles/globals.css?url';
+import rbCompoundCss from '@/styles/rb-compound.css?url';
 
 // Load order is a contract: Tailwind's preflight sits in `@layer base`, the
-// design system's element rules are unlayered and win, and `sketch.css` reads
-// the tokens `colors_and_type.css` defines.
-const STYLESHEETS = [fontsCss, globalsCss, colorsAndTypeCss, sketchCss];
+// design system's element rules are unlayered and win, `sketch.css` reads
+// the tokens `colors_and_type.css` defines, and `rb-compound.css`, the
+// canvas's stylesheet copied verbatim, comes last as it does in the canvas.
+const STYLESHEETS = [
+  fontsCss,
+  globalsCss,
+  colorsAndTypeCss,
+  sketchCss,
+  rbCompoundCss,
+];
 
 export const Route = createRootRoute({
   // The root match stays across client navigations and would keep the first

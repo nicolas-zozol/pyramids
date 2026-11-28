@@ -13,12 +13,9 @@
 import type {
   ChartExample,
   ChartRun,
-  FlowExample,
-  FlowLink,
-  FlowStep,
+  FlowExampleLine,
   PmfLane,
   PmfLine,
-  Principle,
   QuestionEntry,
   QuestionLabels,
   QuestionsStop,
@@ -71,8 +68,22 @@ export interface PageCopy {
   localeName: string;
   /** Footer tagline. */
   tagline: string;
-  header: { contactLabel: string; nav: NavCopy };
-  footer: { copyright: string };
+  header: {
+    /** The name of the wordmark's link to the landing page. */
+    homeLabel: string;
+    /** The name of the header's navigation. */
+    navLabel: string;
+    contactLabel: string;
+    nav: NavCopy;
+  };
+  /** The footer's bottom line: `{copyright} · {madeWith} ♥ {place} 🇫🇷`, the heart and the flag drawn and named by `love` and `country`. */
+  footer: {
+    copyright: string;
+    madeWith: string;
+    love: string;
+    place: string;
+    country: string;
+  };
   /** The title and the description of the page 404 and of the failed navigation state. */
   head: { title: string; description: string };
   /** The end of an article page, its update date and its Related articles. */
@@ -129,6 +140,8 @@ export interface LandingCopy {
 /** A floor of the building of the home page. */
 export interface FloorCopy {
   name: string;
+  /** The tag after the name: `coming soon` on the roof, `try for free` on the floor; none on the ground. */
+  tag?: string;
   kind: string;
   say: TextRun[];
 }
@@ -137,10 +150,10 @@ export interface HomeHeroCopy {
   title: string;
   /** The tagline under the title. */
   eyebrow: string;
-  /** The paragraphs under the title, one sentence each. */
-  lede: TextRun[][];
-  emailLabel: string;
-  linkedInLabel: string;
+  /** The paragraphs under the tagline. */
+  body: TextRun[][];
+  /** The quote of the testimonial under the paragraphs. */
+  testimonial: string;
   /** The alt text of the billboard on the roof. */
   billboardAlt: string;
   /** Rooftop, the roof. */
@@ -151,22 +164,52 @@ export interface HomeHeroCopy {
   ground: FloorCopy;
 }
 
-/** The two doors: Rooftop, not out yet, and RB Compound. */
+/** A step of the small flow of the RB Compound door: its agent, and what it does. */
+export interface MiniStepCopy {
+  agent: string;
+  note: string;
+}
+
+/** The flow of the RB Compound door, told small: four steps, the mascot in place of tddman's disk. */
+export interface MiniFlowCopy {
+  epic: MiniStepCopy;
+  story: MiniStepCopy;
+  /** bsman, under storyman. */
+  challenge: MiniStepCopy;
+  code: MiniStepCopy;
+  docs: MiniStepCopy;
+  /** The label between storyman and bsman, and the words before it for readers alone. */
+  exchange: string;
+  exchangeLead: string;
+  /** The alt text of the mascot that stands for tddman. */
+  mascotAlt: string;
+}
+
+/** The two doors: RB Compound, then Rooftop, not out yet. */
 export interface ProductsCopy {
   title: string;
   eyebrow: string;
+  rbCompound: {
+    where: string;
+    name: string;
+    tag: string;
+    say: TextRun[];
+    flow: MiniFlowCopy;
+    actionLabel: string;
+  };
   rooftop: {
     where: string;
     name: string;
-    soon: string;
-    say: string;
-    /** The alt texts of its two screenshots, in their order. */
-    shotAlts: [string, string];
+    tag: string;
+    /** Its sentences, one line each. */
+    say: TextRun[][];
+    shotAlt: string;
+    /** The note under the screenshot, in italics. */
+    note: string;
     waitingListLabel: string;
     /** The subject of the email the waiting list link opens. */
     waitingListSubject: string;
   };
-  rbCompound: { where: string; name: string; say: string; actionLabel: string };
 }
 
 /** The texts of Masala Parser's section; its code is the same in every Locale. */
@@ -208,16 +251,18 @@ export interface WorkshopCopy {
   mascotAlt: string;
 }
 
-/** The hero of the page of RB Compound: the product, its two ways in, its license, and the documents its agents write. */
+/** A run of a paragraph of the hero of RB Compound: plain text, or words set in bold. */
+export type HeroRun = string | { b: string };
+
+/** The hero of the page of RB Compound: the product, its paragraphs, the way to its code, its license, and the documents its agents write. */
 export interface ProductHeroCopy {
   kicker: string;
   title: string;
-  lede: string;
-  /** The primary action, to the code on GitHub. */
+  /** The paragraphs under the title, one list of runs each. */
+  body: HeroRun[][];
+  /** The action to the code on GitHub. */
   codeLabel: string;
-  /** The secondary action, down to the agents. */
-  agentsLabel: string;
-  /** The line under the actions. */
+  /** The line under the action. */
   license: string;
   cascadeLabel: string;
   /** The epic, the stories, the brainstorm, the design and the docs, in that order; each agent's name is the one of its step. */
@@ -228,9 +273,11 @@ export interface ProductHeroCopy {
   gate: { label: string; say: string };
 }
 
-/** The page of RB Compound. */
+/** The page of RB Compound, in the order of the canvas: the hero, the agents, their open questions, boss, pmf, the two ways to use it and the price. */
 export interface RbCompoundCopy {
   head: { title: string; description: string };
+  /** The repository of RB Compound, which the hero, the offers and the first plan link to. */
+  code: { label: string; href: string };
   hero: ProductHeroCopy;
   /** The agents of RB Compound, one step each. */
   agents: FlowCopy;
@@ -240,28 +287,37 @@ export interface RbCompoundCopy {
   boss: BossCopy;
   /** pmf, boss at full speed: the red band. */
   pmf: PmfCopy;
-  principles: PrinciplesCopy;
-  cta: CtaCopy;
+  plans: PlansCopy;
+  price: PriceCopy;
 }
 
-/** The texts of one FlowDiagram, plain strings, named as its props. */
+/** One agent in a row of steps: its number, its name, what it does. */
+export interface AgentStep {
+  n: number;
+  label: string;
+  sub: string;
+}
+
+/** The row of the six agents, their run on an example epic, and the license. */
 export interface FlowCopy {
   eyebrow: string;
   title: string;
-  /** Paragraph under the title; absent, none. */
-  intro?: string;
-  steps: FlowStep[];
-  /** The agent running every step, framing the row; absent, no frame. */
-  conductor?: string;
-  /** A run of the steps on a real case; absent, none. */
-  example?: FlowExample & { title: string };
+  intro: string;
+  steps: AgentStep[];
+  /** What storyman and bsman pass back and forth, on its callout, led for a reader who cannot see the arrows. */
+  exchange: { label: string; lead: string };
+  /** What designman hands to tddman, under the arrow, and the end of its name for a reader who cannot see the arrow. */
+  handoff: { label: string; rest: string };
+  /** What docman leaves behind, on two lines. */
+  out: [string, string];
+  /** A word about the whole row. */
+  say: TextRun[];
+  /** The alt text of the mascot that takes the disk of tddman. */
+  mascotAlt: string;
+  example: { title: string; lines: FlowExampleLine[] };
+  /** The license, then the lead of the link to the code. */
   caveat: string;
-  /** A line under the caveat ending on a link, opened in a new tab; absent, none. */
-  caveatLink?: FlowLink;
-  /** A word about the whole row, on a tilted callout; absent, none. */
-  say?: TextRun[];
-  /** The alt text of the mascot that takes the disk of tddman; absent, the disk stays. */
-  mascotAlt?: string;
+  codeLead: string;
 }
 
 /** The section of boss: the steps it runs, its three ways to run them, the example and the offer. */
@@ -271,7 +327,7 @@ export interface BossCopy {
   intro: string;
   conductor: string;
   say: string;
-  steps: FlowStep[];
+  steps: AgentStep[];
   runs: ChartRun[];
   example: ChartExample;
   caveat: string;
@@ -293,24 +349,56 @@ export interface PmfCopy {
   credit: { lead: string; label: string; href: string };
 }
 
-/** The texts of the QuestionsList, plain strings, named as its props. */
+/** One of the two open questions of the page: the answer it shows, then the entry as its file writes it. */
+export interface QuestionExample extends QuestionEntry {
+  /** The answer, on a chip: `lgtm`, or the reader's words. */
+  tag: string;
+  name: string;
+  say: string;
+  /** Whether boss leaves it to the reader. */
+  rloq: boolean;
+}
+
+/** The open questions: what they are, two examples, and the ones that hold the pipeline. */
 export interface QuestionsCopy {
   eyebrow: string;
   title: string;
   intro: string;
   /** The line that leads into the two examples. */
   between: string;
-  labels: QuestionLabels;
-  entries: QuestionEntry[];
+  labels: QuestionLabels & { rloq: string };
+  entries: QuestionExample[];
   legend: string;
   /** The questions that hold the pipeline: RLOQ. */
   stop: QuestionsStop;
 }
 
-export interface PrinciplesCopy {
+/** The two ways to use RB Compound: agent by agent, or with boss. */
+export interface PlansCopy {
   eyebrow: string;
   title: string;
-  principles: Principle[];
+  byAgent: {
+    name: string;
+    price: string;
+    ticks: string[];
+    note: string;
+    codeLabel: string;
+  };
+  withBoss: { name: string; price: string; ticks: string[] };
+}
+
+/** The price: what stays free, then the commercial license on its tag. */
+export interface PriceCopy {
+  eyebrow: string;
+  title: string;
+  ticks: TextRun[][];
+  tag: {
+    name: string;
+    amount: string;
+    chip: string;
+    note: string;
+    fine: string;
+  };
 }
 
 export interface NotesCopy {
@@ -319,16 +407,12 @@ export interface NotesCopy {
   allLinkLabel: string;
 }
 
-export interface CtaCopy {
-  title: string;
-  subtitle: string;
-  footnote: string;
-}
-
 const en: PageCopy = {
   localeName: 'English',
   tagline: 'Robusta Build · building software with AI agents',
   header: {
+    homeLabel: 'Robusta Build, home',
+    navLabel: 'main',
     contactLabel: 'contact me',
     nav: {
       rooftop: 'Rooftop',
@@ -337,7 +421,13 @@ const en: PageCopy = {
       articles: 'articles',
     },
   },
-  footer: { copyright: '© Robusta Build · Nicolas Zozol, Toulouse' },
+  footer: {
+    copyright: '© Robusta Build',
+    madeWith: 'made with',
+    love: 'love',
+    place: 'in Toulouse,',
+    country: 'France',
+  },
   head: {
     title: 'Robusta Build',
     description:
@@ -382,35 +472,39 @@ const en: PageCopy = {
     hero: {
       title: 'Invest in your code for the long term',
       eyebrow: '// Stop gambling in a one-shot-app',
-      lede: [
+      body: [
         [
-          'Every feature leaves its story and its decisions in your repository, at the right place.',
+          'RB Compound is an ',
+          { strong: 'Claude code agents suite' },
+          ' that writes documents, code and decisions in your repository, at the right place.',
         ],
-        ['The better you hold, the better your agents get.'],
+        [{ strong: 'The longer you build' }, ', the better your agents get.'],
         ['That is compound interest.'],
       ],
-      emailLabel: 'write me an email',
-      linkedInLabel: 'see my LinkedIn profile',
+      testimonial:
+        'Compared to Claude Code alone: 2x more code commits per day',
       billboardAlt:
         'Niktux, the Robusta Build penguin, in a suit and glasses, arms crossed in front of a board of figures and a gold arrow that climbs',
       roof: {
         name: 'Rooftop',
+        tag: 'coming soon',
         kind: 'a desktop app',
         say: [
-          'step out of the terminal. see the whole construction, and decide its architecture.',
+          'Step out of the terminal. See the whole construction, and decide its architecture.',
         ],
       },
       floor: {
         name: 'RB Compound',
-        kind: 'agent suite for Claude Code',
+        tag: 'try for free',
+        kind: 'agents for Claude Code',
         say: [
-          'six agents write the code and the documents. manage them closely, or hand the run to ',
+          'Six agents write the code and the documents. Manage them closely, or hand the run to ',
           { strong: 'boss' },
           '.',
         ],
       },
       ground: {
-        name: 'your repository',
+        name: 'Your repository',
         kind: 'your wealth',
         say: [
           'SOLID code and well-organized Markdown files, compounding features and quality.',
@@ -418,31 +512,53 @@ const en: PageCopy = {
       },
     },
     products: {
-      title: 'steer from the roof. build at the terminal.',
-      eyebrow: '// two tools',
-      rooftop: {
-        where: 'from the roof · when you decide',
-        name: 'Rooftop',
-        soon: 'coming soon',
-        say: 'a desktop app that reads the Markdown of your repository and shows the whole plan: modules, epics, batches, stories, and the open questions that wait for you.',
-        shotAlts: [
-          'a screenshot of Rooftop: the batches of a module laid on the mat, the first one with its open questions',
-          'a screenshot of Rooftop: the stories of the first batch, with the step each one has reached',
+      title: 'RB Compound does the work. Rooftop shows where it stands.',
+      eyebrow: '// Two products',
+      rbCompound: {
+        where: 'a suite of six agents for Claude Code',
+        name: 'RB Compound',
+        tag: 'try for free',
+        say: [
+          'Use the standard enterprise & startup workflow for building premium softwares, leave the heaviness to the agents.',
         ],
+        flow: {
+          epic: { agent: 'epicman', note: 'writes the epic' },
+          story: { agent: 'storyman', note: 'writes the story' },
+          challenge: { agent: 'bsman', note: 'challenges it' },
+          code: { agent: 'tddman', note: 'tests, then code' },
+          docs: { agent: 'docman', note: 'updates the docs' },
+          exchange: 'open questions',
+          exchangeLead: 'back and forth with bsman: ',
+          mascotAlt:
+            '4 · Niktux at his laptop, headphones on, writing the code',
+        },
+        actionLabel: 'meet the six agents',
+      },
+      rooftop: {
+        where: 'a desktop app',
+        name: 'Rooftop',
+        tag: 'coming soon',
+        say: [
+          ['Your agents write faster than you can read.'],
+          [
+            'Rooftop ',
+            { strong: 'reads the Compound documents' },
+            " and lays it out as one plan: what's the next ",
+            { strong: 'milestone' },
+            ', what is done, what comes next, and the questions that wait for you.',
+          ],
+        ],
+        shotAlt:
+          'A screenshot of Rooftop: a module and its five batches in a row on a blue mat. The first batch is open, with its open questions; the next four are locked behind it.',
+        note: 'A module of a real project: the first batch is being built, and the next four wait for it.',
         waitingListLabel: 'join the waiting list',
         waitingListSubject: 'Rooftop waiting list',
-      },
-      rbCompound: {
-        where: 'at the terminal · when you build',
-        name: 'RB Compound',
-        say: 'six agents for Claude Code. each one does one job and leaves a written file. when a choice stays open, it writes the question down, with the answer it proposes.',
-        actionLabel: 'meet the six agents',
       },
     },
     masala: {
       title: 'Masala Parser: small parsers, combined.',
-      eyebrow: '// open source since 2016',
-      lede: 'Masala Parser is a JavaScript library of parser combinators: you write small parsers, each one reads one thing, and you combine them into the parser you need. it replaces the regexp nobody dares to touch, and it can carry a whole language.',
+      eyebrow: '// Open source since 2016',
+      lede: 'Masala Parser is a JavaScript library of parser combinators: you write small parsers, each one reads one thing, and you combine them into the parser you need. It replaces the regexp nobody dares to touch, and it can carry a whole language.',
       ticks: [
         'zero dependency',
         'runs in the browser and in Node',
@@ -450,11 +566,11 @@ const en: PageCopy = {
         'more than 500 unit tests, on 100% of the lines',
       ],
       captions: [
-        'small parsers, one after the other:',
-        'text in, your data out:',
+        'Small parsers, one after the other:',
+        'Text in, your data out:',
       ],
       resultLabel: 'returns',
-      wordsLead: 'a handful of words to learn:',
+      wordsLead: 'A handful of words to learn:',
       meanings: {
         C: 'characters: char, string, letters',
         N: 'numbers: digits, integer, number',
@@ -469,22 +585,22 @@ const en: PageCopy = {
       videoLabel: 'how to write a parser, in seven minutes →',
     },
     notes: {
-      eyebrow: '// latest articles',
-      title: 'what I write.',
+      eyebrow: '// Latest articles',
+      title: 'What I write.',
       allLinkLabel: 'all articles →',
     },
     workshop: {
       title: 'AI workshops, by the day.',
-      eyebrow: '// let’s talk about your team',
-      lede: 'need a custom workshop on using AI to build software? tell me how your team works today: I shape the days around it, and I come to you.',
+      eyebrow: "// Let's talk about your team",
+      lede: 'Need a custom workshop on using AI to build software? Tell me how your team works today: I shape the days around it, and I come to you.',
       facts: [
         { strong: 'starting at €2,000', say: 'per day' },
         { strong: 'anywhere in EMEA', say: 'Europe, the Middle East, Africa' },
       ],
       linkedInLabel: 'see my LinkedIn profile',
-      fine: 'no form, no newsletter: I read and answer every message myself.',
+      fine: 'No form, no newsletter: I read and answer every message myself.',
       mascotAlt:
-        'Nicolas drawn as Niktux, a penguin in a Robusta Build hoodie: 25 years of coding, sees the big picture, flexible frontend, solid foundations',
+        'Niktux, Nicolas as a penguin in glasses and a white hoodie, with handwritten notes around him: Nicolas, 25 years of coding, sees the big picture, flexible frontend, solid foundations',
     },
   },
   rbCompound: {
@@ -493,14 +609,31 @@ const en: PageCopy = {
       description:
         'RB Compound is the workflow Nicolas Zozol uses to build software with AI agents: a story, a design you approve, then test-first code. Free for noncommercial use, boss included.',
     },
+    code: {
+      label: 'github.com/robusta-build/rb-compound',
+      href: 'https://github.com/robusta-build/rb-compound',
+    },
     hero: {
       kicker: 'RB Compound · agents for Claude Code',
       title: 'RB Compound: Enterprise grade agents suite',
-      lede: 'six agents for Claude Code that write before they code: each feature gets a story and a design, you approve the design, and only then do the agents write the code, tests first. every step leaves a Markdown file in your repository.',
+      body: [
+        [
+          'RB Compound is an ',
+          {
+            b: 'Claude code agents suite',
+          },
+          ' that writes documents, code and decisions in your repository, at the right place.',
+        ],
+        [
+          {
+            b: 'The longer you build',
+          },
+          ', the better your agents get.',
+        ],
+      ],
       codeLabel: 'see the code on GitHub',
-      agentsLabel: 'meet the six agents',
       license:
-        'license PolyForm Noncommercial 1.0.0: free for noncommercial use.',
+        'License PolyForm Noncommercial 1.0.0: free for noncommercial use.',
       cascadeLabel: 'the documents, in the order they are written',
       documents: [
         'the epic',
@@ -510,13 +643,16 @@ const en: PageCopy = {
         'the right docs',
       ],
       codeCommand: 'write the code',
-      gate: { label: 'you approve', say: 'and only then, the code:' },
+      gate: {
+        label: 'you approve',
+        say: 'and only then, the code:',
+      },
     },
     agents: {
       eyebrow: '// RB Compound, the agents',
-      title: 'six agents, from the epic to the docs.',
+      title: 'Six agents, from the epic to the docs.',
       intro:
-        'RB Compound is a suite of agents for Claude Code. each one does one job and leaves a written file behind: the next agent starts from that file, and so do you.',
+        'RB Compound is a suite of agents for Claude Code. Each one does one job and leaves a written file behind: the next agent starts from that file, and so do you.',
       steps: [
         {
           n: 1,
@@ -532,14 +668,11 @@ const en: PageCopy = {
           n: 3,
           label: 'bsman',
           sub: 'challenges the story before any code',
-          side: true,
-          exchange: 'open questions',
         },
         {
           n: 4,
           label: 'designman',
           sub: 'sees how to deal with existing code',
-          handoff: 'design file',
         },
         {
           n: 5,
@@ -550,19 +683,30 @@ const en: PageCopy = {
           n: 6,
           label: 'docman',
           sub: 'updates the docs to what shipped',
-          out: 'the docs stay in sync with the new code: the source of the next stories.',
         },
       ],
+      exchange: {
+        label: 'open questions',
+        lead: 'back and forth with bsman: ',
+      },
+      handoff: {
+        label: 'design file',
+        rest: ', handed to tddman',
+      },
+      out: [
+        'The docs stay in sync with the new code:',
+        'the source of the next stories.',
+      ],
       say: [
-        'every step is ',
+        'Every step is ',
         {
           mark: 'optional',
         },
         '.',
       ],
-      mascotAlt: '5: Niktux at his laptop, headphones on, writing the code',
+      mascotAlt: '5 · niktux at his laptop, headphones on, writing the code',
       example: {
-        title: 'for example, an epic that compares todo-list algorithms:',
+        title: 'For example, an epic that compares todo-list algorithms:',
         lines: [
           {
             agent: 'epicman',
@@ -608,65 +752,70 @@ const en: PageCopy = {
         ],
       },
       caveat:
-        'license PolyForm Noncommercial 1.0.0: free for noncommercial use.',
-      caveatLink: {
-        lead: 'open code:',
-        label: 'github.com/robusta-build/rb-compound',
-        href: 'https://github.com/robusta-build/rb-compound',
-      },
+        'License PolyForm Noncommercial 1.0.0: free for noncommercial use.',
+      codeLead: 'The code:',
     },
     openQuestions: {
-      eyebrow: '// open questions',
-      title: 'each step asks questions and proposes thoughtful solutions.',
+      eyebrow: '// Open questions',
+      title: 'Each step asks questions and proposes thoughtful solutions.',
       intro:
-        'an agent never decides in silence. when the epic, a story, a brainstorm or a design leaves a choice open, its agent writes an open question at the end of the file: the question, the one answer it proposes, and why. the answer is one line: yours, or the one boss gives when the proposition settles the question. the next agent starts from it. one step after the other, the project gets sharper.',
+        'An agent never decides in silence. When the epic, a story, a brainstorm or a design leaves a choice open, its agent writes an open question at the end of the file: the question, the one answer it proposes, and why. The answer is one line: yours, or the one boss gives when the proposition settles the question. The next agent starts from it. One step after the other, the project gets sharper.',
       between:
-        'a question can close any document, at any step. two examples, as they are written in the file:',
+        'A question can close any document, at any step. Two examples, as they are written in the file:',
       labels: {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
+        rloq: 'rloq:',
         resolution: 'Resolution:',
       },
       entries: [
         {
+          tag: 'lgtm',
+          name: 'The fast path.',
+          say: 'The proposition is right: four letters, and the pipeline moves on.',
           key: 'OQ-BENCH-2',
-          question: 'how many items does the benchmark measure?',
+          question: 'How many items does the benchmark measure?',
           proposition: '1,000, 10,000 and 100,000 items.',
           rationale:
-            'three orders of magnitude show where an algorithm stops scaling, and a run stays under a minute.',
+            'Three orders of magnitude show where an algorithm stops scaling, and a run stays under a minute.',
+          rloq: false,
           resolution: 'lgtm',
         },
         {
+          tag: 'your words',
+          name: 'The steering wheel.',
+          say: 'You see it differently: one line, and the project turns.',
           key: 'OQ-BENCH-3',
-          question: 'which algorithms go into the first comparison?',
-          proposition: 'an array, a linked list and a balanced tree.',
+          question: 'Which algorithms go into the first comparison?',
+          proposition: 'An array, a linked list and a balanced tree.',
           rationale:
-            'they cover the three costs of an insertion: shifting, linking, rebalancing.',
+            'They cover the three costs of an insertion: shifting, linking, rebalancing.',
+          rloq: true,
           resolution:
-            'keep the array and the list, add a skip list instead of the tree.',
+            'Keep the array and the list, add a skip list instead of the tree.',
         },
       ],
       legend:
-        'lgtm, “looks good to me”: the proposition is taken as it is. any other answer is yours, in your own words.',
+        'lgtm, “looks good to me”: the proposition is taken as it is. Any other answer is yours, in your own words. Either way it is one line in a file, not a meeting.',
       stop: {
         sign: 'RLOQ',
         name: 'ReLevant Open Question.',
         say: [
-          'a question marked RLOQ is ',
+          'A question marked RLOQ is ',
           {
             strong: 'blocking',
           },
-          ': boss does not answer it. it stops there, and the pipeline waits for your line.',
+          ': boss does not answer it. It stops there, and the pipeline waits for your line.',
         ],
       },
     },
     boss: {
       eyebrow: '// RB Compound, the conductor',
-      title: 'boss: one command, the whole pipeline.',
+      title: 'Boss: one command, the whole pipeline.',
       intro:
-        'boss runs the six agents in your place, one after the other, story after story. it answers the open questions their propositions settle, signs each answer, and leaves you the ones that need you. it stops where you tell it to, and logs every decision in one file.',
+        'Boss runs the six agents in your place, one after the other, story after story. It answers the open questions their propositions settle, signs each answer, and leaves you the ones that need you. It stops where you tell it to, and logs every decision in one file.',
       conductor: 'boss',
-      say: 'one pipeline, three ways to run it.',
+      say: 'One pipeline, three ways to run it.',
       steps: [
         {
           n: 1,
@@ -701,9 +850,9 @@ const en: PageCopy = {
       ],
       runs: [
         {
-          name: 'all the way.',
+          name: 'All the way.',
           say: [
-            'with ',
+            'With ',
             {
               code: 'atw',
             },
@@ -714,15 +863,15 @@ const en: PageCopy = {
           label: 'the six steps run, to the commit',
         },
         {
-          name: 'up to your stop.',
-          say: ['boss stops where you plant the flag.'],
+          name: 'Up to your stop.',
+          say: ['Boss stops where you plant the flag.'],
           reach: 4,
           stop: 'flag',
           label: 'steps 1 to 4 run, then the stop you planted',
         },
         {
-          name: 'until the first RLOQ.',
-          say: ['boss stops at the blocking question.'],
+          name: 'Until the first RLOQ.',
+          say: ['Boss stops at the blocking question.'],
           reach: 3,
           stop: 'question',
           sign: 'RLOQ',
@@ -730,7 +879,7 @@ const en: PageCopy = {
         },
       ],
       example: {
-        lead: 'the same epic, with boss:',
+        lead: 'The same epic, with boss:',
         struck: 'seven commands for one story',
         rest: 'two for the five.',
         lines: [
@@ -753,16 +902,16 @@ const en: PageCopy = {
         ],
       },
       caveat:
-        'boss ships with RB Compound: one version, license PolyForm Noncommercial 1.0.0, free for noncommercial use.',
+        'Boss ships with RB Compound: one version, license PolyForm Noncommercial 1.0.0, free for noncommercial use.',
       actionLabel: 'see the code on GitHub',
     },
     pmf: {
-      pre: 'tired of',
+      pre: 'Tired of',
       title: 'Agile stuff?',
-      go: 'go pmf.',
+      go: 'Go pmf.',
       eyebrow: '// pmf: programming, motherfucker',
       lede: [
-        'join the PMF Manifesto; forget the PRs, the meetings, the docs. push to the ',
+        'Join the PMF Manifesto; forget the PRs, the meetings, the docs. Push to the ',
         {
           code: 'main',
         },
@@ -838,39 +987,66 @@ const en: PageCopy = {
         ],
       },
       credit: {
-        lead: 'find the original PMF Manifesto:',
+        lead: 'Find the original PMF Manifesto:',
         label: 'programming-motherfucker.com →',
         href: 'https://programming-motherfucker.com/',
       },
     },
-    principles: {
-      eyebrow: '// the rules of the workflow',
-      title: 'rules, written down.',
-      principles: [
-        {
-          k: 'documentation before code.',
-          v: 'the story and the design are written before the first line of code.',
-        },
-        {
-          k: 'one story per feature.',
-          v: 'it carries its acceptance criteria, which the design and the tests follow.',
-        },
-        {
-          k: 'contracts before code.',
-          v: 'the design states the types and interfaces, and is approved before any implementation.',
-        },
-        {
-          k: 'one glossary.',
-          v: 'every document uses the same terms, those of the project’s glossary.',
-        },
-      ],
+    plans: {
+      eyebrow: '// Two ways to use it',
+      title: 'Call the agents yourself, or let boss call them.',
+      byAgent: {
+        name: 'Agent by agent',
+        price: 'Free for noncommercial use',
+        ticks: [
+          'the six agents, from the epic to the docs',
+          'open questions at the end of every document',
+          'you call each agent: seven commands for a story',
+          'the code on GitHub, license PolyForm Noncommercial 1.0.0',
+        ],
+        note: 'Commercial use: €20, all time.',
+        codeLabel: 'see the code on GitHub',
+      },
+      withBoss: {
+        name: 'With boss',
+        price: 'Same version, same license',
+        ticks: [
+          'the six agents, and boss to call them: two commands for an epic',
+          'boss answers the questions a proposition settles, and signs',
+          'it stops where you tell it to, and logs every decision',
+          'free for noncommercial use, like the six agents',
+        ],
+      },
     },
-    cta: {
-      title: 'let’s talk about your team.',
-      subtitle:
-        'Tell me how your team builds software with agents today. I will tell you whether RB Compound fits.',
-      footnote:
-        'No form, no newsletter: I read and answer every message myself.',
+    price: {
+      eyebrow: '// The price',
+      title: 'Try it first. Then €20, once.',
+      ticks: [
+        [
+          {
+            strong: 'free for noncommercial use',
+          },
+          ', with no time limit.',
+        ],
+        [
+          {
+            strong: '30 days at work',
+          },
+          ' to evaluate it on your real code, before you pay.',
+        ],
+        [
+          {
+            strong: 'no signup, no card.',
+          },
+        ],
+      ],
+      tag: {
+        name: 'The commercial license',
+        amount: '€20',
+        chip: 'all time',
+        note: 'One payment per developer. No subscription.',
+        fine: 'Checkout by Stripe. Invoice by email.',
+      },
     },
   },
   categoryLabels: {
@@ -886,6 +1062,8 @@ const fr: PageCopy = {
   localeName: 'Français',
   tagline: 'Robusta Build · construire du logiciel avec des agents IA',
   header: {
+    homeLabel: 'Robusta Build, accueil',
+    navLabel: 'principale',
     contactLabel: 'me contacter',
     nav: {
       rooftop: 'Rooftop',
@@ -894,7 +1072,13 @@ const fr: PageCopy = {
       articles: 'articles',
     },
   },
-  footer: { copyright: '© Robusta Build · Nicolas Zozol, Toulouse' },
+  footer: {
+    copyright: '© Robusta Build',
+    madeWith: 'fait avec',
+    love: 'amour',
+    place: 'à Toulouse,',
+    country: 'France',
+  },
   head: {
     title: 'Robusta Build',
     description:
@@ -940,67 +1124,96 @@ const fr: PageCopy = {
     hero: {
       title: 'Investissez dans votre code sur le long terme',
       eyebrow: '// Arrêtez de jouer votre code sur une app one-shot',
-      lede: [
+      body: [
         [
-          'Chaque feature laisse sa story et ses décisions dans votre dépôt, au bon endroit.',
+          'RB Compound est une ',
+          { strong: 'suite d’agents Claude Code' },
+          ' qui écrit les documents, le code et les décisions dans votre dépôt, au bon endroit.',
         ],
-        ['Mieux vous tenez, meilleurs deviennent vos agents.'],
+        [
+          { strong: 'Plus vous construisez longtemps' },
+          ', meilleurs deviennent vos agents.',
+        ],
         ['Ce sont les intérêts composés.'],
       ],
-      emailLabel: 'm’écrire un e-mail',
-      linkedInLabel: 'voir mon profil LinkedIn',
+      testimonial:
+        'Comparé à Claude Code seul : 2x plus de commits de code par jour',
       billboardAlt:
         'Niktux, le pingouin de Robusta Build, en costume et lunettes, bras croisés devant un tableau de chiffres et une flèche dorée qui monte',
       roof: {
         name: 'Rooftop',
+        tag: 'bientôt',
         kind: 'une app de bureau',
         say: [
-          'sortez du terminal. voyez tout le chantier, et décidez de son architecture.',
+          'Sortez du terminal. Voyez tout le chantier, et décidez de son architecture.',
         ],
       },
       floor: {
         name: 'RB Compound',
-        kind: 'suite d’agents pour Claude Code',
+        tag: 'essai gratuit',
+        kind: 'agents pour Claude Code',
         say: [
-          'six agents écrivent le code et les documents. pilotez-les de près, ou confiez la course à ',
+          'Six agents écrivent le code et les documents. Pilotez-les de près, ou confiez la course à ',
           { strong: 'boss' },
           '.',
         ],
       },
       ground: {
-        name: 'votre dépôt',
+        name: 'Votre dépôt',
         kind: 'votre patrimoine',
         say: [
-          'du code SOLID et des fichiers Markdown bien rangés : les features et la qualité se composent.',
+          'Du code SOLID et des fichiers Markdown bien rangés : les features et la qualité se composent.',
         ],
       },
     },
     products: {
-      title: 'pilotez depuis le toit. construisez au terminal.',
-      eyebrow: '// deux outils',
-      rooftop: {
-        where: 'depuis le toit · quand vous décidez',
-        name: 'Rooftop',
-        soon: 'bientôt',
-        say: 'une app de bureau qui lit le Markdown de votre dépôt et montre tout le plan : modules, epics, lots, stories, et les questions ouvertes qui vous attendent.',
-        shotAlts: [
-          'une capture de Rooftop : les lots d’un module posés sur le tapis, le premier avec ses questions ouvertes',
-          'une capture de Rooftop : les stories du premier lot, avec l’étape où chacune en est',
+      title: 'RB Compound fait le travail. Rooftop montre où il en est.',
+      eyebrow: '// Deux produits',
+      rbCompound: {
+        where: 'une suite de six agents pour Claude Code',
+        name: 'RB Compound',
+        tag: 'essai gratuit',
+        say: [
+          'Suivez le workflow standard des entreprises et des startups pour construire des logiciels premium, et laissez la lourdeur aux agents.',
         ],
+        flow: {
+          epic: { agent: 'epicman', note: 'écrit l’epic' },
+          story: { agent: 'storyman', note: 'écrit la story' },
+          challenge: { agent: 'bsman', note: 'la challenge' },
+          code: { agent: 'tddman', note: 'les tests, puis le code' },
+          docs: { agent: 'docman', note: 'met la doc à jour' },
+          exchange: 'questions ouvertes',
+          exchangeLead: 'aller-retour avec bsman : ',
+          mascotAlt:
+            '4 · Niktux à son ordinateur, casque sur les oreilles, en train d’écrire le code',
+        },
+        actionLabel: 'découvrir les six agents',
+      },
+      rooftop: {
+        where: 'une app de bureau',
+        name: 'Rooftop',
+        tag: 'bientôt',
+        say: [
+          ['Vos agents écrivent plus vite que vous ne lisez.'],
+          [
+            'Rooftop ',
+            { strong: 'lit les documents de Compound' },
+            ' et les met à plat en un seul plan : le prochain ',
+            { strong: 'jalon' },
+            ', ce qui est fait, ce qui vient ensuite, et les questions qui vous attendent.',
+          ],
+        ],
+        shotAlt:
+          'Une capture de Rooftop : un module et ses cinq lots en rang sur un tapis bleu. Le premier lot est ouvert, avec ses questions ouvertes ; les quatre suivants sont verrouillés derrière lui.',
+        note: 'Un module d’un vrai projet : le premier lot est en construction, et les quatre suivants l’attendent.',
         waitingListLabel: 'rejoindre la liste d’attente',
         waitingListSubject: 'Liste d’attente Rooftop',
-      },
-      rbCompound: {
-        where: 'au terminal · quand vous construisez',
-        name: 'RB Compound',
-        say: 'six agents pour Claude Code. chacun fait un seul travail et laisse un fichier écrit. quand un choix reste ouvert, il écrit la question, avec la réponse qu’il propose.',
-        actionLabel: 'découvrir les six agents',
       },
     },
     masala: {
       title: 'Masala Parser : de petits parsers, combinés.',
-      eyebrow: '// open source depuis 2016',
-      lede: 'Masala Parser est une bibliothèque JavaScript de parser combinators : vous écrivez de petits parsers, chacun lit une seule chose, et vous les combinez pour obtenir le parser qu’il vous faut. elle remplace la regexp que personne n’ose toucher, et elle peut porter un langage entier.',
+      eyebrow: '// Open source depuis 2016',
+      lede: 'Masala Parser est une bibliothèque JavaScript de parser combinators : vous écrivez de petits parsers, chacun lit une seule chose, et vous les combinez pour obtenir le parser qu’il vous faut. Elle remplace la regexp que personne n’ose toucher, et elle peut porter un langage entier.',
       ticks: [
         'zéro dépendance',
         'tourne dans le navigateur et dans Node',
@@ -1008,11 +1221,11 @@ const fr: PageCopy = {
         'plus de 500 tests unitaires, sur 100 % des lignes',
       ],
       captions: [
-        'de petits parsers, l’un après l’autre :',
-        'du texte en entrée, vos données en sortie :',
+        'De petits parsers, l’un après l’autre :',
+        'Du texte en entrée, vos données en sortie :',
       ],
       resultLabel: 'renvoie',
-      wordsLead: 'une poignée de mots à apprendre :',
+      wordsLead: 'Une poignée de mots à apprendre :',
       meanings: {
         C: 'les caractères : char, string, letters',
         N: 'les nombres : digits, integer, number',
@@ -1027,22 +1240,22 @@ const fr: PageCopy = {
       videoLabel: 'écrire un parser, en sept minutes →',
     },
     notes: {
-      eyebrow: '// derniers articles',
-      title: 'ce que j’écris.',
+      eyebrow: '// Derniers articles',
+      title: 'Ce que j’écris.',
       allLinkLabel: 'tous les articles →',
     },
     workshop: {
-      title: 'des workshops IA, à la journée.',
-      eyebrow: '// parlons de votre équipe',
-      lede: 'besoin d’un workshop sur mesure pour construire du logiciel avec l’IA ? dites-moi comment votre équipe travaille aujourd’hui : je construis les journées autour, et je viens chez vous.',
+      title: 'Des workshops IA, à la journée.',
+      eyebrow: '// Parlons de votre équipe',
+      lede: 'Besoin d’un workshop sur mesure pour construire du logiciel avec l’IA ? Dites-moi comment votre équipe travaille aujourd’hui : je construis les journées autour, et je viens chez vous.',
       facts: [
         { strong: 'à partir de 2 000 €', say: 'la journée' },
         { strong: 'partout en EMEA', say: 'Europe, Moyen-Orient, Afrique' },
       ],
       linkedInLabel: 'voir mon profil LinkedIn',
-      fine: 'pas de formulaire ni de newsletter : je lis et je réponds moi-même à chaque message.',
+      fine: 'Pas de formulaire ni de newsletter : je lis et je réponds moi-même à chaque message.',
       mascotAlt:
-        'Nicolas dessiné en Niktux, un manchot en sweat Robusta Build : 25 ans de code, la vue d’ensemble, un frontend souple, des fondations solides',
+        'Niktux, Nicolas en pingouin à lunettes et sweat blanc, entouré de notes manuscrites : Nicolas, 25 ans de code, la vue d’ensemble, un frontend souple, des fondations solides',
     },
   },
   rbCompound: {
@@ -1052,14 +1265,31 @@ const fr: PageCopy = {
       description:
         'RB Compound est le workflow de Nicolas Zozol pour construire du logiciel avec des agents IA : une story, un design que vous approuvez, puis du code écrit test-first. Gratuit pour un usage non commercial, boss compris.',
     },
+    code: {
+      label: 'github.com/robusta-build/rb-compound',
+      href: 'https://github.com/robusta-build/rb-compound',
+    },
     hero: {
       kicker: 'RB Compound · des agents pour Claude Code',
       title: 'RB Compound : une suite d’agents de niveau entreprise',
-      lede: 'six agents pour Claude Code qui écrivent avant de coder : chaque feature a sa story et son design, vous approuvez le design, et seulement ensuite les agents écrivent le code, tests d’abord. chaque étape laisse un fichier Markdown dans votre dépôt.',
+      body: [
+        [
+          'RB Compound est une ',
+          {
+            b: 'suite d’agents Claude Code',
+          },
+          ' qui écrit les documents, le code et les décisions dans votre dépôt, au bon endroit.',
+        ],
+        [
+          {
+            b: 'Plus vous construisez longtemps',
+          },
+          ', meilleurs deviennent vos agents.',
+        ],
+      ],
       codeLabel: 'voir le code sur GitHub',
-      agentsLabel: 'découvrir les six agents',
       license:
-        'licence PolyForm Noncommercial 1.0.0 : gratuit pour un usage non commercial.',
+        'Licence PolyForm Noncommercial 1.0.0 : gratuit pour un usage non commercial.',
       cascadeLabel: 'les documents, dans l’ordre où ils sont écrits',
       documents: [
         'l’epic',
@@ -1069,13 +1299,16 @@ const fr: PageCopy = {
         'la bonne doc',
       ],
       codeCommand: 'écrire le code',
-      gate: { label: 'vous approuvez', say: 'et seulement ensuite, le code :' },
+      gate: {
+        label: 'vous approuvez',
+        say: 'et seulement ensuite, le code :',
+      },
     },
     agents: {
       eyebrow: '// RB Compound, les agents',
-      title: 'six agents, de l’epic à la documentation.',
+      title: 'Six agents, de l’epic à la documentation.',
       intro:
-        'RB Compound est une suite d’agents pour Claude Code. chacun fait un seul travail et laisse un fichier écrit derrière lui : l’agent suivant part de ce fichier, et vous aussi.',
+        'RB Compound est une suite d’agents pour Claude Code. Chacun fait un seul travail et laisse un fichier écrit derrière lui : l’agent suivant part de ce fichier, et vous aussi.',
       steps: [
         {
           n: 1,
@@ -1091,14 +1324,11 @@ const fr: PageCopy = {
           n: 3,
           label: 'bsman',
           sub: 'challenge la story avant tout code',
-          side: true,
-          exchange: 'open questions',
         },
         {
           n: 4,
           label: 'designman',
           sub: 'voit comment traiter le code existant',
-          handoff: 'fichier de design',
         },
         {
           n: 5,
@@ -1109,21 +1339,32 @@ const fr: PageCopy = {
           n: 6,
           label: 'docman',
           sub: 'met la doc à jour de ce qui est livré',
-          out: 'la doc reste synchronisée avec le nouveau code : la source des prochaines stories.',
         },
       ],
+      exchange: {
+        label: 'open questions',
+        lead: 'aller-retour avec bsman : ',
+      },
+      handoff: {
+        label: 'fichier de design',
+        rest: ', remis à tddman',
+      },
+      out: [
+        'La doc reste synchronisée avec le nouveau code :',
+        'la source des prochaines stories.',
+      ],
       say: [
-        'chaque étape est ',
+        'Chaque étape est ',
         {
           mark: 'optionnelle',
         },
         '.',
       ],
       mascotAlt:
-        '5 : Niktux à son portable, casque sur la tête, en train d’écrire le code',
+        '5 · Niktux à son portable, casque sur la tête, en train d’écrire le code',
       example: {
         title:
-          'par exemple, une epic qui compare des algorithmes de todo-list :',
+          'Par exemple, une epic qui compare des algorithmes de todo-list :',
         lines: [
           {
             agent: 'epicman',
@@ -1169,66 +1410,71 @@ const fr: PageCopy = {
         ],
       },
       caveat:
-        'licence PolyForm Noncommercial 1.0.0 : gratuit pour un usage non commercial.',
-      caveatLink: {
-        lead: 'code consultable :',
-        label: 'github.com/robusta-build/rb-compound',
-        href: 'https://github.com/robusta-build/rb-compound',
-      },
+        'Licence PolyForm Noncommercial 1.0.0 : gratuit pour un usage non commercial.',
+      codeLead: 'Le code :',
     },
     openQuestions: {
-      eyebrow: '// open questions',
+      eyebrow: '// Open questions',
       title:
-        'chaque étape pose des questions et propose des solutions réfléchies.',
+        'Chaque étape pose des questions et propose des solutions réfléchies.',
       intro:
-        'un agent ne décide jamais en silence. quand l’epic, une story, un brainstorm ou un design laisse un choix ouvert, son agent écrit une open question à la fin du fichier : la question, la seule réponse qu’il propose, et pourquoi. la réponse tient en une ligne : la vôtre, ou celle que donne boss quand la proposition tranche la question. l’agent suivant part de là. étape après étape, le projet se précise.',
+        'Un agent ne décide jamais en silence. Quand l’epic, une story, un brainstorm ou un design laisse un choix ouvert, son agent écrit une open question à la fin du fichier : la question, la seule réponse qu’il propose, et pourquoi. La réponse tient en une ligne : la vôtre, ou celle que donne boss quand la proposition tranche la question. L’agent suivant part de là. Étape après étape, le projet se précise.',
       between:
-        'une question peut clore n’importe quel document, à n’importe quelle étape. deux exemples, tels qu’ils sont écrits dans le fichier :',
+        'Une question peut clore n’importe quel document, à n’importe quelle étape. Deux exemples, tels qu’ils sont écrits dans le fichier :',
       labels: {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
+        rloq: 'rloq:',
         resolution: 'Resolution:',
       },
       entries: [
         {
+          tag: 'lgtm',
+          name: 'La voie rapide.',
+          say: 'La proposition est juste : quatre lettres, et le pipeline avance.',
           key: 'OQ-BENCH-2',
-          question: 'combien d’éléments le benchmark mesure-t-il ?',
+          question: 'Combien d’éléments le benchmark mesure-t-il ?',
           proposition: '1 000, 10 000 et 100 000 éléments.',
           rationale:
-            'trois ordres de grandeur montrent où un algorithme cesse de tenir la charge, et une exécution reste sous la minute.',
+            'Trois ordres de grandeur montrent où un algorithme cesse de tenir la charge, et une exécution reste sous la minute.',
+          rloq: false,
           resolution: 'lgtm',
         },
         {
+          tag: 'vos mots',
+          name: 'Le volant.',
+          say: 'Vous voyez les choses autrement : une ligne, et le projet change de cap.',
           key: 'OQ-BENCH-3',
-          question: 'quels algorithmes entrent dans la première comparaison ?',
-          proposition: 'un tableau, une liste chaînée et un arbre équilibré.',
+          question: 'Quels algorithmes entrent dans la première comparaison ?',
+          proposition: 'Un tableau, une liste chaînée et un arbre équilibré.',
           rationale:
-            'ils couvrent les trois coûts d’une insertion : décaler, chaîner, rééquilibrer.',
+            'Ils couvrent les trois coûts d’une insertion : décaler, chaîner, rééquilibrer.',
+          rloq: true,
           resolution:
-            'garder le tableau et la liste, remplacer l’arbre par une skip list.',
+            'Garder le tableau et la liste, remplacer l’arbre par une skip list.',
         },
       ],
       legend:
-        'lgtm, « looks good to me » : la proposition est prise telle quelle. toute autre réponse est la vôtre, avec vos mots.',
+        'lgtm, « looks good to me » : la proposition est prise telle quelle. Toute autre réponse est la vôtre, avec vos mots. Dans les deux cas, c’est une ligne dans un fichier, pas une réunion.',
       stop: {
         sign: 'RLOQ',
         name: 'ReLevant Open Question.',
         say: [
-          'une question marquée RLOQ est ',
+          'Une question marquée RLOQ est ',
           {
             strong: 'bloquante',
           },
-          ' : boss n’y répond pas. il s’arrête là, et le pipeline attend votre ligne.',
+          ' : boss n’y répond pas. Il s’arrête là, et le pipeline attend votre ligne.',
         ],
       },
     },
     boss: {
       eyebrow: '// RB Compound, le chef d’orchestre',
-      title: 'boss : une commande, tout le pipeline.',
+      title: 'Boss : une commande, tout le pipeline.',
       intro:
-        'boss lance les six agents à votre place, l’un après l’autre, story après story. il répond aux open questions que leurs propositions tranchent, signe chaque réponse, et vous laisse celles qui ont besoin de vous. il s’arrête là où vous le lui dites, et note chaque décision dans un seul fichier.',
+        'Boss lance les six agents à votre place, l’un après l’autre, story après story. Il répond aux open questions que leurs propositions tranchent, signe chaque réponse, et vous laisse celles qui ont besoin de vous. Il s’arrête là où vous le lui dites, et note chaque décision dans un seul fichier.',
       conductor: 'boss',
-      say: 'un pipeline, trois façons de le lancer.',
+      say: 'Un pipeline, trois façons de le lancer.',
       steps: [
         {
           n: 1,
@@ -1263,9 +1509,9 @@ const fr: PageCopy = {
       ],
       runs: [
         {
-          name: 'jusqu’au bout.',
+          name: 'Jusqu’au bout.',
           say: [
-            'avec ',
+            'Avec ',
             {
               code: 'atw',
             },
@@ -1276,15 +1522,15 @@ const fr: PageCopy = {
           label: 'les six étapes tournent, jusqu’au commit',
         },
         {
-          name: 'jusqu’à votre arrêt.',
-          say: ['boss s’arrête là où vous plantez le drapeau.'],
+          name: 'Jusqu’à votre arrêt.',
+          say: ['Boss s’arrête là où vous plantez le drapeau.'],
           reach: 4,
           stop: 'flag',
           label: 'les étapes 1 à 4 tournent, puis l’arrêt que vous avez planté',
         },
         {
-          name: 'jusqu’à la première RLOQ.',
-          say: ['boss s’arrête à la question bloquante.'],
+          name: 'Jusqu’à la première RLOQ.',
+          say: ['Boss s’arrête à la question bloquante.'],
           reach: 3,
           stop: 'question',
           sign: 'RLOQ',
@@ -1293,7 +1539,7 @@ const fr: PageCopy = {
         },
       ],
       example: {
-        lead: 'la même epic, avec boss :',
+        lead: 'La même epic, avec boss :',
         struck: 'sept commandes pour une story',
         rest: 'deux pour les cinq.',
         lines: [
@@ -1316,16 +1562,16 @@ const fr: PageCopy = {
         ],
       },
       caveat:
-        'boss est livré avec RB Compound : une seule version, licence PolyForm Noncommercial 1.0.0, gratuit pour un usage non commercial.',
+        'Boss est livré avec RB Compound : une seule version, licence PolyForm Noncommercial 1.0.0, gratuit pour un usage non commercial.',
       actionLabel: 'voir le code sur GitHub',
     },
     pmf: {
-      pre: 'marre des',
-      title: 'trucs Agile ?',
-      go: 'passez en pmf.',
+      pre: 'Marre des',
+      title: 'trucs Agile ?',
+      go: 'Passez en pmf.',
       eyebrow: '// pmf : programming, motherfucker',
       lede: [
-        'rejoignez le PMF Manifesto ; oubliez les PR, les réunions, la doc. poussez sur la branche ',
+        'Rejoignez le PMF Manifesto ; oubliez les PR, les réunions, la doc. Poussez sur la branche ',
         {
           code: 'main',
         },
@@ -1333,7 +1579,7 @@ const fr: PageCopy = {
         {
           strong: 'code de qualité',
         },
-        ' !',
+        ' !',
       ],
       mascotAlt:
         'Niktux en costume noir et cravate, l’œil mauvais, son revolver pointé sur vous',
@@ -1403,39 +1649,66 @@ const fr: PageCopy = {
         ],
       },
       credit: {
-        lead: 'le PMF Manifesto original :',
+        lead: 'Retrouvez le PMF Manifesto original :',
         label: 'programming-motherfucker.com →',
         href: 'https://programming-motherfucker.com/',
       },
     },
-    principles: {
-      eyebrow: '// les règles du workflow',
-      title: 'des règles, écrites noir sur blanc.',
-      principles: [
-        {
-          k: 'la documentation avant le code.',
-          v: 'la story et le design sont écrits avant la première ligne de code.',
-        },
-        {
-          k: 'une story par feature.',
-          v: 'elle porte ses critères d’acceptation, que le design et les tests suivent.',
-        },
-        {
-          k: 'des contrats avant le code.',
-          v: 'le design fixe les types et les interfaces, et il est approuvé avant toute implémentation.',
-        },
-        {
-          k: 'un seul glossaire.',
-          v: 'chaque document emploie les mêmes termes, ceux du glossaire du projet.',
-        },
-      ],
+    plans: {
+      eyebrow: '// Deux façons de l’utiliser',
+      title: 'Appelez les agents vous-même, ou laissez boss les appeler.',
+      byAgent: {
+        name: 'Agent par agent',
+        price: 'Gratuit pour un usage non commercial',
+        ticks: [
+          'les six agents, de l’epic à la doc',
+          'des open questions à la fin de chaque document',
+          'vous appelez chaque agent : sept commandes pour une story',
+          'le code sur GitHub, licence PolyForm Noncommercial 1.0.0',
+        ],
+        note: 'Usage commercial : 20 €, à vie.',
+        codeLabel: 'voir le code sur GitHub',
+      },
+      withBoss: {
+        name: 'Avec boss',
+        price: 'Même version, même licence',
+        ticks: [
+          'les six agents, et boss pour les appeler : deux commandes pour une epic',
+          'boss répond aux questions qu’une proposition tranche, et signe',
+          'il s’arrête là où vous le lui dites, et note chaque décision',
+          'gratuit pour un usage non commercial, comme les six agents',
+        ],
+      },
     },
-    cta: {
-      title: 'parlons de votre équipe.',
-      subtitle:
-        'Dites-moi comment votre équipe construit du logiciel avec des agents aujourd’hui. Je vous dis si RB Compound lui convient.',
-      footnote:
-        'Pas de formulaire ni de newsletter : je lis et je réponds moi-même.',
+    price: {
+      eyebrow: '// Le prix',
+      title: 'Essayez d’abord. Ensuite 20 €, une fois.',
+      ticks: [
+        [
+          {
+            strong: 'gratuit pour un usage non commercial',
+          },
+          ', sans limite de durée.',
+        ],
+        [
+          {
+            strong: '30 jours au travail',
+          },
+          ' pour l’évaluer sur votre vrai code, avant de payer.',
+        ],
+        [
+          {
+            strong: 'ni inscription, ni carte.',
+          },
+        ],
+      ],
+      tag: {
+        name: 'La licence commerciale',
+        amount: '20 €',
+        chip: 'à vie',
+        note: 'Un seul paiement par développeur. Pas d’abonnement.',
+        fine: 'Paiement par Stripe. Facture par e-mail.',
+      },
     },
   },
   categoryLabels: {
@@ -1452,6 +1725,8 @@ const es: PageCopy = {
   localeName: 'Español',
   tagline: 'Robusta Build · construir software con agentes de IA',
   header: {
+    homeLabel: 'Robusta Build, inicio',
+    navLabel: 'principal',
     contactLabel: 'contactarme',
     nav: {
       rooftop: 'Rooftop',
@@ -1460,7 +1735,13 @@ const es: PageCopy = {
       articles: 'artículos',
     },
   },
-  footer: { copyright: '© Robusta Build · Nicolas Zozol, Toulouse' },
+  footer: {
+    copyright: '© Robusta Build',
+    madeWith: 'hecho con',
+    love: 'amor',
+    place: 'en Toulouse,',
+    country: 'Francia',
+  },
   head: {
     title: 'Robusta Build',
     description:
@@ -1506,67 +1787,94 @@ const es: PageCopy = {
     hero: {
       title: 'Invierte en tu código a largo plazo',
       eyebrow: '// Deja de apostar tu código a una app de un solo uso',
-      lede: [
+      body: [
         [
-          'Cada feature deja su story y sus decisiones en tu repositorio, en el lugar correcto.',
+          'RB Compound es una ',
+          { strong: 'suite de agentes de Claude Code' },
+          ' que escribe los documentos, el código y las decisiones en tu repositorio, en el lugar correcto.',
         ],
-        ['Cuanto mejor aguantas, mejores se vuelven tus agentes.'],
+        [
+          { strong: 'Cuanto más tiempo construyes' },
+          ', mejores se vuelven tus agentes.',
+        ],
         ['Es el interés compuesto.'],
       ],
-      emailLabel: 'escribirme un e-mail',
-      linkedInLabel: 'ver mi perfil de LinkedIn',
+      testimonial:
+        'Comparado con Claude Code solo: 2x más commits de código al día',
       billboardAlt:
         'Niktux, el pingüino de Robusta Build, con traje y gafas, de brazos cruzados ante un tablero de cifras y una flecha dorada que sube',
       roof: {
         name: 'Rooftop',
+        tag: 'muy pronto',
         kind: 'una app de escritorio',
-        say: [
-          'sal de la terminal. ve toda la obra y decide su arquitectura.',
-        ],
+        say: ['Sal de la terminal. Ve toda la obra y decide su arquitectura.'],
       },
       floor: {
         name: 'RB Compound',
-        kind: 'suite de agentes para Claude Code',
+        tag: 'pruébalo gratis',
+        kind: 'agentes para Claude Code',
         say: [
-          'seis agentes escriben el código y los documentos. dirígelos de cerca, o deja la ejecución a ',
+          'Seis agentes escriben el código y los documentos. Dirígelos de cerca, o deja la ejecución a ',
           { strong: 'boss' },
           '.',
         ],
       },
       ground: {
-        name: 'tu repositorio',
+        name: 'Tu repositorio',
         kind: 'tu patrimonio',
         say: [
-          'código SOLID y archivos Markdown bien ordenados: las features y la calidad se acumulan.',
+          'Código SOLID y archivos Markdown bien ordenados: las features y la calidad se acumulan.',
         ],
       },
     },
     products: {
-      title: 'dirige desde el tejado. construye en la terminal.',
-      eyebrow: '// dos herramientas',
-      rooftop: {
-        where: 'desde el tejado · cuando decides',
-        name: 'Rooftop',
-        soon: 'muy pronto',
-        say: 'una app de escritorio que lee el Markdown de tu repositorio y muestra todo el plano: módulos, epics, lotes, stories, y las preguntas abiertas que te esperan.',
-        shotAlts: [
-          'una captura de Rooftop: los lotes de un módulo sobre la alfombra, el primero con sus preguntas abiertas',
-          'una captura de Rooftop: las stories del primer lote, con la etapa a la que ha llegado cada una',
+      title: 'RB Compound hace el trabajo. Rooftop muestra dónde está.',
+      eyebrow: '// Dos productos',
+      rbCompound: {
+        where: 'una suite de seis agentes para Claude Code',
+        name: 'RB Compound',
+        tag: 'pruébalo gratis',
+        say: [
+          'Usa el workflow estándar de empresas y startups para construir software premium, y deja lo pesado a los agentes.',
         ],
+        flow: {
+          epic: { agent: 'epicman', note: 'escribe la epic' },
+          story: { agent: 'storyman', note: 'escribe la story' },
+          challenge: { agent: 'bsman', note: 'la cuestiona' },
+          code: { agent: 'tddman', note: 'los tests, luego el código' },
+          docs: { agent: 'docman', note: 'actualiza la doc' },
+          exchange: 'preguntas abiertas',
+          exchangeLead: 'ida y vuelta con bsman: ',
+          mascotAlt:
+            '4 · Niktux con su portátil, con los auriculares puestos, escribiendo el código',
+        },
+        actionLabel: 'conocer los seis agentes',
+      },
+      rooftop: {
+        where: 'una app de escritorio',
+        name: 'Rooftop',
+        tag: 'muy pronto',
+        say: [
+          ['Tus agentes escriben más rápido de lo que puedes leer.'],
+          [
+            'Rooftop ',
+            { strong: 'lee los documentos de Compound' },
+            ' y los presenta como un solo plano: el próximo ',
+            { strong: 'hito' },
+            ', lo que está hecho, lo que viene después, y las preguntas que te esperan.',
+          ],
+        ],
+        shotAlt:
+          'Una captura de Rooftop: un módulo y sus cinco lotes en fila sobre una alfombra azul. El primer lote está abierto, con sus preguntas abiertas; los cuatro siguientes están bloqueados detrás.',
+        note: 'Un módulo de un proyecto real: el primer lote está en construcción, y los cuatro siguientes lo esperan.',
         waitingListLabel: 'unirme a la lista de espera',
         waitingListSubject: 'Lista de espera de Rooftop',
-      },
-      rbCompound: {
-        where: 'en la terminal · cuando construyes',
-        name: 'RB Compound',
-        say: 'seis agentes para Claude Code. cada uno hace un solo trabajo y deja un archivo escrito. cuando una decisión queda abierta, escribe la pregunta, con la respuesta que propone.',
-        actionLabel: 'conocer los seis agentes',
       },
     },
     masala: {
       title: 'Masala Parser: pequeños parsers, combinados.',
-      eyebrow: '// open source desde 2016',
-      lede: 'Masala Parser es una biblioteca JavaScript de parser combinators: escribes pequeños parsers, cada uno lee una sola cosa, y los combinas en el parser que necesitas. sustituye a la regexp que nadie se atreve a tocar, y puede llevar un lenguaje entero.',
+      eyebrow: '// Open source desde 2016',
+      lede: 'Masala Parser es una biblioteca JavaScript de parser combinators: escribes pequeños parsers, cada uno lee una sola cosa, y los combinas en el parser que necesitas. Sustituye a la regexp que nadie se atreve a tocar, y puede llevar un lenguaje entero.',
       ticks: [
         'cero dependencias',
         'funciona en el navegador y en Node',
@@ -1574,11 +1882,11 @@ const es: PageCopy = {
         'más de 500 tests unitarios, sobre el 100 % de las líneas',
       ],
       captions: [
-        'pequeños parsers, uno tras otro:',
-        'texto de entrada, tus datos de salida:',
+        'Pequeños parsers, uno tras otro:',
+        'Texto de entrada, tus datos de salida:',
       ],
       resultLabel: 'devuelve',
-      wordsLead: 'un puñado de palabras que aprender:',
+      wordsLead: 'Un puñado de palabras que aprender:',
       meanings: {
         C: 'los caracteres: char, string, letters',
         N: 'los números: digits, integer, number',
@@ -1593,22 +1901,22 @@ const es: PageCopy = {
       videoLabel: 'escribir un parser, en siete minutos →',
     },
     notes: {
-      eyebrow: '// últimos artículos',
-      title: 'lo que escribo.',
+      eyebrow: '// Últimos artículos',
+      title: 'Lo que escribo.',
       allLinkLabel: 'todos los artículos →',
     },
     workshop: {
-      title: 'talleres de IA, por días.',
-      eyebrow: '// hablemos de tu equipo',
-      lede: '¿necesitas un taller a medida para construir software con IA? cuéntame cómo trabaja tu equipo hoy: organizo los días a partir de eso, y voy a verte.',
+      title: 'Talleres de IA, por días.',
+      eyebrow: '// Hablemos de tu equipo',
+      lede: '¿Necesitas un taller a medida para construir software con IA? Cuéntame cómo trabaja tu equipo hoy: organizo los días a partir de eso, y voy a verte.',
       facts: [
         { strong: 'desde 2.000 €', say: 'por día' },
         { strong: 'en toda EMEA', say: 'Europa, Oriente Medio, África' },
       ],
       linkedInLabel: 'ver mi perfil de LinkedIn',
-      fine: 'sin formulario ni newsletter: leo y respondo yo mismo cada mensaje.',
+      fine: 'Sin formulario ni newsletter: leo y respondo yo mismo cada mensaje.',
       mascotAlt:
-        'Nicolas dibujado como Niktux, un pingüino con sudadera de Robusta Build: 25 años programando, visión de conjunto, frontend flexible, bases sólidas',
+        'Niktux, Nicolas como pingüino con gafas y sudadera blanca, rodeado de notas manuscritas: Nicolas, 25 años programando, visión de conjunto, frontend flexible, bases sólidas',
     },
   },
   rbCompound: {
@@ -1618,14 +1926,31 @@ const es: PageCopy = {
       description:
         'RB Compound es el workflow de Nicolas Zozol para construir software con agentes de IA: una story, un design que tú apruebas y luego código escrito test-first. Gratis para uso no comercial, boss incluido.',
     },
+    code: {
+      label: 'github.com/robusta-build/rb-compound',
+      href: 'https://github.com/robusta-build/rb-compound',
+    },
     hero: {
       kicker: 'RB Compound · agentes para Claude Code',
       title: 'RB Compound: una suite de agentes de nivel empresarial',
-      lede: 'seis agentes para Claude Code que escriben antes de programar: cada feature tiene su story y su design, tú apruebas el design, y solo entonces los agentes escriben el código, con los tests primero. cada paso deja un archivo Markdown en tu repositorio.',
+      body: [
+        [
+          'RB Compound es una ',
+          {
+            b: 'suite de agentes de Claude Code',
+          },
+          ' que escribe documentos, código y decisiones en tu repositorio, en el lugar adecuado.',
+        ],
+        [
+          {
+            b: 'Cuanto más tiempo construyes',
+          },
+          ', mejores se vuelven tus agentes.',
+        ],
+      ],
       codeLabel: 'ver el código en GitHub',
-      agentsLabel: 'conocer los seis agentes',
       license:
-        'licencia PolyForm Noncommercial 1.0.0: gratis para uso no comercial.',
+        'Licencia PolyForm Noncommercial 1.0.0: gratis para uso no comercial.',
       cascadeLabel: 'los documentos, en el orden en que se escriben',
       documents: [
         'la epic',
@@ -1635,13 +1960,16 @@ const es: PageCopy = {
         'la documentación adecuada',
       ],
       codeCommand: 'escribir el código',
-      gate: { label: 'tú apruebas', say: 'y solo entonces, el código:' },
+      gate: {
+        label: 'tú apruebas',
+        say: 'y solo entonces, el código:',
+      },
     },
     agents: {
       eyebrow: '// RB Compound, los agentes',
-      title: 'seis agentes, del epic a la documentación.',
+      title: 'Seis agentes, del epic a la documentación.',
       intro:
-        'RB Compound es un conjunto de agentes para Claude Code. cada uno hace un solo trabajo y deja un archivo escrito: el siguiente agente parte de ese archivo, y tú también.',
+        'RB Compound es un conjunto de agentes para Claude Code. Cada uno hace un solo trabajo y deja un archivo escrito: el siguiente agente parte de ese archivo, y tú también.',
       steps: [
         {
           n: 1,
@@ -1657,14 +1985,11 @@ const es: PageCopy = {
           n: 3,
           label: 'bsman',
           sub: 'cuestiona la story antes de cualquier código',
-          side: true,
-          exchange: 'open questions',
         },
         {
           n: 4,
           label: 'designman',
           sub: 've cómo tratar el código existente',
-          handoff: 'archivo de design',
         },
         {
           n: 5,
@@ -1675,21 +2000,32 @@ const es: PageCopy = {
           n: 6,
           label: 'docman',
           sub: 'actualiza la documentación con lo entregado',
-          out: 'la documentación sigue al día con el código nuevo: la fuente de las próximas stories.',
         },
       ],
+      exchange: {
+        label: 'open questions',
+        lead: 'ida y vuelta con bsman: ',
+      },
+      handoff: {
+        label: 'archivo de design',
+        rest: ', entregado a tddman',
+      },
+      out: [
+        'La documentación sigue al día con el código nuevo:',
+        'la fuente de las próximas stories.',
+      ],
       say: [
-        'cada etapa es ',
+        'Cada etapa es ',
         {
           mark: 'opcional',
         },
         '.',
       ],
       mascotAlt:
-        '5: Niktux en su portátil, con los cascos puestos, escribiendo el código',
+        '5 · Niktux en su portátil, con los cascos puestos, escribiendo el código',
       example: {
         title:
-          'por ejemplo, un epic que compara algoritmos de lista de tareas:',
+          'Por ejemplo, un epic que compara algoritmos de lista de tareas:',
         lines: [
           {
             agent: 'epicman',
@@ -1735,65 +2071,70 @@ const es: PageCopy = {
         ],
       },
       caveat:
-        'licencia PolyForm Noncommercial 1.0.0: gratis para uso no comercial.',
-      caveatLink: {
-        lead: 'código consultable:',
-        label: 'github.com/robusta-build/rb-compound',
-        href: 'https://github.com/robusta-build/rb-compound',
-      },
+        'Licencia PolyForm Noncommercial 1.0.0: gratis para uso no comercial.',
+      codeLead: 'El código:',
     },
     openQuestions: {
-      eyebrow: '// open questions',
-      title: 'cada etapa plantea preguntas y propone soluciones pensadas.',
+      eyebrow: '// Open questions',
+      title: 'Cada etapa plantea preguntas y propone soluciones pensadas.',
       intro:
-        'un agente nunca decide en silencio. cuando el epic, una story, un brainstorm o un design deja una elección abierta, su agente escribe una open question al final del archivo: la pregunta, la única respuesta que propone y por qué. la respuesta cabe en una línea: la tuya, o la que da boss cuando la propuesta resuelve la pregunta. el siguiente agente parte de ella. etapa tras etapa, el proyecto se precisa.',
+        'Un agente nunca decide en silencio. Cuando el epic, una story, un brainstorm o un design deja una elección abierta, su agente escribe una open question al final del archivo: la pregunta, la única respuesta que propone y por qué. La respuesta cabe en una línea: la tuya, o la que da boss cuando la propuesta resuelve la pregunta. El siguiente agente parte de ella. Etapa tras etapa, el proyecto se precisa.',
       between:
-        'una pregunta puede cerrar cualquier documento, en cualquier etapa. dos ejemplos, tal como se escriben en el archivo:',
+        'Una pregunta puede cerrar cualquier documento, en cualquier etapa. Dos ejemplos, tal como se escriben en el archivo:',
       labels: {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
+        rloq: 'rloq:',
         resolution: 'Resolution:',
       },
       entries: [
         {
+          tag: 'lgtm',
+          name: 'La vía rápida.',
+          say: 'La propuesta es correcta: cuatro letras, y el pipeline avanza.',
           key: 'OQ-BENCH-2',
-          question: '¿cuántos elementos mide el benchmark?',
+          question: '¿Cuántos elementos mide el benchmark?',
           proposition: '1.000, 10.000 y 100.000 elementos.',
           rationale:
-            'tres órdenes de magnitud muestran dónde un algoritmo deja de escalar, y una ejecución dura menos de un minuto.',
+            'Tres órdenes de magnitud muestran dónde un algoritmo deja de escalar, y una ejecución dura menos de un minuto.',
+          rloq: false,
           resolution: 'lgtm',
         },
         {
+          tag: 'tus palabras',
+          name: 'El volante.',
+          say: 'Lo ves de otra manera: una línea, y el proyecto cambia de rumbo.',
           key: 'OQ-BENCH-3',
-          question: '¿qué algoritmos entran en la primera comparación?',
-          proposition: 'un array, una lista enlazada y un árbol equilibrado.',
+          question: '¿Qué algoritmos entran en la primera comparación?',
+          proposition: 'Un array, una lista enlazada y un árbol equilibrado.',
           rationale:
-            'cubren los tres costes de una inserción: desplazar, enlazar, reequilibrar.',
+            'Cubren los tres costes de una inserción: desplazar, enlazar, reequilibrar.',
+          rloq: true,
           resolution:
-            'mantener el array y la lista, cambiar el árbol por una skip list.',
+            'Mantener el array y la lista, cambiar el árbol por una skip list.',
         },
       ],
       legend:
-        'lgtm, «looks good to me»: la propuesta se acepta tal cual. cualquier otra respuesta es tuya, con tus palabras.',
+        'lgtm, «looks good to me»: la propuesta se acepta tal cual. Cualquier otra respuesta es tuya, con tus palabras. En ambos casos es una línea en un archivo, no una reunión.',
       stop: {
         sign: 'RLOQ',
         name: 'ReLevant Open Question.',
         say: [
-          'una pregunta marcada RLOQ es ',
+          'Una pregunta marcada RLOQ es ',
           {
             strong: 'bloqueante',
           },
-          ': boss no la responde. se detiene ahí, y el pipeline espera tu línea.',
+          ': boss no la responde. Se detiene ahí, y el pipeline espera tu línea.',
         ],
       },
     },
     boss: {
       eyebrow: '// RB Compound, el director de orquesta',
-      title: 'boss: un comando, todo el pipeline.',
+      title: 'Boss: un comando, todo el pipeline.',
       intro:
-        'boss ejecuta los seis agentes en tu lugar, uno tras otro, story tras story. responde a las open questions que sus propuestas resuelven, firma cada respuesta y te deja las que te necesitan. se detiene donde le indicas y anota cada decisión en un solo archivo.',
+        'Boss ejecuta los seis agentes en tu lugar, uno tras otro, story tras story. Responde a las open questions que sus propuestas resuelven, firma cada respuesta y te deja las que te necesitan. Se detiene donde le indicas y anota cada decisión en un solo archivo.',
       conductor: 'boss',
-      say: 'un pipeline, tres formas de ejecutarlo.',
+      say: 'Un pipeline, tres formas de ejecutarlo.',
       steps: [
         {
           n: 1,
@@ -1828,9 +2169,9 @@ const es: PageCopy = {
       ],
       runs: [
         {
-          name: 'hasta el final.',
+          name: 'Hasta el final.',
           say: [
-            'con ',
+            'Con ',
             {
               code: 'atw',
             },
@@ -1841,15 +2182,15 @@ const es: PageCopy = {
           label: 'las seis etapas se ejecutan, hasta el commit',
         },
         {
-          name: 'hasta tu parada.',
-          say: ['boss se detiene donde plantas la bandera.'],
+          name: 'Hasta tu parada.',
+          say: ['Boss se detiene donde plantas la bandera.'],
           reach: 4,
           stop: 'flag',
           label: 'las etapas 1 a 4 se ejecutan, luego la parada que plantaste',
         },
         {
-          name: 'hasta la primera RLOQ.',
-          say: ['boss se detiene en la pregunta bloqueante.'],
+          name: 'Hasta la primera RLOQ.',
+          say: ['Boss se detiene en la pregunta bloqueante.'],
           reach: 3,
           stop: 'question',
           sign: 'RLOQ',
@@ -1858,7 +2199,7 @@ const es: PageCopy = {
         },
       ],
       example: {
-        lead: 'el mismo epic, con boss:',
+        lead: 'El mismo epic, con boss:',
         struck: 'siete comandos para una story',
         rest: 'dos para las cinco.',
         lines: [
@@ -1881,16 +2222,16 @@ const es: PageCopy = {
         ],
       },
       caveat:
-        'boss viene con RB Compound: una sola versión, licencia PolyForm Noncommercial 1.0.0, gratis para uso no comercial.',
+        'Boss viene con RB Compound: una sola versión, licencia PolyForm Noncommercial 1.0.0, gratis para uso no comercial.',
       actionLabel: 'ver el código en GitHub',
     },
     pmf: {
-      pre: '¿harto de',
+      pre: '¿Harto de',
       title: 'lo Agile?',
-      go: 'pásate a pmf.',
+      go: 'Pásate a pmf.',
       eyebrow: '// pmf: programming, motherfucker',
       lede: [
-        'únete al PMF Manifesto; olvida las PR, las reuniones, la documentación. haz push a la rama ',
+        'Únete al PMF Manifesto; olvida las PR, las reuniones, la documentación. Haz push a la rama ',
         {
           code: 'main',
         },
@@ -1966,38 +2307,66 @@ const es: PageCopy = {
         ],
       },
       credit: {
-        lead: 'el PMF Manifesto original:',
+        lead: 'Encuentra el PMF Manifesto original:',
         label: 'programming-motherfucker.com →',
         href: 'https://programming-motherfucker.com/',
       },
     },
-    principles: {
-      eyebrow: '// las reglas del workflow',
-      title: 'reglas, por escrito.',
-      principles: [
-        {
-          k: 'la documentación antes del código.',
-          v: 'la story y el design se escriben antes de la primera línea de código.',
-        },
-        {
-          k: 'una story por feature.',
-          v: 'lleva sus criterios de aceptación, que siguen el design y los tests.',
-        },
-        {
-          k: 'contratos antes del código.',
-          v: 'el design fija los tipos y las interfaces, y se aprueba antes de cualquier implementación.',
-        },
-        {
-          k: 'un solo glosario.',
-          v: 'cada documento usa los mismos términos, los del glosario del proyecto.',
-        },
-      ],
+    plans: {
+      eyebrow: '// Dos formas de usarlo',
+      title: 'Llama tú a los agentes, o deja que boss los llame.',
+      byAgent: {
+        name: 'Agente por agente',
+        price: 'Gratis para uso no comercial',
+        ticks: [
+          'los seis agentes, del epic a la documentación',
+          'open questions al final de cada documento',
+          'llamas a cada agente: siete comandos para una story',
+          'el código en GitHub, licencia PolyForm Noncommercial 1.0.0',
+        ],
+        note: 'Uso comercial: 20 €, de por vida.',
+        codeLabel: 'ver el código en GitHub',
+      },
+      withBoss: {
+        name: 'Con boss',
+        price: 'Misma versión, misma licencia',
+        ticks: [
+          'los seis agentes, y boss para llamarlos: dos comandos para un epic',
+          'boss responde a las preguntas que una propuesta resuelve, y firma',
+          'se detiene donde le indicas, y anota cada decisión',
+          'gratis para uso no comercial, como los seis agentes',
+        ],
+      },
     },
-    cta: {
-      title: 'hablemos de tu equipo.',
-      subtitle:
-        'Cuéntame cómo construye software tu equipo con agentes hoy. Te diré si RB Compound le encaja.',
-      footnote: 'Sin formulario ni newsletter: leo y respondo yo mismo.',
+    price: {
+      eyebrow: '// El precio',
+      title: 'Pruébalo primero. Luego 20 €, una vez.',
+      ticks: [
+        [
+          {
+            strong: 'gratis para uso no comercial',
+          },
+          ', sin límite de tiempo.',
+        ],
+        [
+          {
+            strong: '30 días en el trabajo',
+          },
+          ' para evaluarlo con tu código real, antes de pagar.',
+        ],
+        [
+          {
+            strong: 'sin registro, sin tarjeta.',
+          },
+        ],
+      ],
+      tag: {
+        name: 'La licencia comercial',
+        amount: '20 €',
+        chip: 'de por vida',
+        note: 'Un solo pago por desarrollador. Sin suscripción.',
+        fine: 'Pago con Stripe. Factura por email.',
+      },
     },
   },
   categoryLabels: {},

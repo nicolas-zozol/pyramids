@@ -1,10 +1,12 @@
-import type { NotePost } from '@robusta/pyramids-design-system';
+import type { NotePost, TextRun } from '@robusta/pyramids-design-system';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Footer, Header } from '../chrome/index.ts';
 import {
   presentationMascotSrc,
-  stonksBillboardSrc,
   rooftopShotSrcs,
+  stonksBillboardSrc,
+  testimonialMascotSrc,
+  workingHardMascotSrc,
 } from '../design-system/assets.ts';
 import { localeRolls } from '../page-data/locale-rolls.ts';
 import { notesFeed } from '../page-data/notes-feed.ts';
@@ -17,7 +19,11 @@ import {
   landingPages,
   productPages,
 } from '../routing/url-scheme/index.ts';
-import { getPageCopy, getSeoPyramidsConfig } from '../seopyramids.config.ts';
+import {
+  getCategoryLabel,
+  getPageCopy,
+  getSeoPyramidsConfig,
+} from '../seopyramids.config.ts';
 import {
   anchorsTo,
   hrefs,
@@ -37,7 +43,10 @@ import {
 const { contact } = getSeoPyramidsConfig();
 const MAILTO = `mailto:${contact.decoyEmail}`;
 const WITH_NOTES: Locale[] = ['en', 'fr'];
-const BRAND = ['💪', '🏗', 'Robusta Build'];
+/** The texts of the chrome that no Locale translates: the brand of the header, then of the footer, and the separator of the footer's line. */
+const BRAND = ['💪🏗️', '💪', '🏗', 'Robusta Build', '·'];
+/** The numbers of the steps of the small flow, the mascot standing for the fourth. */
+const MINI_STEPS = ['1', '2', '3', '5'];
 
 const landingOf = (locale: Locale) =>
   buildUrl(urlScheme, { kind: 'landing', locale });
@@ -77,9 +86,6 @@ async function suppliedTexts(locale: Locale): Promise<Set<string>> {
     (other) => getPageCopy(other).localeName,
   );
   const feed = await notesFeed({ locale, limit: 4 });
-  const stepNumbers = copy.rbCompound.agents.steps.map((step) =>
-    String(step.n),
-  );
 
   return new Set(
     [
@@ -88,7 +94,7 @@ async function suppliedTexts(locale: Locale): Promise<Set<string>> {
       contact.decoyEmail,
       ...feed.flatMap((post) => [post.title, post.date]),
       ...stringsOf(feed.map((post) => [post.dateParts, post.summary])),
-      ...stepNumbers,
+      ...MINI_STEPS,
       ...stringsOf(MASALA_RECIPES),
       ...MASALA_WORDS.map((word) => word.term),
       'npm',
@@ -106,9 +112,32 @@ function stringsOf(value: unknown): string[] {
   return Object.values(value).flatMap(stringsOf);
 }
 
-const sectionOf = (html: string, marker: string): string =>
-  new RegExp(`<section[^>]*${marker}[\\s\\S]*?</section>`).exec(html)?.[0] ??
-  '';
+/** The markup from `from` up to `to`, or to the end; empty without `from`. */
+function between(html: string, from: string, to: string): string {
+  const start = html.indexOf(from);
+  if (start < 0) return '';
+  const end = html.indexOf(to, start);
+  return html.slice(start, end < 0 ? undefined : end);
+}
+
+const heroOf = (html: string) =>
+  between(html, 'class="rb-hero"', 'class="rb-under"');
+const doorsOf = (html: string) =>
+  between(html, 'class="rb-under"', '<hr class="rb-rule"/>');
+const notesOf = (html: string) =>
+  between(html, 'class="rb-band"', 'class="rb-sec"');
+const workshopOf = (html: string) =>
+  between(html, 'class="sk-box sk-sticker rb-workshop"', '</main>');
+
+/** A sentence as the canvas writes it, a bold run in <b>. */
+const markupOf = (runs: TextRun[]) =>
+  runs
+    .map((run) =>
+      typeof run === 'string'
+        ? htmlText(run)
+        : `<b>${htmlText(Object.values(run)[0])}</b>`,
+    )
+    .join('');
 
 let pages: Record<Locale, string>;
 
@@ -121,15 +150,16 @@ beforeAll(async () => {
 });
 
 describe('LandingPage', () => {
-  it('is one <main> of HomeHero, ProductDoors, Masala Parser, the notes section and Workshop, in this order', () => {
+  it('is one <main> of the canvas boards HomeTop, HomeWork and HomeEnd: the hero, the two doors, a rule, Masala Parser, the notes band and the workshop, in this order', () => {
     for (const locale of WITH_NOTES) {
       const main = /<main>([\s\S]*)<\/main>/.exec(pages[locale])?.[1] ?? '';
       const order = [
-        'class="sk-home-hero"',
-        'class="sk-product-doors"',
+        'class="rb-hero"',
+        'class="rb-under"',
+        '<hr class="rb-rule"/>',
         'id="masala"',
-        'class="sk-notes-preview"',
-        'class="sk-workshop',
+        'class="rb-band"',
+        'class="sk-box sk-sticker rb-workshop"',
       ].map((marker) => main.indexOf(marker));
 
       expect(
@@ -140,32 +170,31 @@ describe('LandingPage', () => {
         [...order].sort((a, b) => a - b),
         locale,
       ).toEqual(order);
+      expect(main.match(/<div class="rb-sec">/g), locale).toHaveLength(3);
     }
   });
 
-  it('renders no notes section on the Spanish landing page, no Spanish article being published', () => {
-    expect(pages.es).not.toContain('sk-notes-preview');
+  it('renders no notes band on the Spanish landing page, no Spanish article being published', () => {
+    expect(pages.es).not.toContain('rb-band');
     expect(pages.es.indexOf('id="masala"')).toBeLessThan(
-      pages.es.indexOf('class="sk-workshop'),
+      pages.es.indexOf('rb-workshop'),
     );
   });
 
-  it('keeps nothing of the shell’s demonstration, and no callout', () => {
+  it('keeps nothing of the shell’s demonstration, and none of the canvas’s placeholders', () => {
     for (const page of Object.values(pages)) {
       expect(page).not.toMatch(/placeholder|--font-script/);
-      expect(page).not.toContain('sk-callout');
+      expect(readableTexts(page).join(' ')).not.toMatch(/\[[A-Z][A-Z ,]+\]/);
     }
   });
 
-  it('shows the notes it receives, fewer than four as they are, and no section on none', async () => {
+  it('shows the notes it receives, fewer than four as they are, and no band on none', async () => {
     const feed = await notesFeed({ locale: 'en', limit: 4 });
     const three = await landingPage('en', feed.slice(0, 3));
     const none = await landingPage('en', []);
 
-    expect(three.match(/class="sk-box sk-notes-preview__post"/g)).toHaveLength(
-      3,
-    );
-    expect(none).not.toContain('sk-notes-preview');
+    expect(three.match(/class="sk-box rb-post"/g)).toHaveLength(3);
+    expect(none).not.toContain('rb-band');
   });
 
   it('carries no form and no field', () => {
@@ -178,12 +207,10 @@ describe('LandingPage', () => {
       const ids = [...page.matchAll(/\sid="([^"]*)"/g)].map(([, id]) => id);
 
       expect(new Set(ids).size).toBe(ids.length);
-      expect(page).toMatch(
-        /<article id="rooftop" class="[^"]*sk-product-doors__door"/,
-      );
       expect(page).toContain(
-        '<section id="masala" class="sk-library-showcase"',
+        '<div id="rooftop" class="sk-box sk-sticker sk-sticker--blue rb-door">',
       );
+      expect(page).toContain('<section class="rb-wrap" id="masala">');
     }
   });
 });
@@ -208,11 +235,9 @@ describe('the words of the landing page', () => {
     for (const locale of LOCALES) {
       const { hero } = getPageCopy(locale).landing;
 
-      expect(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(pages[locale])?.[1]).toBe(
-        htmlText(hero.title),
-      );
+      expect(pages[locale].match(/<h1/g)).toHaveLength(1);
       expect(pages[locale]).toContain(
-        `<p class="sk-home-hero__eyebrow">${htmlText(hero.eyebrow)}</p>`,
+        `<h1 class="rb-hero-title">${htmlText(hero.title)}</h1><p class="rb-eyebrow">${htmlText(hero.eyebrow)}</p>`,
       );
     }
   });
@@ -225,60 +250,107 @@ describe('the words of the landing page', () => {
     }
   });
 
-  it('give each floor of the building what it holds in its Locale, boss in bold on the floor of RB Compound', () => {
+  it('put the hero paragraphs of their Locale under the eyebrow, about the repository and not about Nicolas, then the testimonial', () => {
     for (const locale of LOCALES) {
-      const hero = sectionOf(pages[locale], 'class="sk-home-hero"');
+      const { body, testimonial } = getPageCopy(locale).landing.hero;
+
+      expect(body, locale).toHaveLength(3);
+      expect(heroOf(pages[locale])).toContain(
+        `<div class="rb-hero-body">${body
+          .map((runs) => `<p>${markupOf(runs)}</p>`)
+          .join(
+            '',
+          )}</div><figure class="sk-testimonial"><blockquote class="sk-testimonial-quote"><p>${htmlText(testimonial)}</p></blockquote>`,
+      );
+      expect(
+        readableTexts(markupOf(body.flat())).join(' '),
+        locale,
+      ).not.toMatch(/Nicolas/);
+    }
+  });
+
+  it('give each floor of the building what it holds in its Locale, its tag after its name, boss in bold on the floor of RB Compound', () => {
+    for (const locale of LOCALES) {
+      const hero = heroOf(pages[locale]);
       const { roof, floor, ground } = getPageCopy(locale).landing.hero;
 
-      for (const { kind } of [roof, floor, ground])
+      for (const { kind, say } of [roof, floor, ground]) {
         expect(hero, locale).toContain(
-          `<span class="sk-home-hero__floor-kind">${htmlText(kind)}</span>`,
+          `<span class="rb-floor-kind">${htmlText(kind)}</span>`,
         );
-      expect(hero, locale).toContain(
-        `<span class="sk-home-hero__floor-say">${floor.say
-          .map((run) =>
-            typeof run === 'string'
-              ? htmlText(run)
-              : `<strong>${htmlText(Object.values(run)[0])}</strong>`,
-          )
-          .join('')}</span>`,
+        expect(hero, locale).toContain(
+          `<span class="rb-floor-say">${markupOf(say)}</span>`,
+        );
+      }
+      expect(hero).toContain(
+        `<span class="sk-tag rb-soon">${htmlText(roof.tag ?? '')}</span>`,
+      );
+      expect(hero).toContain(
+        `<span class="sk-tag rb-out">${htmlText(floor.tag ?? '')}</span>`,
       );
       expect(floor.say, locale).toContainEqual({ strong: 'boss' });
     }
   });
 
-  it('stand Niktux and his figures on the roof of the hero, alt text from their Locale, the presentation of Nicolas in the workshop', () => {
+  it('stand Niktux and his figures on the roof of the hero, the thinking Niktux under the testimonial, the presentation of Nicolas in the workshop', () => {
     for (const locale of LOCALES) {
       const page = pages[locale];
-      const hero = sectionOf(page, 'class="sk-home-hero"');
-      const workshop = sectionOf(page, 'class="sk-workshop');
+      const hero = heroOf(page);
       const { billboardAlt } = getPageCopy(locale).landing.hero;
 
-      expect(hero.match(/<img/g)).toHaveLength(1);
+      expect(hero.match(/<img/g)).toHaveLength(2);
       expect(hero).toContain(
-        `<img class="sk-home-hero__billboard-img" src="${htmlText(stonksBillboardSrc)}" alt="${htmlText(billboardAlt)}"/>`,
+        `<img src="${htmlText(stonksBillboardSrc)}" width="1448" height="1086" alt="${htmlText(billboardAlt)}"/>`,
+      );
+      expect(hero).toContain(
+        `<img class="sk-testimonial-niktux" src="${htmlText(testimonialMascotSrc)}" alt=""/>`,
       );
       expect(hero).not.toContain(`src="${htmlText(presentationMascotSrc)}"`);
-      expect(workshop).toContain(`src="${htmlText(presentationMascotSrc)}"`);
+      expect(workshopOf(page)).toContain(
+        `src="${htmlText(presentationMascotSrc)}"`,
+      );
     }
   });
 
-  it('put the hero lede of their Locale under the eyebrow, one paragraph per sentence, about the repository and not about Nicolas', () => {
+  it('open the doors on RB Compound and its small flow, then Rooftop, one screenshot, its sentences one per line and its note in italics', () => {
     for (const locale of LOCALES) {
-      const { lede } = getPageCopy(locale).landing.hero;
-      const paragraphs = lede.map((runs) =>
-        runs
-          .map((run) => (typeof run === 'string' ? run : Object.values(run)[0]))
-          .join(''),
-      );
+      const doors = doorsOf(pages[locale]);
+      const { rbCompound, rooftop } = getPageCopy(locale).landing.products;
+      const { flow } = rbCompound;
+      const [compound, roof] = doors.split('<div id="rooftop"');
 
-      expect(paragraphs, locale).toHaveLength(3);
-      expect(pages[locale]).toContain(
-        `<div class="sk-home-hero__ledes">${paragraphs
-          .map((text) => `<p class="sk-home-hero__lede">${htmlText(text)}</p>`)
-          .join('')}</div>`,
+      expect(compound).toContain('sk-sticker--green rb-door');
+      expect(compound).toContain(
+        `<span class="sk-tag rb-out">${htmlText(rbCompound.tag)}</span>`,
       );
-      expect(paragraphs.join(' '), locale).not.toMatch(/Nicolas/);
+      expect(compound).toContain(
+        `<span class="rb-door-say">${markupOf(rbCompound.say)}</span>`,
+      );
+      expect(compound).toContain('class="sk-flow rb-flow rb-flow--mini');
+      expect(
+        [...compound.matchAll(/<strong class="rb-agent">([^<]*)</g)].map(
+          ([, agent]) => agent,
+        ),
+      ).toEqual(
+        [flow.epic, flow.story, flow.challenge, flow.code, flow.docs].map(
+          (step) => step.agent,
+        ),
+      );
+      expect(compound).toContain(
+        `<img class="rb-flow-mascot" src="${htmlText(workingHardMascotSrc)}" width="720" height="720" alt="${htmlText(flow.mascotAlt)}"/>`,
+      );
+      expect(compound).not.toMatch(/[€$£]/);
+
+      expect(roof.match(/<img/g)).toHaveLength(1);
+      expect(roof).toContain(
+        `<span class="rb-door-say">${rooftop.say.map(markupOf).join('<br/>')}</span>`,
+      );
+      expect(roof).toContain(
+        `<span class="rb-shot rb-shot--img rb-shot--whole"><img src="${htmlText(rooftopShotSrcs[0])}" width="964" height="272" alt="${htmlText(rooftop.shotAlt)}"/></span>`,
+      );
+      expect(roof).toContain(
+        `<span class="rb-door-note"><i>${htmlText(rooftop.note)}</i></span>`,
+      );
     }
   });
 
@@ -294,8 +366,8 @@ describe('the words of the landing page', () => {
     for (const locale of LOCALES) {
       const [dayRate] = getPageCopy(locale).landing.workshop.facts;
       const pitch = pages[locale]
-        .replace(/class="sk-notes-preview"[\s\S]*?<\/section>/, '')
-        .replace(/class="sk-library-showcase"[\s\S]*?<\/section>/, '')
+        .replace(/class="rb-band"[\s\S]*?<\/section>/, '')
+        .replace(/<section class="rb-wrap" id="masala">[\s\S]*?<\/section>/, '')
         .replace(htmlText(dayRate.strong), '');
       const text = readableTexts(pitch).join(' ');
 
@@ -315,30 +387,20 @@ describe('the calls to contact of the landing page', () => {
     }
   });
 
-  it('are, in the hero, the email address then the LinkedIn profile, labelled in its Locale, then its floors to Rooftop and RB Compound', () => {
+  it('are, in the hero, no button: its floors lead to Rooftop and RB Compound', () => {
     for (const locale of LOCALES) {
-      const { hero } = getPageCopy(locale).landing;
-      const heroSection = sectionOf(pages[locale], 'class="sk-home-hero"');
-
-      expect(hrefs(heroSection)).toEqual([
-        MAILTO,
-        contact.linkedIn,
+      expect(hrefs(heroOf(pages[locale]))).toEqual([
         rooftopOf(locale),
         rbCompoundUrl(locale),
       ]);
-      expect(heroSection).toContain(`>${htmlText(hero.emailLabel)}<`);
-      expect(heroSection).toContain(`>${htmlText(hero.linkedInLabel)}<`);
     }
   });
 
-  it('are, on the doors, the waiting list of Rooftop by email, then the page of RB Compound twice', () => {
+  it('are, on the doors, the page of RB Compound, then the waiting list of Rooftop by email', () => {
     for (const locale of LOCALES) {
-      const doors = sectionOf(pages[locale], 'class="sk-product-doors"');
-
-      expect(hrefs(doors)).toEqual([
+      expect(hrefs(doorsOf(pages[locale]))).toEqual([
+        rbCompoundUrl(locale),
         htmlText(waitingListOf(locale)),
-        rbCompoundUrl(locale),
-        rbCompoundUrl(locale),
       ]);
     }
   });
@@ -346,7 +408,7 @@ describe('the calls to contact of the landing page', () => {
   it('is, in the workshop, the address itself leading to an email, then the LinkedIn profile', () => {
     for (const locale of LOCALES) {
       const { workshop } = getPageCopy(locale).landing;
-      const closing = sectionOf(pages[locale], 'class="sk-workshop');
+      const closing = workshopOf(pages[locale]);
 
       expect(hrefs(closing)).toEqual([MAILTO, contact.linkedIn]);
       expect(closing).toContain(`>${htmlText(contact.decoyEmail)}<`);
@@ -354,17 +416,21 @@ describe('the calls to contact of the landing page', () => {
     }
   });
 
-  it('show the mascots and the screenshots of Rooftop from the design system, each with the alt text of its Locale', () => {
+  it('show the mascots and the screenshot of Rooftop from the design system, each with the alt text of its Locale', () => {
     for (const locale of LOCALES) {
-      const { products, workshop } = getPageCopy(locale).landing;
+      const { hero, products, workshop } = getPageCopy(locale).landing;
       const shown = [
+        [stonksBillboardSrc, hero.billboardAlt],
+        [workingHardMascotSrc, products.rbCompound.flow.mascotAlt],
+        [rooftopShotSrcs[0], products.rooftop.shotAlt],
         [presentationMascotSrc, workshop.mascotAlt],
-        ...rooftopShotSrcs.map((src, i) => [src, products.rooftop.shotAlts[i]]),
       ];
 
       for (const [src, alt] of shown)
-        expect(pages[locale]).toContain(
-          `src="${htmlText(src)}" alt="${htmlText(alt)}"`,
+        expect(pages[locale]).toMatch(
+          new RegExp(
+            `src="${escaped(htmlText(src))}"[^>]*alt="${escaped(htmlText(alt))}"`,
+          ),
         );
     }
   });
@@ -398,56 +464,41 @@ describe('every link of the three landing pages', () => {
     }
   });
 
-  it('names in the header Rooftop and RB Compound in bold, then Masala Parser, then the articles of its Locale when it has some', () => {
+  it('names in the header RB Compound and Rooftop in bold, then Masala Parser, then the articles of its Locale when it has some', () => {
     for (const locale of LOCALES) {
-      const header = /<header[\s\S]*?<\/header>/.exec(pages[locale])?.[0] ?? '';
-      const sections = [
-        ...header.matchAll(
-          /<a\b[^>]*class="(sk-site-header__section[^"]*)"[^>]*>/g,
-        ),
-      ].map(([tag, className]) => [
-        /\shref="([^"]*)"/.exec(tag)?.[1],
-        className,
-      ]);
+      const nav =
+        /<nav class="rb-nav-links"[\s\S]*?<\/nav>/.exec(pages[locale])?.[0] ??
+        '';
+      const sections = [...nav.matchAll(/<a\b[^>]*>/g)]
+        .map(([tag]) => [
+          /\shref="([^"]*)"/.exec(tag)?.[1],
+          /\sclass="([^"]*)"/.exec(tag)?.[1] ?? '',
+        ])
+        .filter(([, className]) => !/rb-lang|sk-btn/.test(className ?? ''));
 
       expect(sections, locale).toEqual([
-        [
-          rooftopOf(locale),
-          'sk-site-header__section sk-site-header__section--product',
-        ],
-        [
-          rbCompoundUrl(locale),
-          'sk-site-header__section sk-site-header__section--product',
-        ],
-        [masalaOf(locale), 'sk-site-header__section'],
+        [rbCompoundUrl(locale), 'is-product'],
+        [rooftopOf(locale), 'is-product'],
+        [masalaOf(locale), ''],
         ...(WITH_NOTES.includes(locale)
-          ? [
-              [
-                buildUrl(urlScheme, { kind: 'blog-home', locale, page: 1 }),
-                'sk-site-header__section',
-              ],
-            ]
+          ? [[buildUrl(urlScheme, { kind: 'blog-home', locale, page: 1 }), '']]
           : []),
       ]);
     }
   });
 
-  it('leads the tag of each note to the page of its Category, apart from the link of the note', async () => {
+  it('leads each note, the whole card, to its article, and names its Category by its label', async () => {
     for (const locale of WITH_NOTES) {
       const feed = await notesFeed({ locale, limit: 4 });
-      const notes = sectionOf(pages[locale], 'class="sk-notes-preview"');
+      const notes = notesOf(pages[locale]);
 
       for (const post of feed) {
-        const category = post.tagHref ?? '';
-        expect(category, post.title).toMatch(/\/articles\/c\/[a-z-]+$/);
-        expect(
-          anchorsTo(notes, category).every((tag) =>
-            tag.includes('class="sk-notes-preview__tag-link"'),
-          ),
-        ).toBe(true);
         expect(anchorsTo(notes, post.href ?? '')).toEqual([
-          `<a class="sk-cover-link sk-notes-preview__post-title" href="${htmlText(post.href ?? '')}">`,
+          `<a class="sk-box rb-post" href="${htmlText(post.href ?? '')}">`,
         ]);
+        expect(notes).toContain(
+          `<span class="sk-tag">${htmlText(getCategoryLabel(locale, post.tag ?? ''))}</span>`,
+        );
       }
     }
   });
@@ -460,7 +511,7 @@ describe('every link of the three landing pages', () => {
       const blogHome = (of: string) =>
         buildUrl(urlScheme, { kind: 'blog-home', locale: of, page: 1 });
 
-      const notes = sectionOf(pages[locale], 'class="sk-notes-preview"');
+      const notes = notesOf(pages[locale]);
 
       expect(anchorsTo(notes, blogHome(locale))).toHaveLength(1);
       for (const other of others)
@@ -470,3 +521,7 @@ describe('every link of the three landing pages', () => {
     }
   });
 });
+
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}

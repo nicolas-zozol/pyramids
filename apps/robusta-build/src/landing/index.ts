@@ -1,5 +1,5 @@
 /**
- * Package landing — the landing page of each Locale: the design system's sections fed with the site's page copy, and its declaration to search engines.
+ * Package landing — the landing page of each Locale: the canvas boards of the home, reproduced and fed with the site's page copy, and its declaration to search engines.
  *
  * Design: features/__done/pyramid-v2-epic/__done/migrate-learn-content/migrate-learn-content.design.md
  * Requirements: R-MIGRATELEARN-44

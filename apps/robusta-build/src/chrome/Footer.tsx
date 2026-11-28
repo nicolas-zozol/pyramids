@@ -12,7 +12,7 @@ interface FooterProps {
   rolls: RollUrl[];
 }
 
-/** SiteFooter in the page copy of `locale`, with one column when `rolls` is not empty; its language is the document's. */
+/** SiteFooter in the page copy of `locale`, with one column when `rolls` is not empty, and the canvas's bottom line, its heart and its flag drawn; its language is the document's. */
 export function Footer({ locale, rolls }: FooterProps) {
   const { tagline, footer } = getPageCopy(locale);
 
@@ -21,7 +21,21 @@ export function Footer({ locale, rolls }: FooterProps) {
       wordmarkSrc={wordmarkSrc}
       tagline={tagline}
       columns={rolls.length === 0 ? [] : [rollsColumn(locale, rolls)]}
-      copyright={footer.copyright}
+      copyright={
+        <>
+          {footer.copyright} ·{' '}
+          <span className="rb-keep">
+            {footer.madeWith}{' '}
+            <span className="sk-heart" role="img" aria-label={footer.love} />{' '}
+            {footer.place}{' '}
+            <span
+              className="sk-lang sk-lang--fr"
+              role="img"
+              aria-label={footer.country}
+            />
+          </span>
+        </>
+      }
       versionLine=""
       linkComponent={SiteLink}
     />
