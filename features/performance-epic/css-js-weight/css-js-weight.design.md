@@ -6,6 +6,17 @@
 **Status:** APPROVED (2026-11-28 — validated by boss atw)
 **Sources:** [story](css-js-weight.story.md), [brainstorm](css-js-weight.brainstorm.md), [epic](../performance.epic.md)
 
+## Progress — APPROVED 53%
+
+```
+      Demande à Claude Design, ce run         ████████████████████  6/6  ✅
+      Vérification sur `dist/client`, ce run  ████████████████████  5/5  ✅
+      Scripts, ce run                         ████████████████████  2/2  ✅
+TODO  Après la réponse de Claude Design       ░░░░░░░░░░░░░░░░░░░░  0/4
+TODO  Mesure et rendu, après la réponse       ░░░░░░░░░░░░░░░░░░░░  0/3
+ WIP  Acceptance Criteria                     ███░░░░░░░░░░░░░░░░░  1/6
+```
+
 ## Goal
 
 `rb-compound.css` se coupe en deux feuilles du canvas : `rb-compound.css`, commune, liée par la route racine comme aujourd'hui, et `rb-compound-sections.css`, liée par la seule route de la Landing page et celle de la page de RB Compound. Les scripts de plus de 100 KB sont gardés avec leur cause, et une vérification sur `dist/client`, chaînée à la build, tient les deux règles. Le pourquoi : [story](css-js-weight.story.md).

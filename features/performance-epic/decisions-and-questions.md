@@ -98,3 +98,9 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - tddman : préchargement d'IBM Plex Sans normal depuis la route racine, wordmark passé par svgo (précision 1) de 176 385 à 68 342 octets, diff de pixels 0,0066 % en 1x et 0,0059 % en 2x. Tests (796), design system (237) et lint verts.
 - La première mesure ne se lisait pas : deux défauts de `yarn measure` (police préchargée comptée deux fois, verdict `fonts` en NaN sur `fr`). Boss les a renvoyés à tddman dans la même story, corrigés test d'abord. Confidence: high.
 - Mesure contre 14118d5 : score 90 à 93 sur les trois Locales, budget de 90 tenu ; polices et wordmark 114,3 KB, verdict `fonts` non concluant (sous le seuil de 150).
+
+## D28 : implémentation partielle css-js-weight
+
+- tddman : prompt `prompt-design-css-split-2026-11-28.md` écrit (canvas `1795867022-5419`, ouvre par « En attente »), `check-page-assets.mjs` chaîné à la build avec 10 tests, test des feuilles par route (moitié en attente en `it.skip`), README `### Scripts over 100 KB`. Build, 807 tests et lint verts.
+- La story s'arrête là : R-61 à 64 et 81 à 83, et AC-1, 2, 5, 6, attendent la réponse de Claude Design. Pas de submit. Bloc Progress écrit dans le design (53 %). Confidence: high.
+- Le budget de 90 est déjà tenu (90 à 93 après font-and-asset-weight) : la découpe vise le poids des articles, listings et 404, pas le score.

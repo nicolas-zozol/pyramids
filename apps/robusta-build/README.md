@@ -195,7 +195,7 @@ yarn dev:robusta       # the site's dev
 
 The site's own scripts:
 
-- `build` — `check:types`, `check:source`, `check:translations`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs` and `scripts/check-seo.mjs`.
+- `build` — `check:types`, `check:source`, `check:translations`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs`, `scripts/check-seo.mjs` and `scripts/check-page-assets.mjs`.
 - `dev` — `emit:v1-map`, `copy:assets`, then `vite dev`. On the dev server the page-data functions run on each call and read the corpus. Neither `netlify.toml` nor `_redirects` applies there: `/en…` and the v1 addresses answer the not-found page.
 - `check:types` — `tsc -p tsconfig.json --noEmit`.
 - `check:source` — fails on a `'use client'` or `'use server'` directive, or on a local import, `vi.mock` paths included, that does not name its `.ts` or `.tsx` file exactly, anywhere under `src`, the generated route tree included. Each offence names the file, the line and, when the file exists, the expected specifier. An asset or a `.mjs` keeps its extension.
@@ -219,6 +219,15 @@ It prints both series side by side, one verdict per hypothesis of the performanc
 `performance-budgets.json` holds every threshold: the budgets (score 90 or more, no long paint task on the pmf band), the 50 ms of a long task, the 10 % spread limit and the verdict thresholds. The command reads it and never writes it.
 
 The long paint tasks are the `Paint`, `RasterTask` and `ImageDecodeTask` events starting within one second after the pmf band enters Chrome's raster margin, two view heights below the view. The scroll stops when the band enters the view, and the trace one second after.
+
+### Scripts over 100 KB
+
+`scripts/check-page-assets.mjs` lists the scripts a prerendered page downloads, by its `<script src>` and `<link rel="modulepreload">`, and fails the build on a script over 100 000 bytes raw whose name is not between backticks below. The 404 page mounts no script but preloads the same two. Sizes measured on the build of 2026-11-28.
+
+- `index`: 234 089 bytes raw, 70 443 gzip. React, TanStack Router and the Start runtime, plus code of the site: the header (`rb-nav`, `rb-lang`) and `noindex, nofollow`.
+- `preload-helper`: 127 854 bytes raw, 43 217 gzip. React, TanStack Router and the Start runtime, plus the text of the RB Compound page and of the Landing page.
+
+The total blocking time is 0 ms: nothing here is reduced. Taking the page text out of these chunks is another story, not opened: the score of 90 is met, 90 to 93 on the three Locales.
 
 ### Baseline
 
