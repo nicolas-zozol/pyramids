@@ -345,7 +345,7 @@ describe('the copy of the landing page and of the page of RB Compound in every L
     }
   });
 
-  it('presents the two products, Masala Parser and the workshop on the landing page, and says open source of Masala Parser alone', () => {
+  it('presents the two products, Masala Parser and the workshop on the landing page, and says open source of Masala Parser alone, in its section and in the hello band', () => {
     for (const locale of LOCALES) {
       const { landing, rbCompound } = getPageCopy(locale);
 
@@ -363,8 +363,11 @@ describe('the copy of the landing page and of the page of RB Compound in every L
       ]);
       expect(landing.masala.eyebrow, locale).toMatch(/open source/i);
       expect(
-        strings({ ...landing, masala: {} }).join('\n') +
-          strings(rbCompound).join('\n'),
+        strings({
+          ...landing,
+          masala: {},
+          hello: { ...landing.hello, products: [] },
+        }).join('\n') + strings(rbCompound).join('\n'),
         locale,
       ).not.toMatch(/open source/i);
     }

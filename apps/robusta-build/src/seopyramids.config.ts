@@ -130,11 +130,24 @@ export interface NavCopy {
 /** The home page: the building, the two products, Masala Parser, the notes and the workshop. */
 export interface LandingCopy {
   head: { title: string; description: string };
+  hello: HelloCopy;
   hero: HomeHeroCopy;
   products: ProductsCopy;
   masala: MasalaCopy;
   notes: NotesCopy;
   workshop: WorkshopCopy;
+}
+
+/** The band under the site header of the home, for a first visit: what the house is. */
+export interface HelloCopy {
+  /** The name of the band, for readers. */
+  label: string;
+  /** The tag before the first line. */
+  tag: string;
+  /** What the house is, in one sentence. */
+  house: TextRun[];
+  /** The products, in one sentence. */
+  products: TextRun[];
 }
 
 /** A floor of the building of the home page. */
@@ -468,6 +481,21 @@ const en: PageCopy = {
       title: 'Robusta Build: building software with AI agents',
       description:
         'Robusta Build makes RB Compound, six agents for Claude Code, and Rooftop, the view from above that lets you steer them. Also Masala Parser, a library of parser combinators, and AI workshops for teams.',
+    },
+    hello: {
+      label: 'About this site',
+      tag: 'new here?',
+      house: [
+        'Robusta Build is a french company working in developer tools and ecommerce.',
+      ],
+      products: [
+        { strong: 'RB Compound' },
+        ' and ',
+        { strong: 'Rooftop' },
+        ' are AI tools. ',
+        { strong: 'Masala Parser' },
+        ' is an open sourced parser generator.',
+      ],
     },
     hero: {
       title: 'Invest in your code for the long term',
@@ -1119,6 +1147,21 @@ const fr: PageCopy = {
       title: 'Robusta Build : construire du logiciel avec des agents IA',
       description:
         'Robusta Build fait RB Compound, six agents pour Claude Code, et Rooftop, la vue d’en haut pour les piloter. Et aussi Masala Parser, une bibliothèque de parser combinators, et des workshops IA pour les équipes.',
+    },
+    hello: {
+      label: 'À propos de ce site',
+      tag: 'nouveau ici ?',
+      house: [
+        'Robusta Build est une entreprise française qui travaille sur les outils pour développeurs et l’e-commerce.',
+      ],
+      products: [
+        { strong: 'RB Compound' },
+        ' et ',
+        { strong: 'Rooftop' },
+        ' sont des outils d’IA. ',
+        { strong: 'Masala Parser' },
+        ' est un générateur de parsers open source.',
+      ],
     },
     hero: {
       title: 'Investissez dans votre code sur le long terme',
@@ -1781,6 +1824,21 @@ const es: PageCopy = {
       title: 'Robusta Build: construir software con agentes de IA',
       description:
         'Robusta Build hace RB Compound, seis agentes para Claude Code, y Rooftop, la vista desde arriba para dirigirlos. Y también Masala Parser, una biblioteca de parser combinators, y talleres de IA para equipos.',
+    },
+    hello: {
+      label: 'Sobre este sitio',
+      tag: '¿nuevo aquí?',
+      house: [
+        'Robusta Build es una empresa francesa que trabaja en herramientas para desarrolladores y comercio electrónico.',
+      ],
+      products: [
+        { strong: 'RB Compound' },
+        ' y ',
+        { strong: 'Rooftop' },
+        ' son herramientas de IA. ',
+        { strong: 'Masala Parser' },
+        ' es un generador de parsers de código abierto.',
+      ],
     },
     hero: {
       title: 'Invierte en tu código a largo plazo',

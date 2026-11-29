@@ -174,8 +174,17 @@ describe('LandingPage', () => {
     }
   });
 
+  it('puts the hello band of its Locale before the <main>, in a section of its own, the tag before the first line', () => {
+    for (const locale of LOCALES) {
+      const { hello } = getPageCopy(locale).landing;
+      const band = `<div class="rb-sec"><aside class="rb-band rb-hello" aria-label="${htmlText(hello.label)}"><div class="rb-wrap"><p><span class="sk-tag">${htmlText(hello.tag)}</span>${markupOf(hello.house)}</p><p>${markupOf(hello.products)}</p></div></aside></div>`;
+
+      expect(pages[locale], locale).toContain(`${band}<main>`);
+    }
+  });
+
   it('renders no notes band on the Spanish landing page, no Spanish article being published', () => {
-    expect(pages.es).not.toContain('rb-band');
+    expect(pages.es).not.toContain('class="rb-band"');
     expect(pages.es.indexOf('id="masala"')).toBeLessThan(
       pages.es.indexOf('rb-workshop'),
     );
@@ -194,7 +203,7 @@ describe('LandingPage', () => {
     const none = await landingPage('en', []);
 
     expect(three.match(/class="sk-box rb-post"/g)).toHaveLength(3);
-    expect(none).not.toContain('rb-band');
+    expect(none).not.toContain('class="rb-band"');
   });
 
   it('carries no form and no field', () => {
