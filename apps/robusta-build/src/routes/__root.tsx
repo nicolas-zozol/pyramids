@@ -16,17 +16,20 @@ import plexSansNormalWoff2 from '@fontsource-variable/ibm-plex-sans/files/ibm-pl
 import fontsCss from '@/styles/fonts.css?url';
 import globalsCss from '@/styles/globals.css?url';
 import rbCompoundCss from '@/styles/rb-compound.css?url';
+import rbTechCss from '@/styles/rb-tech.css?url';
 
 // Load order is a contract: Tailwind's preflight sits in `@layer base`, the
 // design system's element rules are unlayered and win, `sketch.css` reads
 // the tokens `colors_and_type.css` defines, and `rb-compound.css`, the
-// canvas's stylesheet copied verbatim, comes last as it does in the canvas.
+// canvas's stylesheet copied verbatim, comes as it does in the canvas; the
+// site's own technical rules follow it.
 const STYLESHEETS = [
   fontsCss,
   globalsCss,
   colorsAndTypeCss,
   sketchCss,
   rbCompoundCss,
+  rbTechCss,
 ];
 
 // The one font file the top of every page renders; the italic, Caveat and Plex

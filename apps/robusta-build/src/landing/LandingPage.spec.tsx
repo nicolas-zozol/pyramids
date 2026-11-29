@@ -52,8 +52,9 @@ const landingOf = (locale: Locale) =>
   buildUrl(urlScheme, { kind: 'landing', locale });
 const rooftopOf = (locale: Locale) => `${landingOf(locale)}#rooftop`;
 const masalaOf = (locale: Locale) => `${landingOf(locale)}#masala`;
-const waitingListOf = (locale: Locale) =>
-  `${MAILTO}?subject=${encodeURIComponent(getPageCopy(locale).landing.products.rooftop.waitingListSubject)}`;
+const WAITING_LIST = '#rooftop-waiting-list';
+const privacyOf = (locale: Locale) =>
+  locale === 'en' ? '/privacy' : `/${locale}/privacy`;
 
 /** A landing page as the prerender writes it: the chrome around it, on the real feed of its Locale. */
 async function landingPage(
@@ -192,7 +193,7 @@ describe('LandingPage', () => {
 
   it('keeps nothing of the shell’s demonstration, and none of the canvas’s placeholders', () => {
     for (const page of Object.values(pages)) {
-      expect(page).not.toMatch(/placeholder|--font-script/);
+      expect(page).not.toMatch(/placeholder(?!=")|--font-script/);
       expect(readableTexts(page).join(' ')).not.toMatch(/\[[A-Z][A-Z ,]+\]/);
     }
   });
@@ -206,9 +207,12 @@ describe('LandingPage', () => {
     expect(none).not.toContain('class="rb-band"');
   });
 
-  it('carries no form and no field', () => {
-    for (const page of Object.values(pages))
-      expect(page).not.toMatch(/<form|<input|<textarea|<select/);
+  it('carries one form and two fields, those of the waiting list popup, and no textarea or select', () => {
+    for (const page of Object.values(pages)) {
+      expect(page.match(/<form\b/g)).toHaveLength(1);
+      expect(page.match(/<input\b/g)).toHaveLength(2);
+      expect(page).not.toMatch(/<textarea|<select/);
+    }
   });
 
   it('carries distinct ids, rooftop on the door of Rooftop and masala on the section of Masala Parser', () => {
@@ -434,12 +438,25 @@ describe('the calls to contact of the landing page', () => {
     }
   });
 
-  it('are, on the doors, the page of RB Compound, then the waiting list of Rooftop by email', () => {
+  it('are, on the doors, the page of RB Compound, then the popup of the waiting list of Rooftop, no mailto', () => {
     for (const locale of LOCALES) {
       expect(hrefs(doorsOf(pages[locale]))).toEqual([
         rbCompoundUrl(locale),
-        htmlText(waitingListOf(locale)),
+        WAITING_LIST,
       ]);
+      expect(doorsOf(pages[locale])).not.toContain('mailto:');
+    }
+  });
+
+  it('puts the two screens of the waiting list popup after main, outside every .rb-sec', () => {
+    for (const locale of LOCALES) {
+      const page = pages[locale];
+      const afterMain = page.slice(page.indexOf('</main>'));
+
+      expect(afterMain).toContain('id="rooftop-waiting-list"');
+      expect(afterMain).toContain('id="rooftop-waiting-list-done"');
+      expect(page.slice(0, page.indexOf('</main>'))).not.toContain('sk-popup');
+      expect(hrefs(afterMain)).toContain(privacyOf(locale));
     }
   });
 
@@ -487,7 +504,9 @@ describe('every link of the three landing pages', () => {
     for (const locale of LOCALES) {
       const allowed = [
         MAILTO,
-        htmlText(waitingListOf(locale)),
+        WAITING_LIST,
+        '#rooftop',
+        privacyOf(locale),
         contact.linkedIn,
         MASALA_GITHUB,
         MASALA_VIDEO,

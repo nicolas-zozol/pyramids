@@ -15,6 +15,8 @@
  * Requirements: R-SEOEXCELLENCE-01, R-SEOEXCELLENCE-02, R-SEOEXCELLENCE-04, R-SEOEXCELLENCE-64
  * Design: features/performance-epic/image-loading/image-loading.design.md
  * Requirements: R-IMAGELOADING-02, R-IMAGELOADING-03, R-IMAGELOADING-04, R-IMAGELOADING-06, R-IMAGELOADING-21, R-IMAGELOADING-22
+ * Design: features/joinlist/joinlist.design.md
+ * Requirements: R-JOINLIST-63, R-JOINLIST-64, R-JOINLIST-65, R-JOINLIST-67, R-JOINLIST-69
  */
 export { LandingPage, type LandingPageProps } from './LandingPage.tsx';
 export { landingHead } from './landing-head.ts';

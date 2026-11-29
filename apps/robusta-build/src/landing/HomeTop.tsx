@@ -18,7 +18,7 @@ export interface HomeTopProps {
   rooftopHref: string;
   /** The page of RB Compound in the Locale. */
   rbCompoundHref: string;
-  /** The email that joins the waiting list of Rooftop. */
+  /** The fragment of the popup that joins the waiting list of Rooftop. */
   waitingListHref: string;
 }
 

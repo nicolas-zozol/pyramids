@@ -11,6 +11,8 @@
  * Requirements: R-GOLIVE-03
  * Design: features/__done/pyramid-v2-epic/pyramid-v2.fix.md
  * Requirements: FIX-PYRAMID-2
+ * Design: features/joinlist/joinlist.design.md
+ * Requirements: R-JOINLIST-69
  */
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -19,6 +21,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { urlOfHtmlFile } from './check-route-table.mjs';
 
 const X_DEFAULT = 'x-default';
+
+/**
+ * The pages a link may lead to before they are built: the privacy notice of the
+ * waiting list popup, one path per Locale. FIX-JOINLIST-1 creates the page and
+ * empties this list; any other link to a page not built stays a defect.
+ */
+export const EXPECTED_PAGES = ['/privacy', '/fr/privacy', '/es/privacy'];
 
 /** The defects of a build, each `{page}: {defect}`, the count of pages checked and of indexable ones, and the summary line. */
 export function seoReport({
@@ -149,7 +158,12 @@ function linkDefects(page, built, files) {
   return page.hrefs
     .filter((href) => href.startsWith('/') && !href.startsWith('//'))
     .map((href) => href.replace(/[?#].*$/, '') || '/')
-    .filter((path) => !built.has(path) && !files.has(path.slice(1)))
+    .filter(
+      (path) =>
+        !built.has(path) &&
+        !files.has(path.slice(1)) &&
+        !EXPECTED_PAGES.includes(path),
+    )
     .map(
       (path) => `${page.url}: link to ${path} leads to no built page or file`,
     );
