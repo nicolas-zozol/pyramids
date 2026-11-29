@@ -16,7 +16,7 @@ En tant que visiteur de robusta.build, je veux laisser mon adresse dans la popup
 
 Le bouton `join the waiting list` de la carte Rooftop est aujourd'hui un lien `mailto:`. La popup (planches `Waitlist`, `WaitlistDone`, `WaitlistField` du canvas Claude Design, section C de `features/copywriting/prompt-code-site-2026-11-22-soir.md`) est validée mais n'a ni destination d'envoi ni protection contre les bots.
 
-Le formulaire envoie l'adresse en JavaScript (fetch) à l'API de Robusta Build (`api.robusta.build` en prod, `api-recette.robusta.build` en recette), en CORS : la popup montre le merci ou l'état « adresse fausse » sans changer de page. Cela remplace le mécanisme sans script du handoff (`:target`, POST, redirection 303). Sans JavaScript, ou avant que la page soit interactive, le formulaire n'envoie rien et l'adresse n'apparaît jamais dans l'URL. L'adresse est stockée dans une base Postgres de Robusta Build, sur le Postgres déjà présent sur chaque machine. Elle est coupée de ses espaces et mise en minuscules avant stockage et comparaison : une adresse, une ligne.
+Le formulaire envoie l'adresse en JavaScript (fetch) à l'API de Robusta Build (`api.robusta.build` en prod, `api-recette.robusta.build` en recette), en CORS : la popup montre le merci ou l'état « adresse fausse » sans changer de page. Du mécanisme du handoff, seuls le POST et la redirection 303 disparaissent : `:target` continue d'ouvrir et de fermer la popup et de passer à l'écran de remerciement ; sur succès, le script remplace le fragment par `#rooftop-waiting-list-done` (`location.replace`). Sans JavaScript, ou avant que la page soit interactive, le formulaire n'envoie rien et l'adresse n'apparaît jamais dans l'URL. L'adresse est stockée dans une base Postgres de Robusta Build, sur le Postgres déjà présent sur chaque machine. Elle est coupée de ses espaces et mise en minuscules avant stockage et comparaison : une adresse, une ligne.
 
 L'adresse de l'API est un réglage de build de `apps/robusta-build`, lu à un seul endroit (`api.robusta.build` par défaut, `api-recette.robusta.build` en recette), jamais écrit en dur dans la popup. En recette, la liste CORS est faite d'origines exactes, sans joker.
 
@@ -48,7 +48,7 @@ Périmètre : ce dépôt seul. Les enregistrements DNS, la base et le rôle Post
 - La route de sortie prend le jeton et jamais une adresse : connaître l'adresse d'un tiers ne permet pas de le retirer.
 - Jeton connu : l'adresse sort de la liste. Jeton inconnu ou déjà utilisé : même réponse, rien n'est retiré.
 - Une adresse sortie qui se réinscrit rejoint la liste avec un nouveau jeton ; l'ancien reste inconnu.
-- Lacunes connues, hors de cette story et consignées dans un document fix : la page de confidentialité n'existe pas, et le visiteur n'a pas encore de moyen d'atteindre la route de sortie. La popup renvoie vers `/privacy` (`/fr/privacy`, `/es/privacy`), page créée plus tard.
+- Lacunes connues, hors de cette story et consignées dans un document fix : la page de confidentialité n'existe pas, et le visiteur n'a pas encore de moyen d'atteindre la route de sortie. La popup renvoie vers `/privacy` (`/fr/privacy`, `/es/privacy`), page créée plus tard. D'ici là, `apps/robusta-build/scripts/check-seo.mjs` porte une liste nommée de pages attendues, les trois chemins de confidentialité, chacun cité avec FIX-JOINLIST-1, pour que le lien ne casse pas la build ; la liste s'efface à la création de la page.
 
 ## Acceptance Criteria
 
@@ -62,7 +62,7 @@ AC-JOINLIST-4 n'existe pas : un numéro retiré n'est jamais réattribué.
 - AC-JOINLIST-7 : Given les cas limites, When on les rejoue, Then :
   - Saisie : un champ fait d'espaces seuls est vide, l'inscription est enregistrée ; une adresse invalide et un champ vide montrent l'état « adresse fausse » de la popup et n'enregistrent rien ; `Ada@Example.com` déjà inscrite et `ada@example.com ` envoyée donnent toujours une ligne et le même jeton ; la même adresse envoyée deux fois, ou un double clic sur le bouton, donne une ligne et un seul remerciement
   - Leurre : un champ rempli avec une adresse invalide reçoit la même réponse que le succès, rien n'entre dans la liste ; un champ absent est traité comme un champ rempli (réponse du succès, rien dans la liste, quarantaine) ; une soumission leurre portant l'adresse d'un abonné réel laisse l'abonné et son jeton intacts, seule la quarantaine grandit ; 10 000 leurres du même bot laissent la liste intacte ; une régression du front qui remplirait le champ fait échouer le test de AC-JOINLIST-1
-  - Réseau : une origine autre que `https://robusta.build` en prod est refusée par CORS ; une API injoignable ou en 5xx laisse la popup ouverte, l'adresse gardée, la ligne de nouvel essai affichée et aucun remerciement ; sans JavaScript, le bouton n'envoie rien et l'adresse n'entre jamais dans l'URL
+  - Réseau : une origine autre que `https://www.robusta.build` et `https://robusta.build` en prod est refusée par CORS ; une API injoignable ou en 5xx laisse la popup ouverte, l'adresse gardée, la ligne de nouvel essai affichée et aucun remerciement ; sans JavaScript, le bouton n'envoie rien et l'adresse n'entre jamais dans l'URL
 - AC-JOINLIST-8 : Given une adresse inscrite et son jeton de sortie, When la route de sortie reçoit le jeton, Then l'adresse n'est plus dans la liste et un second appel reçoit la même réponse ; un jeton inconnu reçoit cette réponse sans rien retirer, et la route n'accepte aucune adresse seule : on ne retire pas l'adresse d'un tiers ; si l'adresse se réinscrit ensuite, elle est dans la liste avec un nouveau jeton et l'ancien reste inconnu
 
 ## Boundaries
@@ -109,7 +109,7 @@ interface WaitlistClient {
 
 ### Static API of app `robusta-build` — modified
 
-`rb-tech.css` : une classe hors de l'écran, chargée après `rb-compound.css`, sans effet visible. `seopyramids.config.ts` : textes de la popup, ligne de nouvel essai et libellé du leurre en `en`, `fr`, `es`. L'adresse de l'API est un réglage de build lu à un seul endroit. `waitingListSubject` et le lien `mailto:` de la carte Rooftop disparaissent.
+`rb-tech.css` : une classe hors de l'écran, chargée après `rb-compound.css`, sans effet visible. `seopyramids.config.ts` : textes de la popup, ligne de nouvel essai et libellé du leurre en `en`, `fr`, `es`. L'adresse de l'API est un réglage de build lu à un seul endroit. `waitingListSubject` et le lien `mailto:` de la carte Rooftop disparaissent. `scripts/check-seo.mjs` : liste nommée des trois pages de confidentialité attendues (FIX-JOINLIST-1).
 
 ## Documentation updates
 
@@ -119,9 +119,13 @@ interface WaitlistClient {
 - change `business-rules.md` — why: la règle « aucun tiers, aucun cookie, décision côté serveur » pour la collecte d'une adresse, et celle du jeton : sortir de la liste ne passe jamais par l'adresse seule
 - create `apps/api/README.md` et `apps/api/api.archi.md` — why: nouvelle app, ses routes, son CORS, son `Dockerfile`, son `docker-compose.yml` local et la limite entre ce dépôt et l'infrastructure qui construit et lance l'image
 
+- change `CLAUDE.md` (racine) — why: nouvelle app `apps/api`, ses commandes et sa règle d'import en `.ts`
+- change `root.archi.md` — why: `apps/api` entre dans la carte des apps
+- change `README.md` (racine) — why: `apps/api` entre dans la liste des apps
+
 ## Dependencies
 
-- Dep 1: les enregistrements DNS `api.robusta.build` et `api-recette.robusta.build`, vers les machines qui portent l'app `api` créée par cette story ; CORS sur `https://robusta.build` et les origines de prévisualisation Netlify en recette
+- Dep 1: les enregistrements DNS `api.robusta.build` et `api-recette.robusta.build`, vers les machines qui portent l'app `api` créée par cette story ; CORS sur `https://www.robusta.build` (le site y sert ses pages) et `https://robusta.build` (l'apex, qui ne répond que par un 301), et les origines de prévisualisation Netlify en recette
 - Dep 2: une base et un rôle de Robusta Build sur le Postgres de chaque machine, créés par une stack Terraform de `~/code/robusta/infra` ; en local, le `docker-compose.yml` de cette story
 - Dep 3: le reverse proxy Caddy partagé de chaque machine, story du dépôt robusta-infra
 - Dep 4: la construction et le lancement de l'image de l'app `api` sur les machines, par le dépôt d'infrastructure, à partir du `Dockerfile` de cette story
