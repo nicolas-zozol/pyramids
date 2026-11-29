@@ -71,3 +71,11 @@ Build chain : La reconstruction ordonnée des modules, qui doit aboutir avant la
 Clean checkout : Un checkout sans aucune dépendance installée ni build output nulle part dans son ascendance. Un worktree git à côté d'un dépôt déjà installé n'en est pas un.
 
 Green set : L'ensemble nommé des apps et des modules qui doivent se construire depuis un clean checkout : la build chain plus chaque site que le dépôt prétend livrer.
+
+## Inscriptions
+
+Liste d'attente (waiting list) : La liste des adresses qui attendent l'ouverture d'un produit, aujourd'hui Rooftop. Une adresse y figure une seule fois, en minuscules et sans espaces de bord ; la liste est stockée par `apps/api`.
+
+Champ leurre (honeypot) : Le champ `website` du formulaire, hors de l'écran pour un visiteur. Un bot qui le remplit fait rejeter son inscription : rien n'entre dans la liste et la soumission part en quarantaine.
+
+Jeton de sortie : Le jeton aléatoire délivré à chaque adresse inscrite, qui la retire de la liste quand il est présenté. La sortie ne prend que le jeton, jamais l'adresse (BR-ROBUSTA-3).

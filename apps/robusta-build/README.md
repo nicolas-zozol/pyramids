@@ -184,6 +184,14 @@ Do not link `@robusta/pyramids-design-system/fonts.css` here. It loads the same 
 
 Brand assets are resolved through the design system's exports map and hashed by Vite under `/assets`; nothing is copied into `public/`. `src/design-system/assets.ts` exports the published URLs: `wordmarkSrc`, the wordmark, and `heroMascotSrc` and `ctaMascotSrc`, the mascots of `Hero` and `CTA`. Pass `wordmarkSrc` to every `BrandLogo`, `SiteHeader` and `SiteFooter`: their default path does not exist on this site.
 
+## Waiting list
+
+The button of the Rooftop card opens the waiting-list popup, `src/landing/WaitlistPopup.tsx`, which posts the address through `src/waitlist/client.ts`. The popup has no link: the address never reaches the URL.
+
+- The API origin is read in one place, `src/waitlist/api-origin.ts`, from the build variable `ROBUSTA_API_ORIGIN`: `https://api.robusta.build` when it is unset, `https://api-recette.robusta.build` in the branch-deploy and deploy-preview contexts of `netlify.toml`.
+- The decoy field `website` leaves the screen through the class of `src/styles/rb-tech.css`, a sheet loaded after `rb-compound.css`.
+- The API it calls is `apps/api`, see `apps/api/README.md`.
+
 ## Commands
 
 Two root scripts, run from the repository root:
@@ -203,6 +211,7 @@ The site's own scripts:
 - `emit:v1-map` — writes `src/routing/v1-url-map.generated.json`.
 - `copy:assets` — rewrites `public/article-images/`.
 - `test` — `vitest run`.
+- `test:e2e` — builds the site against `http://localhost:8787`, then runs Playwright (`e2e/waitlist.spec.ts`); the API must answer there.
 - `measure` — the performance measure of `/rb-compound`, see Performance.
 - `lint` — eslint over `src`. No build runs it.
 

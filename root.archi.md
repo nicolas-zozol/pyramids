@@ -1,6 +1,6 @@
 # Architecture: root (@robusta/pyramids)
 
-**Last updated:** 2026-11-06
+**Last updated:** 2026-11-29
 **Kind:** project
 
 ## Children
@@ -12,17 +12,19 @@
 - [ctas](packages/ctas/ctas.archi.md)
 - [design-system](packages/robusta-design-system/design-system.archi.md)
 - [robusta-build](apps/robusta-build/robusta-build.archi.md)
+- [api](apps/api/api.archi.md)
 - `apps/dakar` n'a pas de `.archi.md`
 
 ## Overview
 
-Pyramids est un monorepo yarn workspaces qui construit plusieurs sites de contenu SEO sur une base commune, au lieu de réécrire un site à chaque fois. La base commune est un ensemble de petits modules, et ce qu'un seul site utilise appartient à ce site (BR-PYRAMID-12). `apps/dakar` est un site Next.js App Router, en React Server Components et ISR, déployé sur Vercel ; `apps/robusta-build`, le site robusta v2, est TanStack Start sur Vite, prérendu au build et servi en fichiers par Netlify. Chaque site porte son contenu et un design system, que plusieurs sites peuvent partager (BR-PYRAMID-3). Deux sites sont en ligne, robusta.build, servi par `apps/robusta-build` et ouvert à l'indexation sur sa seule build de production, et dakar.surf.
+Pyramids est un monorepo yarn workspaces qui construit plusieurs sites de contenu SEO sur une base commune, au lieu de réécrire un site à chaque fois. La base commune est un ensemble de petits modules, et ce qu'un seul site utilise appartient à ce site (BR-PYRAMID-12). `apps/dakar` est un site Next.js App Router, en React Server Components et ISR, déployé sur Vercel ; `apps/robusta-build`, le site robusta v2, est TanStack Start sur Vite, prérendu au build et servi en fichiers par Netlify. Chaque site porte son contenu et un design system, que plusieurs sites peuvent partager (BR-PYRAMID-3). `apps/api` est le serveur HTTP de robusta.build, que le site appelle depuis le navigateur. Deux sites sont en ligne, robusta.build, servi par `apps/robusta-build` et ouvert à l'indexation sur sa seule build de production, et dakar.surf.
 
 Le site robusta est la v2 de `features/__done/pyramid-v2-epic/pyramid-v2.epic.md` : reconstruit de zéro, il reprend le contenu markdown du site v1, un schéma d'URL SEO simplifié et un design system généré avec Claude Design. Le site v1 se relit au commit 6c57bc3, par `git show 6c57bc3:apps/robusta/<chemin>`, son schéma de routing dans `6c57bc3:apps/robusta/README.md`. Seul le site robusta est dans le périmètre de la v2.
 
 ## Apps, modules, packages
 
 - apps/robusta-build (`@robusta/robusta-build`) — robusta.build version 2, servi sous `www.robusta.build` par le projet Netlify `robusta-build`, en trois Locales, `en` par défaut, `fr` et `es` (BR-ROBUSTA-1) : une page `en` ne porte aucun préfixe de Locale, une page `fr` ou `es` est sous le préfixe de sa Locale (BR-PYRAMID-14). TanStack Start sur Vite 8 : `vite build` prérend dans `dist/client` la landing page de chaque Locale, celle de `en` à `/`, une page 404 et chaque URL que le schéma v2 dérive du corpus, et Netlify publie ce dossier en fichiers, sans fonction, avec les règles v1 de `dist/client/_redirects`, que la build écrit depuis la correspondance v1, en 301, 410 ou 404 selon la ligne, puis trois règles de redirection en 301 de `netlify.toml` : `robusta-build.netlify.app` vers la même adresse sous `www.robusta.build`, `/en` vers `/` et `/en/*` vers le même chemin sans préfixe. Une page prérendue s'hydrate et navigue côté client, sur des fichiers de données que cinq server functions statiques écrivent au build. Tailwind 4 avec un pont de tokens, trois polices auto-hébergées depuis Fontsource. Chaque page déclare son head par le package `seo` du site : titre, description, canonical URL, hreflang et aperçu de partage, plus des données structurées sur les pages article, les rolls de Category et les landing pages ; la build écrit `sitemap.xml` et `robots.txt` et audite les heads. Une page indexable porte `index, follow` sur la build de production que Netlify exécute, `INDEXING_OPEN` vrai, et toute autre page, et chaque page de toute autre build, `noindex, nofollow`. `/`, `/fr` et `/es` sont les landing pages, des sections du design system nourries de la page copy de leur Locale dans la Site configuration ; les dix-sept articles, onze migrés de v1 et six traductions françaises, s'affichent en pages article ; l'accueil du blog et les rolls de Category de chaque Locale s'affichent en pages de listing. Un en-tête et un pied de page, du package `chrome` du site, encadrent chaque page ; l'en-tête mène à la même page dans chaque autre Locale, ou à la landing page de cette Locale, et le pied de page à l'accueil du blog et aux Categories de la Locale. Le schéma d'URL v2 et le lecteur de corpus sont des packages du site, `url-scheme` et `corpus-reader`, et sa seule dépendance workspace est le design system.
+- apps/api (`@robusta/api`) — l'API HTTP de robusta.build : un serveur Node.js (Fastify, Postgres via `pg`) qui applique ses migrations au démarrage. Il porte la liste d'attente Rooftop : `POST /waitlists/rooftop` et `DELETE /waitlists/rooftop/{token}`. Il n'envoie aucun email et ne pose aucun cookie ; les origines hors `CORS_ORIGINS` reçoivent 403. Image Docker `apps/api/Dockerfile` ; l'infrastructure la construit et la lance hors de ce dépôt. `apps/robusta-build` l'appelle en HTTP, par l'origine `ROBUSTA_API_ORIGIN` (`https://api.robusta.build` par défaut) : aucune dépendance workspace entre les deux. Détail : `apps/api/README.md` et `features/joinlist/joinlist.design.md`.
 - apps/dakar (`@robusta/dakar`) — dakar.surf, le guide de surf. Next.js sur Vercel avec un segment `[locale]`, des pages de spots et des cartes MapLibre, sur `pyramids-layouts`, `pyramids-links` et `pyramids-ctas`. Hors du périmètre v2.
 - packages/helpers — utilitaires transverses (style/`twCss`, router, thème, react, temps, tableaux, debug). `pyramids-layouts`, `pyramids-links` et `pyramids-ctas` en dépendent.
 - packages/themes — tokens de design côté JS (`pyramidsColors`, `PyramidsTheme`, surcharges par site). Distinct de la palette DaisyUI/Tailwind de `apps/dakar`.
@@ -44,7 +46,12 @@ Le site robusta est la v2 de `features/__done/pyramid-v2-epic/pyramid-v2.epic.md
                                   │
                                   ↓
                                module themes · helpers
+
+  app robusta-build ──HTTP, from the browser──→ app api
+                                                Fastify, Postgres
 ```
+
+Le lien robusta-build vers api est un appel réseau, sans import : l'api n'a aucune dépendance workspace.
 
 Les modules se construisent dans `dist/`, et les apps consomment les artefacts construits, jamais les sources TS.
 
@@ -95,8 +102,8 @@ Le green set, ce qui doit se construire depuis un checkout propre, dans cet ordr
 
 ## Dependencies
 
-- Depends on : React 19 et TypeScript partout ; Next.js 15 App Router, Tailwind 3 + DaisyUI et Vercel pour `apps/dakar` ; TanStack Start sur Vite 8, Tailwind 4 et Netlify pour `apps/robusta-build` ; MapLibre pour dakar.
-- Used by : les sites déployés robusta.build et dakar.surf.
+- Depends on : Fastify, `pg` et Postgres 16 pour `apps/api` ; React 19 et TypeScript partout ; Next.js 15 App Router, Tailwind 3 + DaisyUI et Vercel pour `apps/dakar` ; TanStack Start sur Vite 8, Tailwind 4 et Netlify pour `apps/robusta-build` ; MapLibre pour dakar.
+- Used by : les sites déployés robusta.build et dakar.surf ; `apps/api` est appelé par `apps/robusta-build`.
 - Build : yarn 4 workspaces, `tsc` par module, `next build` pour `apps/dakar`, `vite build` avec le prérendu pour `apps/robusta-build`. Pas de script de test à la racine : chaque workspace lance le sien, vitest ou, pour le design system, `node --test`.
 - Toolchain : le manifeste racine déclare `packageManager: "yarn@4.17.1"` et `engines.node: "22.x"`, et les scripts de build de `@robusta/robusta-build` exigent 22.18 ou plus, pour le type stripping de Node ; `.yarnrc.yml` déclare `nodeLinker: node-modules`, sans Plug'n'Play, car `tsc`, `next build`, Vite et vitest lisent l'arborescence sur disque et la build Netlify l'exige, plus `enableGlobalCache` (pas de zero-install, le cache reste hors de git), `enableScripts` (sharp, esbuild et @parcel/watcher construisent des binaires natifs à l'install), `yarnPath` et `packageExtensions`. `.nvmrc` porte la même version majeure de Node pour les humains. L'install est `yarn install`, et le yarn qui l'exécute est le binaire commité `.yarn/releases/yarn-4.17.1.cjs`, que nomme `yarnPath` : tout yarn du PATH lui délègue. Corepack est inutile, et un cache corepack dans le dépôt casse l'install : le `"type": "module"` de la racine fait charger à Node le bundle CommonJS de yarn comme module ES. Le corepack de Vercel met son cache là ; l'image de build Netlify active corepack avec un cache hors du dépôt (`apps/robusta-build/README.md`, Yarn on a build agent). `packageManager` reste la version déclarée, lue par un shim corepack ou un éditeur ; `yarnPath` décide du binaire.
 - Deux versions majeures de Vite : la racine hisse le Vite 6.4.3 du vitest 3 de `packages/helpers`, et le Vite 8.3.2 du site v2 est sous `apps/robusta-build/node_modules`. `packageExtensions` déclare le peer `vite` que `@tanstack/react-start-rsc` omet : sans lui, `@tanstack/start-plugin-core` hissé lierait le Vite 6 de la racine. Les plugins TanStack et la build du site lient le Vite 8, jamais celui hissé.

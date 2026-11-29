@@ -8,7 +8,7 @@ The v2 epic, `features/__done/pyramid-v2-epic/pyramid-v2.epic.md`, rebuilds the 
 
 ## Where things are
 
-- `apps/*` — deployable sites
+- `apps/*` — deployable apps: the sites, and `apps/api`, the HTTP API of robusta.build
 - `packages/*` — shared libraries, built to `dist/` and consumed as build output, never as sources
 - `features/*` — the Compound working documents: epics, stories, designs
 - `documentation/*` — long-form notes that outlive a feature

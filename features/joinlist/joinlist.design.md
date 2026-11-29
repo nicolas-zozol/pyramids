@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: joinlist
 infix: JOINLIST
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: 'c1f888f'
 sources: './joinlist.story.md, ./joinlist.brainstorm.md, ./joinlist.fix.md, ./decisions-and-questions.md, ../copywriting/prompt-code-site-2026-11-22-soir.md'
 ---
 

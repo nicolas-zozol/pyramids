@@ -25,3 +25,5 @@ BR-PYRAMID-11 est retiré, remplacé par BR-ROBUSTA-1 : cet identifiant n'est ja
 robusta.build est un des sites de la base Pyramids.
 
 - BR-ROBUSTA-1 — robusta.build doit servir ses pages dans plusieurs locales, l'anglais étant sa locale par défaut.
+- BR-ROBUSTA-2 — La collecte d'une adresse n'emploie aucun service tiers, aucun script externe et aucun cookie ; la décision d'inscrire une adresse se prend côté serveur.
+- BR-ROBUSTA-3 — Une adresse ne sort d'une liste d'attente que par son jeton de sortie ; l'adresse seule ne suffit jamais.
