@@ -2,7 +2,7 @@
 
 The HTTP API of robusta.build: one Node.js server, which the sites call from the browser. It sends no email and sets no cookie.
 
-Design: `features/joinlist/joinlist.design.md`.
+Designs: `features/joinlist/joinlist.design.md` (join route), `features/leavelist/leavelist.design.md` (leave routes).
 
 ## Routes
 

@@ -13,9 +13,9 @@
 
 ## Apps, modules, packages
 
-- package `http` — l'instance Fastify : contrôle de l'origine contre les origines exactes de `CORS_ORIGINS` (403 sinon, jamais `*`), limite de corps de 4096 octets (413), corps d'erreur, journaux JSON, et un plugin par groupe de routes (`waitlist-routes.ts`).
+- package `http` — l'instance Fastify : contrôle de l'origine contre les origines exactes de `CORS_ORIGINS` (403 sinon, jamais `*`), limite de corps de 4096 octets (413), JSON seulement (415), corps d'erreur, journaux JSON, et un plugin par groupe de routes (`waitlist-routes.ts`).
 - package `waitlist` — la décision métier d'une liste d'attente : le leurre d'abord (mis en quarantaine, jamais listé), puis l'adresse, puis l'entrée ; la sortie par jeton ou par adresse. Parle à Postgres par un `Pick<Pool, 'query'>`.
-- package `db` — les migrations de la base, appliquées au démarrage.
+- package `db` — les migrations de `migrations/`, appliquées au démarrage dans l'ordre de leur nom ; la table `schema_migration` garde le nom de chacune appliquée.
 - `src/config.ts` — `loadConfig` lit `DATABASE_URL` et `CORS_ORIGINS` (obligatoires) et `PORT` (8080 par défaut), et nomme la variable refusée, jamais sa valeur.
 - `src/test-support/database.ts` — l'aide des tests, hors API.
 
@@ -38,7 +38,8 @@
      │
      │ SQL (pg)
      ↓
-  Postgres 16: waitlist_entry, waitlist_quarantine
+  Postgres 16: waitlist_entry, waitlist_quarantine,
+  schema_migration
 ```
 
 ## Boundaries
@@ -47,8 +48,8 @@
 
 Client code: app `robusta-build`, `src/waitlist/client.ts`, depuis le navigateur.
 
-- `POST /waitlists/rooftop`, corps `{ "email", "website" }` : 200 `{ "status": "joined" }`, y compris quand `website` est non vide ou absent ; 422 `wrong-address` ; 400 si le corps n'est pas un objet ; 413 au-dessus de la limite.
-- `POST /waitlists/rooftop/leave`, corps `{ "email" }` : 200 `{ "status": "left" }`, que l'adresse soit connue ou non ; 422 `wrong-address` ; 400 si le corps n'est pas un objet ; 413 au-dessus de la limite.
+- `POST /waitlists/rooftop`, corps `{ "email", "website" }` : 200 `{ "status": "joined" }`, y compris quand `website` est non vide ou absent ; 422 `wrong-address` ; 400 si le corps n'est pas un objet ; 413 au-dessus de la limite ; 415 si le type de contenu n'est pas JSON.
+- `POST /waitlists/rooftop/leave`, corps `{ "email" }` : 200 `{ "status": "left" }`, que l'adresse soit connue ou non ; 422 `wrong-address` ; 400 si le corps n'est pas un objet ; 413 au-dessus de la limite ; 415 si le type de contenu n'est pas JSON.
 - `DELETE /waitlists/rooftop/{token}` : prend le jeton de sortie. 200 `{ "status": "left" }`, que le jeton soit connu ou non.
 - Toute origine hors de `CORS_ORIGINS` : 403.
 
