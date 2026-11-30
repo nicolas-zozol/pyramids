@@ -94,7 +94,7 @@ Pages `/leave`, `/fr/leave`, `/es/leave` et `/privacy`, `/fr/privacy`, `/es/priv
 - change `features/joinlist/joinlist.fix.md` : `Fixed:` de FIX-JOINLIST-1 et FIX-JOINLIST-2, une fois les tests passés
 - change `apps/api/README.md` et `apps/api/api.archi.md` : la route de départ par adresse
 - change `apps/robusta-build/README.md` et `robusta-build.archi.md` : pages de départ et de confidentialité, `leave` du package `waitlist`
-- change `ubiquitous-language.md` : page de départ
+- change `ubiquitous-language.md` : page de départ ; « Jeton de sortie » dit que la sortie se fait par l'adresse saisie sur la page de départ, le jeton n'ayant pas de consommateur tant qu'aucun email ne porte de lien signé (la définition dit encore « jamais l'adresse »)
 
 ## Dependencies
 
