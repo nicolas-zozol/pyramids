@@ -59,7 +59,7 @@ L'API HTTP de l'app `api` et ses variables d'environnement ne changent pas.
 ## Décisions
 
 - 2026-11-30 — le déploiement de l'app `api` vit dans ce dépôt, lancé depuis le portable ; le dépôt d'infrastructure n'en porte que les noms et les machines. Remplace D3 et Dep 4 de joinlist.
-- 2026-11-30 — `DATABASE_URL` est construite sur la machine à chaque démarrage, jamais transmise.
+- 2026-11-30 — `DATABASE_URL` est construite sur la machine à chaque déploiement, jamais transmise ; après un redémarrage de la machine, Docker relance le conteneur avec la `DATABASE_URL` de son dernier déploiement, et un changement de mot de passe demande un redéploiement. Réf : Gap-APIDEPLOY-1
 - 2026-11-30 — cette story déploie la recette ; la production attend le même outil et la revue de Nicolas.
 - 2026-11-30 — la recette accepte les origines de deploy preview Netlify par une liste d'origines exactes tenue dans le dépôt (branch deploy et previews en cours) ; ajouter un preview = ajouter son origine et redéployer. L'app ne reçoit jamais de joker. Réf : OQ-APIDEPLOY-1
 - 2026-11-30 — le tag de l'image est le sha court du commit ; un arbre de travail modifié est refusé. Réf : OQ-APIDEPLOY-2
@@ -80,4 +80,4 @@ L'API HTTP de l'app `api` et ses variables d'environnement ne changent pas.
 
 - Dep 1: le dépôt ECR `robusta-build/api` n'existe pas ; il est créé par l'apply de production de `stacks/robusta-build`, qui attend la revue de Nicolas. Sans lui, aucune image ne peut être poussée ni tirée : la story ne peut être IMPLEMENTED
 - Dep 2: l'enregistrement DNS `api-recette.robusta.build` → `13.38.197.244`, posé par Nicolas chez Hover, absent aujourd'hui ; sans lui, la preuve se limite au routage par le Caddy avec un `Host` explicite, au conteneur et à la base
-- Dep 3: le paramètre SSM de la recette, l'association du proxy et le rôle de la machine (pull ECR, lecture de son paramètre), posés par le dépôt d'infrastructure, que cette story ne modifie jamais. Outillage vérifié le 2026-11-30 sur `robusta-recette-machine` : `aws` 2.33, `docker` 25.0, `curl`, `jq`, `base64` et `robusta-proxy-site` présents, Postgres dans `robusta-postgres-postgres-1` sur `0.0.0.0:5432`, aucun conteneur `api` encore ; reste non vérifié : le paramètre, l'association et le rôle
+- Dep 3: le paramètre SSM de la recette, l'association du proxy et le rôle de la machine (pull ECR, lecture de son paramètre), posés par le dépôt d'infrastructure, que cette story ne modifie jamais. Outillage vérifié le 2026-11-30 sur `robusta-recette-machine` : `aws` 2.33, `docker` 25.0, `curl`, `jq`, `base64`, `/usr/bin/flock`, bash 5.2 et `robusta-proxy-site` présents, Postgres dans `robusta-postgres-postgres-1` sur `0.0.0.0:5432`, aucun conteneur `api` encore ; reste non vérifié : le paramètre, l'association et le rôle
