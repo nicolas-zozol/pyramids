@@ -6,11 +6,14 @@ export interface UrlScheme {
   rollSize: number;
   /** The products the site gives a page of their own, each the one segment under the root of every Locale; none when absent. */
   products?: readonly string[];
+  /** The pages of the site that belong to no content section and no product, each the one segment under the root of every Locale; none when absent. */
+  sitePages?: readonly string[];
 }
 
 export type PageUrl =
   | { kind: 'landing'; locale: string }
   | { kind: 'product'; locale: string; product: string }
+  | { kind: 'site-page'; locale: string; name: string }
   | { kind: 'blog-home'; locale: string; page: number }
   | { kind: 'category'; locale: string; category: string; page: number }
   | { kind: 'tag'; locale: string; tag: string; page: number }

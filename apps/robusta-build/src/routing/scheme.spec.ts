@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { corpus } from '../content/corpus.ts';
+import { RESERVED_SEGMENTS } from './url-scheme/index.ts';
 import { LOCALES, NOTES_FEED_SIZE, SITE_ORIGIN, urlScheme } from './scheme.ts';
 
 /** The first segments a Locale must never take: the content root and the first segment of the asset root. */
@@ -56,5 +57,25 @@ describe('the SEO constants of the scheme', () => {
 
   it('lists four notes on a landing page', () => {
     expect(NOTES_FEED_SIZE).toBe(4);
+  });
+});
+
+// R-LEAVELIST-22
+describe('the site pages of the scheme instance', () => {
+  it('are the leave page and the privacy page, in that order', () => {
+    expect(urlScheme.sitePages).toEqual(['leave', 'privacy']);
+  });
+
+  it('take no segment of the content root, a Locale, a product or a discriminant', () => {
+    const taken = [
+      urlScheme.contentRoot,
+      ...LOCALES,
+      ...(urlScheme.products ?? []),
+      ...RESERVED_SEGMENTS,
+    ];
+
+    for (const name of urlScheme.sitePages ?? []) {
+      expect(taken).not.toContain(name);
+    }
   });
 });

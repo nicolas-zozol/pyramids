@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root.tsx'
 import { Route as R404RouteImport } from './routes/404.tsx'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route.tsx'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index.tsx'
+import { Route as Char123LocaleChar125LeaveRouteImport } from './routes/{-$locale}/leave.tsx'
+import { Route as Char123LocaleChar125PrivacyRouteImport } from './routes/{-$locale}/privacy.tsx'
 import { Route as Char123LocaleChar125RbCompoundRouteImport } from './routes/{-$locale}/rb-compound.tsx'
 import { Route as Char123LocaleChar125ArticlesIndexRouteImport } from './routes/{-$locale}/articles/index.tsx'
 import { Route as Char123LocaleChar125ArticlesSlugRouteImport } from './routes/{-$locale}/articles/$slug.tsx'
@@ -35,6 +37,18 @@ const Char123LocaleChar125IndexRoute =
   Char123LocaleChar125IndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125LeaveRoute =
+  Char123LocaleChar125LeaveRouteImport.update({
+    id: '/leave',
+    path: '/leave',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125PrivacyRoute =
+  Char123LocaleChar125PrivacyRouteImport.update({
+    id: '/privacy',
+    path: '/privacy',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125RbCompoundRoute =
@@ -83,6 +97,8 @@ const Char123LocaleChar125ArticlesCCategoryPNRoute =
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
+  '/{-$locale}/leave': typeof Char123LocaleChar125LeaveRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
   '/{-$locale}/rb-compound': typeof Char123LocaleChar125RbCompoundRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/articles/$slug': typeof Char123LocaleChar125ArticlesSlugRoute
@@ -94,6 +110,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/404': typeof R404Route
+  '/{-$locale}/leave': typeof Char123LocaleChar125LeaveRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
   '/{-$locale}/rb-compound': typeof Char123LocaleChar125RbCompoundRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/articles/$slug': typeof Char123LocaleChar125ArticlesSlugRoute
@@ -107,6 +125,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
+  '/{-$locale}/leave': typeof Char123LocaleChar125LeaveRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
   '/{-$locale}/rb-compound': typeof Char123LocaleChar125RbCompoundRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/articles/$slug': typeof Char123LocaleChar125ArticlesSlugRoute
@@ -121,6 +141,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/{-$locale}'
     | '/404'
+    | '/{-$locale}/leave'
+    | '/{-$locale}/privacy'
     | '/{-$locale}/rb-compound'
     | '/{-$locale}/'
     | '/{-$locale}/articles/$slug'
@@ -132,6 +154,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/404'
+    | '/{-$locale}/leave'
+    | '/{-$locale}/privacy'
     | '/{-$locale}/rb-compound'
     | '/{-$locale}'
     | '/{-$locale}/articles/$slug'
@@ -144,6 +168,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/{-$locale}'
     | '/404'
+    | '/{-$locale}/leave'
+    | '/{-$locale}/privacy'
     | '/{-$locale}/rb-compound'
     | '/{-$locale}/'
     | '/{-$locale}/articles/$slug'
@@ -180,6 +206,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/{-$locale}/'
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/leave': {
+      id: '/{-$locale}/leave'
+      path: '/leave'
+      fullPath: '/{-$locale}/leave'
+      preLoaderRoute: typeof Char123LocaleChar125LeaveRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/privacy': {
+      id: '/{-$locale}/privacy'
+      path: '/privacy'
+      fullPath: '/{-$locale}/privacy'
+      preLoaderRoute: typeof Char123LocaleChar125PrivacyRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/rb-compound': {
@@ -235,6 +275,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface Char123LocaleChar125RouteRouteChildren {
+  Char123LocaleChar125LeaveRoute: typeof Char123LocaleChar125LeaveRoute
+  Char123LocaleChar125PrivacyRoute: typeof Char123LocaleChar125PrivacyRoute
   Char123LocaleChar125RbCompoundRoute: typeof Char123LocaleChar125RbCompoundRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
   Char123LocaleChar125ArticlesSlugRoute: typeof Char123LocaleChar125ArticlesSlugRoute
@@ -247,6 +289,8 @@ interface Char123LocaleChar125RouteRouteChildren {
 
 const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
   {
+    Char123LocaleChar125LeaveRoute: Char123LocaleChar125LeaveRoute,
+    Char123LocaleChar125PrivacyRoute: Char123LocaleChar125PrivacyRoute,
     Char123LocaleChar125RbCompoundRoute: Char123LocaleChar125RbCompoundRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
     Char123LocaleChar125ArticlesSlugRoute:

@@ -6,6 +6,7 @@ import {
   assertRouteFilesFollow,
   missingRouteFiles,
   pageList,
+  prerenderPages,
 } from './prerender-pages.mjs';
 
 const CONTENT_SHAPES = [
@@ -128,5 +129,24 @@ describe('assertRouteFilesFollow', () => {
     const routes = await routesDirectoryWith(routeFiles('articles'));
 
     expect(() => assertRouteFilesFollow(routes, 'articles')).not.toThrow();
+  });
+});
+
+// R-LEAVELIST-23
+describe('prerenderPages', () => {
+  it('lists the leave and privacy pages of every Locale before the not-found page', async () => {
+    const paths = (await prerenderPages()).map(({ path }) => path);
+
+    for (const path of [
+      '/leave',
+      '/fr/leave',
+      '/es/leave',
+      '/privacy',
+      '/fr/privacy',
+      '/es/privacy',
+    ]) {
+      expect(paths.indexOf(path), path).toBeGreaterThan(-1);
+      expect(paths.indexOf(path), path).toBeLessThan(paths.indexOf('/404'));
+    }
   });
 });

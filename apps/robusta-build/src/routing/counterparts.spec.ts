@@ -257,3 +257,20 @@ describe('versionsOf', () => {
     ).toEqual([]);
   });
 });
+
+// R-LEAVELIST-23
+describe('counterpartsOf and versionsOf a page of the site', () => {
+  it('give the same page in each other Locale, in the order of the scheme', () => {
+    expect(counterpartsAt('/privacy', [])).toEqual([
+      '/fr/privacy',
+      '/es/privacy',
+    ]);
+    expect(counterpartsAt('/fr/leave', [])).toEqual(['/leave', '/es/leave']);
+    const page = parseUrl(urlScheme, '/es/privacy');
+    if (page === undefined)
+      throw new Error('/es/privacy is no URL of the scheme');
+    expect(
+      versionsOf(page, [], []).map((other) => buildUrl(urlScheme, other)),
+    ).toEqual(['/privacy', '/fr/privacy']);
+  });
+});

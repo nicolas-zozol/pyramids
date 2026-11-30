@@ -5,6 +5,7 @@ import { pageCounterparts } from '../page-data/page-counterparts.ts';
 import { rollPage } from '../page-data/roll-page.ts';
 import { articleHead } from '../article/index.ts';
 import { landingHead } from '../landing/index.ts';
+import { leaveHead, privacyHead } from '../privacy/index.ts';
 import { articlePage } from '../page-data/article-page.ts';
 import { LOCALES, NOTES_FEED_SIZE } from '../routing/scheme.ts';
 import type { PageUrl, RollUrl } from '../routing/url-scheme/index.ts';
@@ -17,6 +18,8 @@ import { Route as CategoryRoute } from './{-$locale}/articles/c/$category/index.
 import { Route as CategoryRollRoute } from './{-$locale}/articles/c/$category/p/$n.tsx';
 import { Route as ArticleRoute } from './{-$locale}/articles/$slug.tsx';
 import { Route as CategorisedArticleRoute } from './{-$locale}/articles/c/$category/$slug.tsx';
+import { Route as LeaveRoute } from './{-$locale}/leave.tsx';
+import { Route as PrivacyRoute } from './{-$locale}/privacy.tsx';
 import { Route as RbCompoundRoute } from './{-$locale}/rb-compound.tsx';
 import { Route as NotFoundRoute } from './404.tsx';
 import { Route as RootRoute } from './__root.tsx';
@@ -358,6 +361,48 @@ describe('the landing route', () => {
     expect(getNotesFeed).toHaveBeenLastCalledWith({
       data: { locale: 'fr', limit: NOTES_FEED_SIZE },
     });
+  });
+});
+
+// R-LEAVELIST-24: the two routes of the privacy package take their head from it.
+describe('the privacy and leave routes', () => {
+  it('take their whole head from privacyHead and leaveHead', async () => {
+    for (const locale of LOCALES) {
+      expect(
+        await PrivacyRoute.options.head?.({ params: { locale } } as never),
+      ).toEqual(privacyHead(locale));
+      expect(
+        await LeaveRoute.options.head?.({ params: { locale } } as never),
+      ).toEqual(leaveHead(locale));
+    }
+  });
+
+  it('serve the leave and privacy pages at their path in each Locale, the Locale resolved', async () => {
+    const at = async (path: string) => {
+      const router = clientRouterAt(path);
+      await router.load();
+      return [await matchedRouteIds(path), router.state.matches.at(-1)?.params];
+    };
+
+    expect(await at('/leave')).toEqual([
+      ['/{-$locale}', '/{-$locale}/leave'],
+      { locale: 'en' },
+    ]);
+    expect(await at('/fr/privacy')).toEqual([
+      ['/{-$locale}', '/{-$locale}/privacy'],
+      { locale: 'fr' },
+    ]);
+  });
+
+  it('read the Locale and the counterparts of the page from its address in the root loader', async () => {
+    expect(await loadedAt('/fr/privacy')).toMatchObject({
+      locale: 'fr',
+      counterparts: [
+        { kind: 'site-page', locale: 'en', name: 'privacy' },
+        { kind: 'site-page', locale: 'es', name: 'privacy' },
+      ],
+    });
+    expect(await loadedAt('/es/leave')).toMatchObject({ locale: 'es' });
   });
 });
 

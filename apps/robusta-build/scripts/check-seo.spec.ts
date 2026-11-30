@@ -196,27 +196,19 @@ describe('seoReport', () => {
     ]);
   });
 
-  // R-JOINLIST-69: the privacy notice does not exist yet, FIX-JOINLIST-1 creates it.
-  it('accepts a link to a page of the list of expected pages, the three privacy paths, and still names any other', () => {
+  // R-LEAVELIST-31: the privacy notice is built, no page is expected any more.
+  it('lists no expected page, and names a link to /privacy that leads to no built page', () => {
+    expect(EXPECTED_PAGES).toEqual([]);
+
     const build = healthy();
     build.pages[0].html = build.pages[0].html.replace(
       '<a href="/fr">',
-      '<a href="/privacy">p</a><a href="/fr/privacy">p</a><a href="/es/privacy">p</a><a href="/privacy#top">p</a><a href="/fr">',
-    );
-
-    expect(seoReport(build).defects).toEqual([]);
-
-    build.pages[0].html = build.pages[0].html.replace(
-      '<a href="/fr">',
-      '<a href="/de/privacy">x</a><a href="/fr">',
+      '<a href="/privacy">p</a><a href="/fr/privacy#top">p</a><a href="/fr">',
     );
     expect(seoReport(build).defects).toEqual([
-      '/: link to /de/privacy leads to no built page or file',
+      '/: link to /privacy leads to no built page or file',
+      '/: link to /fr/privacy leads to no built page or file',
     ]);
-  });
-
-  it('lists the three privacy paths, one per Locale, and nothing else', () => {
-    expect(EXPECTED_PAGES).toEqual(['/privacy', '/fr/privacy', '/es/privacy']);
   });
 
   it('names an alternate leading to a page not built, and one the other page does not return', () => {

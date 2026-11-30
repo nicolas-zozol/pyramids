@@ -156,6 +156,21 @@ describe('expectedDataFiles', () => {
     expect(expectedDataFiles({ landings, content }).counterparts).toBe(7);
   });
 
+  // R-LEAVELIST-23: each page of the site adds a counterparts file and nothing else.
+  it('owes one counterparts file per page of the site', () => {
+    const sitePages = [
+      { kind: 'site-page', locale: 'en', name: 'leave' },
+      { kind: 'site-page', locale: 'fr', name: 'leave' },
+      { kind: 'site-page', locale: 'en', name: 'privacy' },
+    ];
+
+    const owed = expectedDataFiles({ landings, content, sitePages });
+
+    expect(owed.counterparts).toBe(10);
+    expect(owed.notesFeeds).toBe(3);
+    expect(owed.localeRolls).toBe(3);
+  });
+
   it('owes one roll page file per listing page of the URL set, and one footer rolls file per landing page', () => {
     expect(expectedDataFiles({ landings, content })).toEqual({
       articles: 2,

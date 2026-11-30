@@ -13,6 +13,8 @@
  * Requirements: FIX-PYRAMID-2
  * Design: features/joinlist/joinlist.design.md
  * Requirements: R-JOINLIST-69
+ * Design: features/leavelist/leavelist.design.md
+ * Requirements: R-LEAVELIST-31
  */
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -23,11 +25,11 @@ import { urlOfHtmlFile } from './check-route-table.mjs';
 const X_DEFAULT = 'x-default';
 
 /**
- * The pages a link may lead to before they are built: the privacy notice of the
- * waiting list popup, one path per Locale. FIX-JOINLIST-1 creates the page and
- * empties this list; any other link to a page not built stays a defect.
+ * The pages a link may lead to before they are built: none now that the
+ * privacy notice exists. The mechanism stays for the next link written ahead of
+ * its page; any other link to a page not built is a defect.
  */
-export const EXPECTED_PAGES = ['/privacy', '/fr/privacy', '/es/privacy'];
+export const EXPECTED_PAGES = [];
 
 /** The defects of a build, each `{page}: {defect}`, the count of pages checked and of indexable ones, and the summary line. */
 export function seoReport({

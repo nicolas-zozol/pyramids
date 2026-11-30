@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildUrl } from './build-url.ts';
 import { parseUrl } from './parse-url.ts';
 import type { UrlScheme } from './scheme.ts';
 
@@ -186,5 +187,49 @@ describe('parseUrl', () => {
   it('is called with a path and rejects anything that is not one', () => {
     expect(parseUrl(scheme, 'articles')).toBeUndefined();
     expect(parseUrl(scheme, '')).toBeUndefined();
+  });
+});
+
+// R-LEAVELIST-22
+describe('parseUrl of a site page', () => {
+  const withPages: UrlScheme = { ...scheme, sitePages: ['leave', 'privacy'] };
+
+  it('reads each page of the site in each locale, and the marked default locale as the unprefixed form', () => {
+    expect(parseUrl(withPages, '/leave')).toEqual({
+      kind: 'site-page',
+      locale: 'en',
+      name: 'leave',
+    });
+    expect(parseUrl(withPages, '/fr/leave')).toEqual({
+      kind: 'site-page',
+      locale: 'fr',
+      name: 'leave',
+    });
+    expect(parseUrl(withPages, '/es/privacy')).toEqual({
+      kind: 'site-page',
+      locale: 'es',
+      name: 'privacy',
+    });
+    expect(parseUrl(withPages, '/en/privacy')).toEqual({
+      kind: 'site-page',
+      locale: 'en',
+      name: 'privacy',
+    });
+  });
+
+  it('reads no other segment, no deeper path, and nothing when the scheme has no site page', () => {
+    expect(parseUrl(withPages, '/other')).toBeUndefined();
+    expect(parseUrl(withPages, '/leave/now')).toBeUndefined();
+    expect(parseUrl(scheme, '/leave')).toBeUndefined();
+  });
+
+  it('makes the round trip of buildUrl on every page of the site', () => {
+    for (const locale of ['en', 'fr', 'es']) {
+      for (const name of ['leave', 'privacy']) {
+        const page = { kind: 'site-page' as const, locale, name };
+        const built = buildUrl(withPages, page);
+        expect(parseUrl(withPages, built)).toEqual(page);
+      }
+    }
   });
 });

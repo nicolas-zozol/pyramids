@@ -11,7 +11,7 @@ export function robotsOf(indexable: boolean, open = INDEXING_OPEN): string {
   return indexable && open ? 'index, follow' : 'noindex, nofollow';
 }
 
-/** Landing, product and article pages; a roll page when it lists an article; never a tag page. */
+/** Landing, product and article pages, and the privacy page of the site, never its leave page; a roll page when it lists an article; never a tag page. */
 export function isIndexable(
   page: PageUrl,
   articles: readonly ArticleIndexEntry[],
@@ -21,6 +21,8 @@ export function isIndexable(
     case 'product':
     case 'article':
       return true;
+    case 'site-page':
+      return page.name === 'privacy';
     case 'tag':
       return false;
     case 'blog-home':

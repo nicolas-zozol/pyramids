@@ -10,11 +10,15 @@ export interface Submission {
 
 export type JoinOutcome = 'joined' | 'quarantined' | 'wrong-address';
 
+export type LeaveOutcome = 'left' | 'wrong-address';
+
 export interface Waitlist {
   /** Decoy first: absent, not a string or not empty once trimmed is quarantined; then the address, cut and lowercased; an existing entry is never updated. */
   join(submission: Submission): Promise<JoinOutcome>;
   /** Removes the entry of the token; an unknown token does nothing. */
   leave(token: string): Promise<void>;
+  /** Normalised as join; removes the entry of the address from this list, known or not: left; never reads nor writes the quarantine. */
+  leaveByAddress(email: unknown): Promise<LeaveOutcome>;
 }
 
 const MAX_ADDRESS_LENGTH = 254;
@@ -52,6 +56,17 @@ export function createWaitlist(
         'DELETE FROM waitlist_entry WHERE list = $1 AND leave_token = $2',
         [name, token],
       );
+    },
+    async leaveByAddress(email) {
+      const address = normalize(email);
+      if (address === undefined) {
+        return 'wrong-address';
+      }
+      await pool.query(
+        'DELETE FROM waitlist_entry WHERE list = $1 AND email = $2',
+        [name, address],
+      );
+      return 'left';
     },
   };
 }

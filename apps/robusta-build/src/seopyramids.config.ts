@@ -101,8 +101,51 @@ export interface PageCopy {
   landing: LandingCopy;
   /** The page of RB Compound: its agents, their open questions and boss. */
   rbCompound: RbCompoundCopy;
+  /** The privacy page: what the waiting list stores, why, how to leave and whom to write to. */
+  privacy: PrivacyCopy;
+  /** The page where a visitor leaves the waiting list. */
+  leave: LeaveCopy;
   /** Category slug to its label, for the Categories the Locale's published articles claim. */
   categoryLabels: Record<string, string>;
+}
+
+/** Every text of the privacy page. */
+export interface PrivacyCopy {
+  head: { title: string; description: string };
+  title: string;
+  lede: string;
+  storedTitle: string;
+  /** What is stored, one line each: the registration, the exit token, the submissions caught by the decoy field; each with its duration. */
+  stored: [string, string, string];
+  /** The API logs hold no address. */
+  logs: string;
+  whyTitle: string;
+  why: string;
+  leaveTitle: string;
+  leave: string;
+  /** The label of the link to the leave page. */
+  leaveLink: string;
+  /** Anyone can remove an address by typing it. */
+  anyone: string;
+  contactTitle: string;
+  /** The sentence the mailto link ends. */
+  contact: string;
+}
+
+/** Every text of the leave page. */
+export interface LeaveCopy {
+  head: { title: string; description: string };
+  title: string;
+  say: string;
+  label: string;
+  placeholder: string;
+  button: string;
+  /** Under the field when the address is wrong. */
+  addressError: string;
+  /** In its own line when the list could not be reached. */
+  retry: string;
+  /** The one confirmation, whatever the address. */
+  done: string;
 }
 
 export interface ListingCopy {
@@ -1152,6 +1195,49 @@ const en: PageCopy = {
       },
     },
   },
+  privacy: {
+    head: {
+      title: 'Privacy: what Robusta Build keeps for the Rooftop waiting list',
+      description:
+        'What Robusta Build stores when you join the Rooftop waiting list, for how long, why, and how to leave the list.',
+    },
+    title: 'What Robusta Build keeps about you',
+    lede: 'The Rooftop waiting list is the only form of this site. Here is what it keeps.',
+    storedTitle: 'What is stored',
+    stored: [
+      'Your registration: your email address, in lower case, and the date you joined. Kept until you leave the list, or until the message announcing Rooftop is sent.',
+      'Your exit token: a random code tied to your registration. It is not sent to you yet. Deleted with the registration.',
+      'The submissions caught by the hidden field: when something fills a field no visitor sees, the date, the address and the content of that field are kept. Kept with no time limit. Leaving the list does not delete them.',
+    ],
+    logs: 'The logs of the API contain no email address.',
+    whyTitle: 'Why',
+    why: 'To send you one message, the day Rooftop opens. Nothing else: no newsletter, no sale, no sharing.',
+    leaveTitle: 'Leave the list',
+    leave: 'Type your address on the leave page and your registration is deleted.',
+    leaveLink: 'leave the list',
+    anyone:
+      'Anyone can remove an address by typing it: the page cannot tell who is typing. If someone removes yours, join again.',
+    contactTitle: 'Any other request',
+    contact:
+      'To see what the hidden-field submissions hold about you, or to ask for their deletion, write to',
+  },
+  leave: {
+    head: {
+      title: 'Leave the Rooftop waiting list',
+      description:
+        'Type your email address to be removed from the Rooftop waiting list of Robusta Build.',
+    },
+    title: 'Leave the waiting list',
+    say: 'Type the address you joined with. It is removed from the list, and you get no message the day Rooftop opens.',
+    label: 'Your email',
+    placeholder: 'name@example.com',
+    button: 'leave the list',
+    addressError:
+      'This does not look like an email address. Example: name@example.com.',
+    retry:
+      'The list did not answer. What you typed is still there: try again in a moment.',
+    done: 'Done. If this address was on the list, it is removed.',
+  },
   categoryLabels: {
     blockchain: 'blockchain',
     javascript: 'javascript',
@@ -1863,6 +1949,51 @@ const fr: PageCopy = {
       },
     },
   },
+  privacy: {
+    head: {
+      title:
+        'Confidentialité : ce que Robusta Build garde pour la liste d’attente Rooftop',
+      description:
+        'Ce que Robusta Build enregistre quand vous rejoignez la liste d’attente de Rooftop, combien de temps, pourquoi, et comment quitter la liste.',
+    },
+    title: 'Ce que Robusta Build garde de vous',
+    lede: 'La liste d’attente de Rooftop est le seul formulaire de ce site. Voici ce qu’elle garde.',
+    storedTitle: 'Ce qui est enregistré',
+    stored: [
+      'Votre inscription : votre adresse e-mail, en minuscules, et la date d’inscription. Gardée jusqu’à ce que vous quittiez la liste, ou que le message d’ouverture de Rooftop soit envoyé.',
+      'Votre jeton de sortie : un code aléatoire rattaché à votre inscription. Il ne vous est pas encore envoyé. Supprimé avec l’inscription.',
+      'Les soumissions piégées par le champ caché : quand quelque chose remplit un champ qu’aucun visiteur ne voit, la date, l’adresse et le contenu de ce champ sont gardés. Gardées sans limite de durée. Quitter la liste ne les supprime pas.',
+    ],
+    logs: 'Les journaux de l’API ne contiennent aucune adresse e-mail.',
+    whyTitle: 'Pourquoi',
+    why: 'Pour vous envoyer un seul message, le jour où Rooftop ouvre. Rien d’autre : pas de newsletter, pas de vente, pas de partage.',
+    leaveTitle: 'Quitter la liste',
+    leave:
+      'Saisissez votre adresse sur la page de départ : votre inscription est supprimée.',
+    leaveLink: 'quitter la liste',
+    anyone:
+      'N’importe qui peut retirer une adresse en la saisissant : la page ne sait pas qui écrit. Si quelqu’un retire la vôtre, inscrivez-vous de nouveau.',
+    contactTitle: 'Toute autre demande',
+    contact:
+      'Pour voir ce que contiennent sur vous les soumissions piégées, ou en demander la suppression, écrivez à',
+  },
+  leave: {
+    head: {
+      title: 'Quitter la liste d’attente de Rooftop',
+      description:
+        'Saisissez votre adresse e-mail pour la retirer de la liste d’attente de Rooftop, chez Robusta Build.',
+    },
+    title: 'Quitter la liste d’attente',
+    say: 'Saisissez l’adresse avec laquelle vous vous êtes inscrit. Elle est retirée de la liste, et vous ne recevez rien le jour où Rooftop ouvre.',
+    label: 'Votre e-mail',
+    placeholder: 'nom@exemple.com',
+    button: 'quitter la liste',
+    addressError:
+      'Cela ne ressemble pas à une adresse e-mail. Exemple : nom@exemple.com.',
+    retry:
+      'La liste n’a pas répondu. Ce que vous avez saisi est toujours là : réessayez dans un instant.',
+    done: 'C’est fait. Si cette adresse était sur la liste, elle est retirée.',
+  },
   categoryLabels: {
     blockchain: 'blockchain',
     javascript: 'javascript',
@@ -2569,6 +2700,51 @@ const es: PageCopy = {
         fine: 'Pago con Stripe. Factura por email.',
       },
     },
+  },
+  privacy: {
+    head: {
+      title:
+        'Privacidad: lo que Robusta Build guarda de la lista de espera de Rooftop',
+      description:
+        'Lo que Robusta Build guarda cuando te unes a la lista de espera de Rooftop, durante cuánto tiempo, por qué, y cómo salir de la lista.',
+    },
+    title: 'Lo que Robusta Build guarda de ti',
+    lede: 'La lista de espera de Rooftop es el único formulario de este sitio. Esto es lo que guarda.',
+    storedTitle: 'Qué se guarda',
+    stored: [
+      'Tu registro: tu dirección de email, en minúsculas, y la fecha en que te uniste. Se guarda hasta que salgas de la lista, o hasta que se envíe el mensaje de apertura de Rooftop.',
+      'Tu token de salida: un código aleatorio ligado a tu registro. Todavía no se te envía. Se borra con el registro.',
+      'Los envíos atrapados por el campo oculto: cuando algo rellena un campo que ningún visitante ve, se guardan la fecha, la dirección y el contenido de ese campo. Se guardan sin límite de tiempo. Salir de la lista no los borra.',
+    ],
+    logs: 'Los registros de la API no contienen ninguna dirección de email.',
+    whyTitle: 'Por qué',
+    why: 'Para enviarte un solo mensaje, el día en que Rooftop abre. Nada más: sin newsletter, sin venta, sin compartir.',
+    leaveTitle: 'Salir de la lista',
+    leave:
+      'Escribe tu dirección en la página de salida y tu registro se borra.',
+    leaveLink: 'salir de la lista',
+    anyone:
+      'Cualquiera puede retirar una dirección escribiéndola: la página no sabe quién escribe. Si alguien retira la tuya, únete de nuevo.',
+    contactTitle: 'Cualquier otra solicitud',
+    contact:
+      'Para ver lo que los envíos atrapados guardan sobre ti, o pedir que se borren, escribe a',
+  },
+  leave: {
+    head: {
+      title: 'Salir de la lista de espera de Rooftop',
+      description:
+        'Escribe tu dirección de email para retirarla de la lista de espera de Rooftop, de Robusta Build.',
+    },
+    title: 'Salir de la lista de espera',
+    say: 'Escribe la dirección con la que te uniste. Se retira de la lista, y no recibes nada el día en que Rooftop abre.',
+    label: 'Tu email',
+    placeholder: 'nombre@ejemplo.com',
+    button: 'salir de la lista',
+    addressError:
+      'Esto no parece una dirección de email. Ejemplo: nombre@ejemplo.com.',
+    retry:
+      'La lista no respondió. Lo que escribiste sigue ahí: inténtalo de nuevo en un momento.',
+    done: 'Hecho. Si esta dirección estaba en la lista, se ha retirado.',
   },
   categoryLabels: {},
 };

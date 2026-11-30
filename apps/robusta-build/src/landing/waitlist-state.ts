@@ -17,3 +17,10 @@ export async function stateAfterSubmit(
 ): Promise<WaitlistResult> {
   return valid ? client.join(email, website) : 'wrong-address';
 }
+
+/** The class of the form: the invalid class only in the wrong-address state. */
+export function formClassOf(state: PopupState): string {
+  return state === 'wrong-address'
+    ? 'sk-field rb-waitlist-form is-invalid'
+    : 'sk-field rb-waitlist-form';
+}

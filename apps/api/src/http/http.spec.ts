@@ -247,6 +247,184 @@ describe('DELETE /waitlists/rooftop/{token}', () => {
   });
 });
 
+// R-LEAVELIST-01, R-LEAVELIST-03, R-LEAVELIST-04, AC-LEAVELIST-2, AC-LEAVELIST-3
+describe('POST /waitlists/rooftop/leave', () => {
+  const leave = (
+    app: ReturnType<typeof server>,
+    payload: unknown,
+    headers: Record<string, string> = {},
+  ) =>
+    app.inject({
+      method: 'POST',
+      url: '/waitlists/rooftop/leave',
+      headers: {
+        'content-type': 'application/json',
+        origin: ORIGIN,
+        ...headers,
+      },
+      payload: typeof payload === 'string' ? payload : JSON.stringify(payload),
+    });
+
+  const comparable = (response: Awaited<ReturnType<typeof leave>>) => {
+    const {
+      date: _a,
+      'x-request-id': _b,
+      ...rest
+    } = response.headers as Record<string, unknown>;
+    return { status: response.statusCode, body: response.body, headers: rest };
+  };
+
+  it('removes the address, whatever its case and spaces, and answers 200 left', async () => {
+    const app = server();
+    await post(app, { email: 'Ann@Example.com', website: '' });
+    await post(app, { email: 'bob@example.com', website: '' });
+
+    const response = await leave(app, { email: '  ann@example.com ' });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ status: 'left' });
+    expect((await entries()).map((row) => row.email)).toEqual([
+      'bob@example.com',
+    ]);
+  });
+
+  it('answers a removed, unknown, already removed and quarantine-only address the same, headers included', async () => {
+    const app = server();
+    await post(app, { email: 'ann@example.com', website: '' });
+    await post(app, { email: 'only@example.com', website: 'bot' });
+    const removed = await leave(app, { email: 'ann@example.com' });
+    const again = await leave(app, { email: 'ann@example.com' });
+    const unknown = await leave(app, { email: 'nobody@example.com' });
+    const quarantined = await leave(app, { email: 'only@example.com' });
+
+    for (const response of [again, unknown, quarantined]) {
+      expect(comparable(response)).toEqual(comparable(removed));
+    }
+    expect(removed.statusCode).toBe(200);
+    expect(await quarantine()).toHaveLength(1);
+  });
+
+  it('ignores the decoy: a filled website retires the address and quarantines nothing', async () => {
+    const app = server();
+    await post(app, { email: 'ann@example.com', website: '' });
+
+    const response = await leave(app, {
+      email: 'ann@example.com',
+      website: 'spam',
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(await entries()).toEqual([]);
+    expect(await quarantine()).toEqual([]);
+  });
+
+  it.each([
+    ['empty', { email: '' }],
+    ['malformed', { email: 'name.example.com' }],
+    ['absent', {}],
+    ['not a string', { email: 12 }],
+  ])(
+    'answers 422 wrong-address for an address %s and removes nothing',
+    async (_name, body) => {
+      const app = server();
+      await post(app, { email: 'ann@example.com', website: '' });
+
+      const response = await leave(app, body);
+
+      expect(response.statusCode).toBe(422);
+      expect(response.json()).toEqual({ error: 'wrong-address' });
+      expect(await entries()).toHaveLength(1);
+    },
+  );
+
+  it.each([
+    ['unreadable', '{"email":'],
+    ['an array', '[]'],
+    ['null', 'null'],
+    ['an empty body', ''],
+  ])('answers 400 bad-request for %s', async (_name, payload) => {
+    const response = await leave(server(), payload);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: 'bad-request' });
+  });
+
+  it('answers 413, 415 and 403 like the join route', async () => {
+    const app = server();
+    await post(app, { email: 'ann@example.com', website: '' });
+
+    const large = await leave(app, {
+      email: 'ann@example.com',
+      pad: 'x'.repeat(5000),
+    });
+    const media = await leave(app, 'email=ann@example.com', {
+      'content-type': 'application/x-www-form-urlencoded',
+    });
+    const origin = await leave(
+      app,
+      { email: 'ann@example.com' },
+      { origin: 'https://evil.example' },
+    );
+
+    expect(large.statusCode).toBe(413);
+    expect(media.statusCode).toBe(415);
+    expect(origin.statusCode).toBe(403);
+    expect(origin.headers['access-control-allow-origin']).toBeUndefined();
+    expect(await entries()).toHaveLength(1);
+  });
+
+  it('answers 500 unavailable when the database cannot be reached', async () => {
+    const broken = new Pool({
+      connectionString: TEST_DATABASE_URL.replace(':5442', ':1'),
+    });
+    const response = await leave(server({ pool: broken }), {
+      email: 'ann@example.com',
+    });
+    await broken.end();
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({ error: 'unavailable' });
+  });
+
+  it('sets no cookie, and keeps the address out of the logs under the route pattern', async () => {
+    const app = server();
+    await post(app, { email: 'ann.secret@example.com', website: '' });
+
+    const answers = [
+      await leave(app, { email: 'ann.secret@example.com' }),
+      await leave(app, { email: 'wrong address' }),
+    ];
+
+    for (const response of answers) {
+      expect(response.headers['set-cookie']).toBeUndefined();
+    }
+    const text = logs.join('');
+    expect(text).not.toMatch(/ann\.secret@example\.com|wrong address/);
+    const lines = logs.map((line) => JSON.parse(line));
+    expect(
+      lines.find((line) => line.route === '/waitlists/rooftop/leave'),
+    ).toMatchObject({ method: 'POST', status: 200 });
+  });
+
+  it('leaves the token route as it was: the old token answers 200 left and removes nothing', async () => {
+    const app = server();
+    await post(app, { email: 'ann@example.com', website: '' });
+    const [{ leave_token }] = await entries();
+    await leave(app, { email: 'ann@example.com' });
+    await post(app, { email: 'bob@example.com', website: '' });
+
+    const response = await app.inject({
+      method: 'DELETE',
+      url: `/waitlists/rooftop/${leave_token}`,
+      headers: { origin: ORIGIN },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ status: 'left' });
+    expect(await entries()).toHaveLength(1);
+  });
+});
+
 // R-JOINLIST-21, R-JOINLIST-23
 describe('CORS', () => {
   it('answers 403 origin before reading the body, preflight included', async () => {

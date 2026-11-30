@@ -22,6 +22,10 @@ export function buildUrl(scheme: UrlScheme, page: PageUrl): string {
     return `${prefix}/${page.product}`;
   }
 
+  if (page.kind === 'site-page') {
+    return `${prefix}/${page.name}`;
+  }
+
   const root = `${prefix}/${scheme.contentRoot}`;
 
   switch (page.kind) {

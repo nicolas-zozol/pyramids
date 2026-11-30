@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { SiteLink } from '../components/SiteLink.tsx';
-import { urlScheme } from '../routing/scheme.ts';
+import { privacyUrl } from '../privacy/index.ts';
 import { getPageCopy } from '../seopyramids.config.ts';
 import { waitlistClient } from '../waitlist/index.ts';
-import { type PopupState, stateAfterSubmit } from './waitlist-state.ts';
+import {
+  type PopupState,
+  formClassOf,
+  stateAfterSubmit,
+} from './waitlist-state.ts';
 
 export interface WaitlistPopupProps {
   locale: string;
@@ -18,11 +22,6 @@ export interface WaitlistPopupProps {
 export const WAITLIST_ANCHOR = 'rooftop-waiting-list';
 
 const DONE_ANCHOR = `${WAITLIST_ANCHOR}-done`;
-
-/** The privacy notice of a Locale, a page that does not exist yet. */
-export function privacyHref(locale: string): string {
-  return locale === urlScheme.defaultLocale ? '/privacy' : `/${locale}/privacy`;
-}
 
 /** The canvas boards Waitlist and WaitlistDone: the two screens of the popup, side by side and opened by `:target`, the form sent by script. */
 export function WaitlistPopup({
@@ -94,7 +93,7 @@ export function WaitlistPopup({
             </div>
 
             <form
-              className={`sk-field rb-waitlist-form${wrong ? 'is-invalid' : ''}`}
+              className={formClassOf(state)}
               noValidate
               onSubmit={submit}
               onInput={() => {
@@ -134,7 +133,7 @@ export function WaitlistPopup({
                 <span>{form.addressError}</span>
               </p>
               <p className="sk-field-note" id="wl-email-note">
-                {form.note} <a href={privacyHref(locale)}>{form.privacyLink}</a>
+                {form.note} <a href={privacyUrl(locale)}>{form.privacyLink}</a>
               </p>
               <div className="rb-offscreen" aria-hidden="true">
                 <label htmlFor="wl-website">{decoyLabel}</label>

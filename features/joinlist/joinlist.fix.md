@@ -2,7 +2,7 @@
 lastUpdate: '2026-11-30'
 owner: joinlist.story.md
 infix: JOINLIST
-status: OPEN
+status: CLOSED
 grain: BATCH
 ---
 
@@ -29,7 +29,7 @@ Publier une page de confidentialité dans les trois Locales, liée depuis la pop
 - La page décrit le départ de la liste tel que FIX-JOINLIST-2 le rend possible, jamais une promesse sans chemin
 - Arbitrage (Nicolas, 2026-11-30) : Claude Code rédige le texte des trois Locales à partir de la note de la popup, dans la mise en page des articles ; relecture par Nicolas avant le commit, puis un prompt pour Claude Design
 
-- Fixed:
+- Fixed: 2026-11-30, leavelist
 
 ## FIX-JOINLIST-2 — Aucun chemin pour quitter la liste d'attente (P1)
 
@@ -53,7 +53,7 @@ Donner au visiteur un chemin simple jusqu'à la route de désinscription, par un
 - Contrainte : une adresse inconnue reçoit la même réponse qu'une adresse retirée, pour ne pas révéler qui est inscrit
 - Arbitrage (Nicolas, 2026-11-30) : une page de départ par Locale où l'inscrit tape son adresse, et l'API retire cette adresse ; n'importe qui peut retirer une adresse, risque accepté pour une liste d'attente
 
-- Fixed:
+- Fixed: 2026-11-30, leavelist
 
 ## FIX-JOINLIST-3 — Espace manquant dans la classe du formulaire invalide (P3)
 
@@ -73,4 +73,4 @@ Avec `wrong` vrai, la classe rendue est `rb-waitlist-formis-invalid`.
 
 Séparer la classe de base et la classe d'état par un espace, pour que l'état invalide s'ajoute à la classe de base.
 
-- Fixed:
+- Fixed: 2026-11-30, leavelist

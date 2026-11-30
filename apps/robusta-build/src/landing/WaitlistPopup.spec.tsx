@@ -3,6 +3,7 @@ import { LOCALES } from '../routing/scheme.ts';
 import { getPageCopy } from '../seopyramids.config.ts';
 import { classNames, hrefs, htmlText } from '../test-support/markup.ts';
 import { renderInRouter } from '../test-support/render-in-router.tsx';
+import * as popup from './WaitlistPopup.tsx';
 import { WaitlistPopup } from './WaitlistPopup.tsx';
 
 const PRIVACY = {
@@ -133,6 +134,13 @@ describe('WaitlistPopup markup', () => {
 
     expect(html).not.toContain('role="status"');
     expect(html).not.toContain('is-invalid');
+  });
+});
+
+// R-LEAVELIST-27: the link of the popup comes from the privacy package.
+describe('the privacy link of the popup', () => {
+  it('has no helper of its own any more', () => {
+    expect(popup).not.toHaveProperty('privacyHref');
   });
 });
 
