@@ -1,6 +1,6 @@
 # Architecture: api
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 **Kind:** app
 
 ## Parent
@@ -14,7 +14,7 @@
 ## Apps, modules, packages
 
 - package `http` — l'instance Fastify : contrôle de l'origine contre les origines exactes de `CORS_ORIGINS` (403 sinon, jamais `*`), limite de corps de 4096 octets (413), corps d'erreur, journaux JSON, et un plugin par groupe de routes (`waitlist-routes.ts`).
-- package `waitlist` — la décision métier d'une liste d'attente : le leurre d'abord (mis en quarantaine, jamais listé), puis l'adresse, puis l'entrée ; la sortie par jeton. Parle à Postgres par un `Pick<Pool, 'query'>`.
+- package `waitlist` — la décision métier d'une liste d'attente : le leurre d'abord (mis en quarantaine, jamais listé), puis l'adresse, puis l'entrée ; la sortie par jeton ou par adresse. Parle à Postgres par un `Pick<Pool, 'query'>`.
 - package `db` — les migrations de la base, appliquées au démarrage.
 - `src/config.ts` — `loadConfig` lit `DATABASE_URL` et `CORS_ORIGINS` (obligatoires) et `PORT` (8080 par défaut), et nomme la variable refusée, jamais sa valeur.
 - `src/test-support/database.ts` — l'aide des tests, hors API.
@@ -48,7 +48,8 @@
 Client code: app `robusta-build`, `src/waitlist/client.ts`, depuis le navigateur.
 
 - `POST /waitlists/rooftop`, corps `{ "email", "website" }` : 200 `{ "status": "joined" }`, y compris quand `website` est non vide ou absent ; 422 `wrong-address` ; 400 si le corps n'est pas un objet ; 413 au-dessus de la limite.
-- `DELETE /waitlists/rooftop/{token}` : prend le jeton de sortie, jamais une adresse. 200 `{ "status": "left" }`, que le jeton soit connu ou non.
+- `POST /waitlists/rooftop/leave`, corps `{ "email" }` : 200 `{ "status": "left" }`, que l'adresse soit connue ou non ; 422 `wrong-address` ; 400 si le corps n'est pas un objet ; 413 au-dessus de la limite.
+- `DELETE /waitlists/rooftop/{token}` : prend le jeton de sortie. 200 `{ "status": "left" }`, que le jeton soit connu ou non.
 - Toute origine hors de `CORS_ORIGINS` : 403.
 
 ### library API of package `waitlist` in app `api`
@@ -56,12 +57,15 @@ Client code: app `robusta-build`, `src/waitlist/client.ts`, depuis le navigateur
 ```ts
 type WaitlistName = 'rooftop'
 type Submission, JoinOutcome = 'joined' | 'quarantined' | 'wrong-address'
+type LeaveOutcome = 'left' | 'wrong-address'
 
 interface Waitlist {
   /** Decoy first, then the address; an existing entry is never updated. */
   join(submission: Submission): Promise<JoinOutcome>;
   /** An unknown token does nothing. */
   leave(token: string): Promise<void>;
+  /** Known or not, the address is left; the quarantine is never touched. */
+  leaveByAddress(email: unknown): Promise<LeaveOutcome>;
 }
 
 createWaitlist(name: WaitlistName, pool: Pick<Pool, 'query'>): Waitlist

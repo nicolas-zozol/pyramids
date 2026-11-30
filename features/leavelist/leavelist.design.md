@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-30'
 feature: leavelist
 infix: LEAVELIST
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-30'
+commit: '47981c7'
 sources: './leavelist.story.md, ./leavelist.brainstorm.md, ./decisions-and-questions.md, ../joinlist/joinlist.design.md, ../joinlist/joinlist.fix.md'
 ---
 

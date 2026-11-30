@@ -7,7 +7,8 @@ Design: `features/joinlist/joinlist.design.md`.
 ## Routes
 
 - `POST /waitlists/rooftop`: body `{ "email", "website" }`. 200 `{ "status": "joined" }`, also when `website` is non-empty or absent (the address is then quarantined and not listed). 422 `wrong-address`. 400 when the body is not an object. 413 above the body limit.
-- `DELETE /waitlists/rooftop/{token}`: takes the exit token, never an address. 200 `{ "status": "left" }`, whether the token is known or not.
+- `POST /waitlists/rooftop/leave`: body `{ "email" }`. The address is normalised (trimmed, lowercased) and removed. 200 `{ "status": "left" }` whether the address was removed, unknown or already removed. 422 `wrong-address`. 400, 403, 413 and 415 as for `POST /waitlists/rooftop`.
+- `DELETE /waitlists/rooftop/{token}`: takes the exit token. 200 `{ "status": "left" }`, whether the token is known or not.
 
 Origins other than the configured ones get 403.
 
