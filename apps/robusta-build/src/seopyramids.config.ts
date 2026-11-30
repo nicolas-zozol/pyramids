@@ -130,11 +130,24 @@ export interface NavCopy {
 /** The home page: the building, the two products, Masala Parser, the notes and the workshop. */
 export interface LandingCopy {
   head: { title: string; description: string };
+  hello: HelloCopy;
   hero: HomeHeroCopy;
   products: ProductsCopy;
   masala: MasalaCopy;
   notes: NotesCopy;
   workshop: WorkshopCopy;
+}
+
+/** The band under the site header of the home, for a first visit: what the house is. */
+export interface HelloCopy {
+  /** The name of the band, for readers. */
+  label: string;
+  /** The tag before the first line. */
+  tag: string;
+  /** What the house is, in one sentence. */
+  house: TextRun[];
+  /** The products, in one sentence. */
+  products: TextRun[];
 }
 
 /** A floor of the building of the home page. */
@@ -207,9 +220,49 @@ export interface ProductsCopy {
     /** The note under the screenshot, in italics. */
     note: string;
     waitingListLabel: string;
-    /** The subject of the email the waiting list link opens. */
-    waitingListSubject: string;
+    /** The popup the waiting list button opens. */
+    waitlist: WaitlistCopy;
   };
+}
+
+/** The first screen of the waiting list popup: the request for an email. */
+export interface WaitlistFormCopy {
+  eyebrow: string;
+  title: string;
+  say: string;
+  label: string;
+  placeholder: string;
+  button: string;
+  /** Under the field when the address is wrong. */
+  addressError: string;
+  /** In its own line when the list could not be reached. */
+  retry: string;
+  /** Before the link to the privacy notice. */
+  note: string;
+  privacyLink: string;
+  promisesLabel: string;
+  /** What the email is used for: three promises. */
+  promises: [string, string, string];
+  benefitsLabel: string;
+  benefits: [string, string, string];
+  /** The text of the cross, for readers who cannot see it. */
+  close: string;
+}
+
+/** The second screen of the waiting list popup: the thanks. */
+export interface WaitlistDoneCopy {
+  title: string;
+  say: string;
+  close: string;
+  rbCompoundLink: string;
+}
+
+/** Every text of the waiting list popup of Rooftop. */
+export interface WaitlistCopy {
+  form: WaitlistFormCopy;
+  done: WaitlistDoneCopy;
+  /** The label of the decoy field, which no visitor reads. */
+  decoyLabel: string;
 }
 
 /** The texts of Masala Parser's section; its code is the same in every Locale. */
@@ -469,6 +522,21 @@ const en: PageCopy = {
       description:
         'Robusta Build makes RB Compound, six agents for Claude Code, and Rooftop, the view from above that lets you steer them. Also Masala Parser, a library of parser combinators, and AI workshops for teams.',
     },
+    hello: {
+      label: 'About this site',
+      tag: 'new here?',
+      house: [
+        'Robusta Build is a french company working in developer tools and ecommerce.',
+      ],
+      products: [
+        { strong: 'RB Compound' },
+        ' and ',
+        { strong: 'Rooftop' },
+        ' are AI tools. ',
+        { strong: 'Masala Parser' },
+        ' is an open sourced parser generator.',
+      ],
+    },
     hero: {
       title: 'Invest in your code for the long term',
       eyebrow: '// Stop gambling in a one-shot-app',
@@ -552,7 +620,42 @@ const en: PageCopy = {
           'A screenshot of Rooftop: a module and its five batches in a row on a blue mat. The first batch is open, with its open questions; the next four are locked behind it.',
         note: 'A module of a real project: the first batch is being built, and the next four wait for it.',
         waitingListLabel: 'join the waiting list',
-        waitingListSubject: 'Rooftop waiting list',
+        waitlist: {
+          form: {
+            eyebrow: '// Rooftop · waiting list',
+            title: 'Know the day Rooftop opens.',
+            say: 'Rooftop is not out yet. Leave your email and you get one message, the day it is ready to install.',
+            label: 'Your email',
+            placeholder: 'name@example.com',
+            button: 'join the waiting list',
+            addressError:
+              'This does not look like an email address. Example: name@example.com.',
+            retry:
+              'The list did not answer. Your address is kept: try again in a moment.',
+            note: 'Robusta Build uses this address for that one message.',
+            privacyLink: 'privacy notice',
+            promisesLabel: 'What happens to your email',
+            promises: [
+              'one message, no newsletter',
+              'never sold, never shared',
+              'one click to leave the list',
+            ],
+            benefitsLabel: 'Three things you only see from above:',
+            benefits: [
+              'the whole plan, on one mat',
+              'where each story stands',
+              'the questions that wait for you',
+            ],
+            close: 'close',
+          },
+          done: {
+            title: 'You are on the list.',
+            say: 'Thank you. You get one message, the day Rooftop opens.',
+            close: 'close',
+            rbCompoundLink: 'while you wait: RB Compound →',
+          },
+          decoyLabel: 'Do not fill in this field',
+        },
       },
     },
     masala: {
@@ -1120,6 +1223,21 @@ const fr: PageCopy = {
       description:
         'Robusta Build fait RB Compound, six agents pour Claude Code, et Rooftop, la vue d’en haut pour les piloter. Et aussi Masala Parser, une bibliothèque de parser combinators, et des workshops IA pour les équipes.',
     },
+    hello: {
+      label: 'À propos de ce site',
+      tag: 'nouveau ici ?',
+      house: [
+        'Robusta Build est une entreprise française qui travaille sur les outils pour développeurs et l’e-commerce.',
+      ],
+      products: [
+        { strong: 'RB Compound' },
+        ' et ',
+        { strong: 'Rooftop' },
+        ' sont des outils d’IA. ',
+        { strong: 'Masala Parser' },
+        ' est un générateur de parsers open source.',
+      ],
+    },
     hero: {
       title: 'Investissez dans votre code sur le long terme',
       eyebrow: '// Arrêtez de jouer votre code sur une app one-shot',
@@ -1206,7 +1324,42 @@ const fr: PageCopy = {
           'Une capture de Rooftop : un module et ses cinq lots en rang sur un tapis bleu. Le premier lot est ouvert, avec ses questions ouvertes ; les quatre suivants sont verrouillés derrière lui.',
         note: 'Un module d’un vrai projet : le premier lot est en construction, et les quatre suivants l’attendent.',
         waitingListLabel: 'rejoindre la liste d’attente',
-        waitingListSubject: 'Liste d’attente Rooftop',
+        waitlist: {
+          form: {
+            eyebrow: '// Rooftop · liste d’attente',
+            title: 'Sachez le jour où Rooftop ouvre.',
+            say: 'Rooftop n’est pas encore sorti. Laissez votre e-mail et vous recevez un seul message, le jour où il est prêt à installer.',
+            label: 'Votre e-mail',
+            placeholder: 'nom@exemple.com',
+            button: 'rejoindre la liste d’attente',
+            addressError:
+              'Cela ne ressemble pas à une adresse e-mail. Exemple : nom@exemple.com.',
+            retry:
+              'La liste n’a pas répondu. Votre adresse est gardée : réessayez dans un instant.',
+            note: 'Robusta Build utilise cette adresse pour ce seul message.',
+            privacyLink: 'avis de confidentialité',
+            promisesLabel: 'Ce qui arrive à votre e-mail',
+            promises: [
+              'un seul message, pas de newsletter',
+              'jamais vendu, jamais partagé',
+              'un clic pour quitter la liste',
+            ],
+            benefitsLabel: 'Trois choses qu’on ne voit que d’en haut :',
+            benefits: [
+              'tout le plan, sur un seul tapis',
+              'où en est chaque story',
+              'les questions qui vous attendent',
+            ],
+            close: 'fermer',
+          },
+          done: {
+            title: 'Vous êtes sur la liste.',
+            say: 'Merci. Vous recevez un seul message, le jour où Rooftop ouvre.',
+            close: 'fermer',
+            rbCompoundLink: 'en attendant : RB Compound →',
+          },
+          decoyLabel: 'Ne remplissez pas ce champ',
+        },
       },
     },
     masala: {
@@ -1782,6 +1935,21 @@ const es: PageCopy = {
       description:
         'Robusta Build hace RB Compound, seis agentes para Claude Code, y Rooftop, la vista desde arriba para dirigirlos. Y también Masala Parser, una biblioteca de parser combinators, y talleres de IA para equipos.',
     },
+    hello: {
+      label: 'Sobre este sitio',
+      tag: '¿nuevo aquí?',
+      house: [
+        'Robusta Build es una empresa francesa que trabaja en herramientas para desarrolladores y comercio electrónico.',
+      ],
+      products: [
+        { strong: 'RB Compound' },
+        ' y ',
+        { strong: 'Rooftop' },
+        ' son herramientas de IA. ',
+        { strong: 'Masala Parser' },
+        ' es un generador de parsers de código abierto.',
+      ],
+    },
     hero: {
       title: 'Invierte en tu código a largo plazo',
       eyebrow: '// Deja de apostar tu código a una app de un solo uso',
@@ -1866,7 +2034,42 @@ const es: PageCopy = {
           'Una captura de Rooftop: un módulo y sus cinco lotes en fila sobre una alfombra azul. El primer lote está abierto, con sus preguntas abiertas; los cuatro siguientes están bloqueados detrás.',
         note: 'Un módulo de un proyecto real: el primer lote está en construcción, y los cuatro siguientes lo esperan.',
         waitingListLabel: 'unirme a la lista de espera',
-        waitingListSubject: 'Lista de espera de Rooftop',
+        waitlist: {
+          form: {
+            eyebrow: '// Rooftop · lista de espera',
+            title: 'Entérate del día en que Rooftop abre.',
+            say: 'Rooftop aún no ha salido. Deja tu email y recibes un solo mensaje, el día en que esté listo para instalar.',
+            label: 'Tu email',
+            placeholder: 'nombre@ejemplo.com',
+            button: 'unirme a la lista de espera',
+            addressError:
+              'Esto no parece una dirección de email. Ejemplo: nombre@ejemplo.com.',
+            retry:
+              'La lista no respondió. Tu dirección se conserva: inténtalo de nuevo en un momento.',
+            note: 'Robusta Build usa esta dirección para ese único mensaje.',
+            privacyLink: 'aviso de privacidad',
+            promisesLabel: 'Qué pasa con tu email',
+            promises: [
+              'un solo mensaje, sin newsletter',
+              'nunca vendido, nunca compartido',
+              'un clic para salir de la lista',
+            ],
+            benefitsLabel: 'Tres cosas que solo se ven desde arriba:',
+            benefits: [
+              'todo el plan, sobre una sola alfombra',
+              'en qué punto está cada story',
+              'las preguntas que te esperan',
+            ],
+            close: 'cerrar',
+          },
+          done: {
+            title: 'Estás en la lista.',
+            say: 'Gracias. Recibes un solo mensaje, el día en que Rooftop abre.',
+            close: 'cerrar',
+            rbCompoundLink: 'mientras esperas: RB Compound →',
+          },
+          decoyLabel: 'No rellenes este campo',
+        },
       },
     },
     masala: {

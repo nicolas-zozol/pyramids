@@ -47,6 +47,9 @@ vi.mock('../page-data/index.ts', async (importOriginal) => ({
 vi.mock('@/styles/rb-compound.css?url', () => ({
   default: '/assets/rb-compound-BBdZ4QAh.css',
 }));
+vi.mock('@/styles/rb-tech.css?url', () => ({
+  default: '/assets/rb-tech-Zy9x8W7v.css',
+}));
 vi.mock('@/styles/rb-compound-sections.css?url', () => ({
   default: '/assets/rb-compound-sections-AbCd_-12.css',
 }));
@@ -224,7 +227,7 @@ describe('the root route', () => {
   });
 
   // R-FONTASSETWEIGHT-01, R-FONTASSETWEIGHT-02, R-FONTASSETWEIGHT-41
-  it('preloads only the IBM Plex Sans normal font file, the same on every Locale, after the five stylesheets', async () => {
+  it('preloads only the IBM Plex Sans normal font file, the same on every Locale, after the six stylesheets', async () => {
     const linksOf = async (locale: string) =>
       (
         (await RootRoute.options.head?.({
@@ -233,8 +236,8 @@ describe('the root route', () => {
       ).links;
     const [en, fr, es] = await Promise.all(LOCALES.map(linksOf));
 
-    expect(en.slice(0, 5).map((link) => link.rel)).toEqual(
-      Array(5).fill('stylesheet'),
+    expect(en.slice(0, 6).map((link) => link.rel)).toEqual(
+      Array(6).fill('stylesheet'),
     );
     const preloads = en.filter((link) => link.rel === 'preload');
     expect(preloads).toHaveLength(1);
@@ -246,7 +249,7 @@ describe('the root route', () => {
     });
     expect(preloads[0].href).toContain('ibm-plex-sans-latin-wght-normal');
     expect(preloads[0].href).not.toContain('italic');
-    expect(en.slice(5)).toEqual(preloads);
+    expect(en.slice(6)).toEqual(preloads);
     expect(fr).toEqual(en);
     expect(es).toEqual(en);
     expect(

@@ -9,6 +9,7 @@ describe('netlifyBuildDefine', () => {
     ).toEqual({
       'process.env.NETLIFY': '"true"',
       'process.env.CONTEXT': '"production"',
+      'process.env.ROBUSTA_API_ORIGIN': '""',
     });
   });
 
@@ -16,7 +17,17 @@ describe('netlifyBuildDefine', () => {
     expect(netlifyBuildDefine({ NETLIFY_LOCAL: 'true' })).toEqual({
       'process.env.NETLIFY': '""',
       'process.env.CONTEXT': '""',
+      'process.env.ROBUSTA_API_ORIGIN': '""',
     });
+  });
+
+  // R-JOINLIST-62
+  it('writes ROBUSTA_API_ORIGIN as a literal too', () => {
+    expect(
+      netlifyBuildDefine({
+        ROBUSTA_API_ORIGIN: 'https://api-recette.robusta.build',
+      })['process.env.ROBUSTA_API_ORIGIN'],
+    ).toBe('"https://api-recette.robusta.build"');
   });
 
   it('defines nothing else of process.env', () => {
@@ -28,6 +39,10 @@ describe('netlifyBuildDefine', () => {
           URL: 'https://www.robusta.build',
         }),
       ),
-    ).toEqual(['process.env.NETLIFY', 'process.env.CONTEXT']);
+    ).toEqual([
+      'process.env.NETLIFY',
+      'process.env.CONTEXT',
+      'process.env.ROBUSTA_API_ORIGIN',
+    ]);
   });
 });

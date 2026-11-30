@@ -9,13 +9,17 @@ const STYLESHEETS = [
 /** The canvas's stylesheet, copied verbatim from Claude Design. */
 const CANVAS_STYLESHEET = 'src/styles/rb-compound.css';
 
-/** Every class name the site's stylesheets define: the design system's, and the canvas's copied verbatim. */
+/** The site's own technical rules, beside the canvas's stylesheet. */
+const TECH_STYLESHEET = 'src/styles/rb-tech.css';
+
+/** Every class name the site's stylesheets define: the design system's, the canvas's copied verbatim, and the site's technical rules. */
 export async function designSystemClassNames(): Promise<Set<string>> {
   const require = createRequire(import.meta.url);
   const css = (
     await Promise.all([
       ...STYLESHEETS.map((sheet) => readFile(require.resolve(sheet), 'utf8')),
       readFile(CANVAS_STYLESHEET, 'utf8'),
+      readFile(TECH_STYLESHEET, 'utf8'),
     ])
   ).join('\n');
   return new Set(

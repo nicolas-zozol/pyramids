@@ -97,11 +97,15 @@
 /* ---------- lang: the flag of a country, before the name of its language ----------
    a small cloth in the hand of the system, with the pen outline of .sk-file.
    --fr: blue, paper and red, standing. --es: red, gold and red, lying, without the arms:
-   at this size they would be a blot. the colors are those of the flags, fixed in the svg
-   like the colors of the banquise tiles: they are no token.
+   at this size they would be a blot. --en: the union flag, blue under two crosses of paper
+   and red, one slanted and one straight. the slanted red keeps to the middle of its paper:
+   the shift it has on the real flag is too small to draw at this size.
+   the colors are those of the flags, fixed in the svg like the colors of the banquise
+   tiles: they are no token.
    an empty element. beside the name of a language it is hidden from readers: the name says
    it. alone in a line of text it names the country: role="img" and the name of the country.
-   --fr also stands alone, as a file: assets/flag-fr.svg, the same drawing. change both. */
+   --fr and --en also stand alone, as files: assets/flag-fr.svg and assets/flag-en.svg, the same
+   drawings. change both copies of a flag. */
 .sk-lang {
   display: inline-block;
   flex: none;
@@ -116,6 +120,9 @@
 }
 .sk-lang--es {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 14'><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='%23aa151b'/><path d='M1.1,4.3 L19.9,4.1 L19.9,9.8 L1.1,9.9 Z' fill='%23f1bf00'/><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/></svg>");
+}
+.sk-lang--en {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 14'><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='%23012169'/><path d='M1.3,1.5 L1.3,2.9 L17.3,12.5 L19.6,12.5 L19.6,11.1 L3.6,1.5 Z M19.7,1.4 L17.4,1.4 L1.4,11.2 L1.4,12.6 L3.7,12.6 L19.7,2.8 Z' fill='%23fafaf7'/><path d='M1.3,1.5 L19.6,12.5 M19.7,1.4 L1.4,12.6' fill='none' stroke='%23c8102e' stroke-width='1'/><path d='M10.6,1.1 L10.4,12.9 M1.1,7.1 L19.9,6.9' fill='none' stroke='%23fafaf7' stroke-width='4'/><path d='M10.6,1.1 L10.4,12.9 M1.1,7.1 L19.9,6.9' fill='none' stroke='%23c8102e' stroke-width='2.4'/><path d='M1.3,1.5 Q10.5,0.9 19.7,1.4 Q20,7 19.6,12.5 Q10.5,13.1 1.4,12.6 Q1,7 1.3,1.5 Z' fill='none' stroke='%231a1a1a' stroke-width='1.3' stroke-linejoin='round'/></svg>");
 }
 
 /* ---------- heart: the heart of "made with", in the hand of the flags ----------
@@ -1235,6 +1242,8 @@
 }
 /* the languages, at the end of the links: each one is a flag alone, and the flag is the link.
    the name of the language stays in the link, for readers (.rb-sr) and in its title.
+   a page shows the two languages it is not written in, in the order en, fr, es:
+   --fr and --es on an english page, --en and --es on a french one, --en and --fr on a spanish one.
    the two flags stand closer than the links do, and each keeps a target of 44px. */
 .rb-langs {
   display: inline-flex;
@@ -1952,6 +1961,68 @@
   background: var(--paper-2);
 }
 
+/* hello: two lines right under the site header that say what the house is, for a first visit.
+   a .rb-band that leaves its top line to the header:
+     <aside class="rb-band rb-hello" aria-label="About this site">
+       <div class="rb-wrap">
+         <p><span class="sk-tag">new here?</span>What the house is, in one sentence.</p>
+         <p><b>A product</b> and <b>another</b>, in one sentence.</p>
+       </div>
+     </aside>
+   two paragraphs at the size of the page text, with the names in ink.
+   .rb-hello-hide is the way out, when the site remembers it: last in the .rb-wrap, a form with
+   one button, and beside the button the sentence that says what remembers the choice.
+     <form class="rb-hello-hide" method="post" action="...">
+       <button type="submit" aria-describedby="hello-hide-note"><span class="sk-cross" aria-hidden="true"></span>hide this</button>
+       <span id="hello-hide-note">A cookie remembers your choice.</span>
+     </form>
+   the button reads as a link, behind a small cross, and keeps a target of 44px. the way out
+   stands at the end of the band, across the two lines; in a narrow column (part 3) it goes
+   under them. */
+.rb-hello { border-top: 0; }
+.rb-hello > .rb-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: var(--sp-2);
+  padding-block: var(--sp-4);
+}
+.rb-hello p { grid-column: 1; margin: 0; }
+.rb-hello .sk-tag { margin-right: var(--sp-2); }
+.rb-hello b { color: var(--ink); }
+.rb-hello-hide {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 var(--sp-3);
+  margin: 0 0 0 var(--sp-6);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-mute);
+}
+.rb-hello-hide > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-accent);
+  font: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke-thin);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.rb-hello-hide > button:hover { color: var(--brand-accent-deep); }
+.rb-hello-hide > button:focus-visible { outline: var(--stroke) dashed var(--brand-accent); }
+.rb-hello-hide .sk-cross { width: 14px; height: 14px; background-color: currentColor; }
+
 /* shot: the place kept for a screenshot */
 .rb-shot {
   display: flex;
@@ -2461,6 +2532,9 @@
   .sk-loop > .sk-frame-tab { max-width: calc(100% - var(--sp-7)); font-size: 16px; white-space: normal; }
   .rb-offer { justify-content: flex-start; }
   .rb-workshop { padding: var(--sp-6) var(--sp-4); }
+  /* the way out of the hello band goes under its two lines */
+  .rb-hello > .rb-wrap { grid-template-columns: minmax(0, 1fr); }
+  .rb-hello-hide { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-left: 0; }
 }
 
 @container rb-sec (max-width: 480px) {
