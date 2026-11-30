@@ -52,11 +52,10 @@
   to = "/:splat"
   status = 301
 
-# The waiting list popup calls the API of Robusta Build: the recette API for the
-# branch deploys and the deploy previews, which have no value of their own for
-# production. Production and a local build without the variable call
-# https://api.robusta.build. A deploy preview has an origin per number: the
-# recette API answers it only once that exact origin is in its CORS_ORIGINS.
+# The waiting list popup calls the API of Robusta Build. Production and a local
+# build without the variable call https://api.robusta.build. Branch deploys and
+# deploy previews call the recette API, which answers a deploy preview only if its
+# origin is listed in CORS_ORIGINS of apps/api/deploy/env/recette.env.
 [context.branch-deploy.environment]
   ROBUSTA_API_ORIGIN = "https://api-recette.robusta.build"
 

@@ -122,6 +122,6 @@ Pages `/leave`, `/fr/leave`, `/es/leave` et `/privacy`, `/fr/privacy`, `/es/priv
 
 ## Dependencies
 
-- Dep 1: l'app `api` redéployée avec la route de départ avant la mise en ligne du site, sur la recette puis en production (dépôt d'infrastructure)
+- Dep 1: l'app `api` redéployée avec la route de départ avant la mise en ligne du site, sur la recette puis en production (commande `apps/api/deploy/deploy.sh`, story api-deploy)
 - Dep 2: la popup ne se met en ligne qu'avec ces deux pages
 - Dep 3: les trois textes de confidentialité, qui engagent Robusta Build sur la conservation, sont relus par un humain avant la mise en ligne

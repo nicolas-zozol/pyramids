@@ -30,4 +30,17 @@ At start, `src/main.ts` applies the migrations of `migrations/` to the database.
 
 ## Image
 
-`docker build -f apps/api/Dockerfile .` from the repository root. The image runs `apps/api/src/main.ts` as user `node` on port 8080. The infrastructure repository builds and runs it on the machines; this repository publishes nothing.
+`docker build -f apps/api/Dockerfile .` from the repository root. The image runs `apps/api/src/main.ts` as user `node` on port 8080.
+
+## Deploy
+
+`apps/api/deploy/deploy.sh <recette|prod>`, from the laptop, builds the commit, pushes it to the ECR `robusta-build/api` (account 869935097969, `eu-west-3`, `linux/arm64`) under the short sha of HEAD, then replaces the `api` container of the environment's machine through one `aws ssm send-command`. The exit codes are in the script header.
+
+- Session: `aws sso login --profile 869935097969_AdministratorAccess`, unless `AWS_PROFILE` names another profile.
+- Environments: `apps/api/deploy/env/recette.env` and `prod.env` (machine tag, SSM parameter, domain, `CORS_ORIGINS`, and `REQUIRED_BRANCH` for prod, which deploys from `main` only).
+- Recette `CORS_ORIGINS`: `https://epic-robusta-v2--robusta-build.netlify.app`.
+- Prod `CORS_ORIGINS`: `https://www.robusta.build,https://robusta.build`.
+- A deploy preview: add `https://deploy-preview-<n>--robusta-build.netlify.app` to the recette `CORS_ORIGINS`, then run `deploy.sh recette`.
+- Each origin is exact, `https` and without wildcard; the script rejects anything else.
+- A tag already in the ECR is redeployed without build or push.
+- When the new container fails after its replacement, the previous image is started again and the logs are printed.

@@ -148,7 +148,7 @@ See the proposals of the AC challenge. The one that costs most to get wrong is t
 
 ## 9. External Dependencies
 
-- App `api` redeployed with the new route before the site goes live (Dep 1, infrastructure repository).
+- App `api` redeployed with the new route before the site goes live (Dep 1, `apps/api/deploy/deploy.sh` of the api-deploy story).
 - Postgres, Playwright, Netlify: already in place.
 - Claude Design: a handoff prompt is written, never sent.
 

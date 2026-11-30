@@ -117,7 +117,7 @@ Stockage, dans la base de Robusta Build :
 
 ### CLI API of app `api` — new
 
-Path : `apps/api`. Client code : le dépôt d'infrastructure, qui construit et lance l'image (Dep 4 de la story), et le développeur en local.
+Path : `apps/api`. Client code : le mainteneur, qui déploie l'image par `apps/api/deploy/deploy.sh` (story api-deploy), et le développeur en local.
 
 ```
 docker build -f apps/api/Dockerfile .        # contexte : la racine du dépôt

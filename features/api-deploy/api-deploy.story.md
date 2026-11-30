@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-30'
 feature: api-deploy
 infix: APIDEPLOY
-status: ACTIVE
+status: SUBMITTED
 statusDate: '2026-11-30'
+commit: '4d0a64e'
 reintegration: '2026-11-30'
 ---
 
@@ -15,13 +16,43 @@ En tant que mainteneur de Robusta Build, je veux une seule commande, lancée dep
 
 ## Contexte & objectif
 
-L'app `api` a un `Dockerfile` et rien pour la lancer : joinlist avait confié la construction et le lancement au dépôt d'infrastructure (D3, Dep 4). Cette story reprend ce choix : le déploiement d'une application reste dans le dépôt du projet, le dépôt d'infrastructure ne fournit que les noms et les machines. Elle remplace D3 de joinlist et sa Dep 4.
+L'app `api` n'avait qu'un `Dockerfile` ; le déploiement vit maintenant dans ce dépôt (`apps/api/deploy`), le dépôt d'infrastructure ne fournit que les noms et les machines. L'image `linux/arm64`, taguée du sha court, part dans l'ECR `robusta-build/api` puis est lancée par `aws ssm send-command` derrière le Caddy partagé, pour la recette et la production. Remplace D3 et Dep 4 de joinlist.
 
-Cible : l'image, poussée dans l'ECR `robusta-build/api` (compte 869935097969, `eu-west-3`, tags immuables, `linux/arm64`), tirée et lancée sur la machine de l'environnement par `aws ssm send-command`, derrière le Caddy partagé. La recette est déployée dans cette story ; rien n'est déployé en production, mais la commande sert les deux environnements.
+## Livré
 
-Les paramètres de l'app ne changent pas : `DATABASE_URL`, `CORS_ORIGINS` (origines exactes, sans joker), `PORT` ; le conteneur écoute sur 8080, publié sur `127.0.0.1:7317`, les migrations sont appliquées au démarrage.
+Preuves locales : image `linux/arm64` lancée en local, `GET /` 404 après les migrations ; leave avec l'origine listée 200, autre origine 403, mauvais mot de passe exit 1 ; `deploy.sh prod` depuis `epic/robusta-v2` exit 2 ; `deploy.sh staging` exit 2 ; 141 tests verts.
 
-## Acceptance Criteria
+Non prouvé : le déploiement de la recette. `deploy.sh recette` s'est arrêté au contrôle de l'ECR (Dep 1). La section de preuve du design reste pour la QA avant done, et le routage par le Caddy attend la Dep 2 (D6 de `decisions-and-questions.md`).
+
+### Requirements
+
+- R-APIDEPLOY-01 : `deploy.sh` n'accepte qu'un argument, `recette` ou `prod`, dont le fichier `env/<env>.env` existe et passe la validation de R-APIDEPLOY-83 ; sinon exit 2 avant tout appel `aws`.
+- R-APIDEPLOY-02 : une modification d'un fichier suivi, indexée ou non, donne exit 2 ; les fichiers non suivis n'arrêtent rien, ils n'entrent pas dans l'image (R-APIDEPLOY-22).
+- R-APIDEPLOY-03 : `REQUIRED_BRANCH` présente et différente de la branche courante, ou `HEAD` détaché, donne exit 2 avant tout appel `aws`.
+- R-APIDEPLOY-04 : une session absente, expirée ou d'un autre compte que `869935097969` donne exit 2, avec la commande `aws sso login` à lancer.
+- R-APIDEPLOY-05 : un dépôt `robusta-build/api` absent donne exit 1, cause nommée avec la Dep 1 ; zéro ou plusieurs instances `running` au tag `MACHINE_TAG` donnent exit 1. Les deux avant tout build.
+- R-APIDEPLOY-06 : en succès, stdout porte une seule ligne, le tag ; tout le reste va sur stderr.
+- R-APIDEPLOY-21 : le tag est `git rev-parse --short=12 HEAD` : une longueur fixe donne le même tag pour un même commit sur tout clone, d'où la relance sans build de AC-APIDEPLOY-5.
+- R-APIDEPLOY-22 : tag présent dans l'ECR, ni build ni push. Absent : build et push depuis `git archive HEAD` extrait dans un dossier temporaire, supprimé à la sortie.
+- R-APIDEPLOY-23 : un push en échec alors que le tag est désormais présent (push concurrent) continue le déploiement ; sinon exit 1.
+- R-APIDEPLOY-41 : un seul `send-command` par déploiement, `--instance-ids` de l'instance résolue, document `AWS-RunShellScript`, payload de la forme de `machine.sh` ci-dessus, `executionTimeout` borné.
+- R-APIDEPLOY-42 : `deploy.sh` suit l'invocation jusqu'à un statut terminal, recopie stdout et stderr de la machine sur son stderr ; `Success` et code 0 donnent exit 0, tout autre statut exit 1.
+- R-APIDEPLOY-43 : `machine.sh` prend un verrou `flock` exclusif pour toute sa durée ; deux déploiements simultanés s'exécutent l'un après l'autre.
+- R-APIDEPLOY-44 : un outil absent (étape 1), un login, un pull, une lecture du paramètre ou un JSON incomplet arrêtent avec exit 1 avant toute commande `docker rm` ou `docker run`.
+- R-APIDEPLOY-45 : le conteneur est lancé `docker run -d --name api --restart unless-stopped -p 127.0.0.1:7317:8080 -e DATABASE_URL -e CORS_ORIGINS -e PORT=8080`, journaux bornés par `--log-opt`.
+- R-APIDEPLOY-46 : le conteneur est prêt à la première réponse HTTP sur `127.0.0.1:7317` dans `READY_TIMEOUT` ; un conteneur arrêté avant est un échec immédiat.
+- R-APIDEPLOY-47 : échec en R-APIDEPLOY-46 : les 50 dernières lignes du conteneur sur stderr, `docker rm -f api`, relance de l'image précédente avec les mêmes paramètres, puis exit 1. Sans image précédente : retrait du conteneur, exit 1.
+- R-APIDEPLOY-48 : ni `DATABASE_URL`, ni le mot de passe, ni la valeur du paramètre ne sont écrits sur stdout, stderr ou en argument d'une commande.
+- R-APIDEPLOY-61 : le conteneur prêt, le fichier de site `<DOMAIN> {` / `reverse_proxy 127.0.0.1:7317` / `}` passe sur stdin de `robusta-proxy-site put robusta-build`.
+- R-APIDEPLOY-62 : code 3 : au plus 5 réessais à `PROXY_RETRY_DELAY` d'intervalle, 6 appels en tout ; 1 ou 2 : exit 1 avec le stderr de la commande. Le nouveau conteneur reste lancé.
+- R-APIDEPLOY-63 : une requête sur `http://127.0.0.1:80/` portant `Host: <DOMAIN>` reçoit une redirection 3xx vers `https://` ; sinon exit 1.
+- R-APIDEPLOY-81 : `env/recette.env` : `robusta-recette-machine`, `/robusta-build-recette/postgres`, `api-recette.robusta.build`, `CORS_ORIGINS=https://epic-robusta-v2--robusta-build.netlify.app`. Aucune pull request n'est ouverte aujourd'hui, donc aucune origine `https://deploy-preview-<n>--robusta-build.netlify.app` ; en ajouter une = l'ajouter ici et redéployer.
+- R-APIDEPLOY-82 : `env/prod.env` : `robusta-machine`, `/robusta-build/postgres`, `api.robusta.build`, `CORS_ORIGINS=https://www.robusta.build,https://robusta.build`, `REQUIRED_BRANCH=main`.
+- R-APIDEPLOY-83 : chaque valeur est validée par un motif strict ; `CORS_ORIGINS` n'admet que des origines `https://<hôte>` exactes, sans `*`, sans espace, sans chemin ; sinon exit 2.
+- R-APIDEPLOY-101 : les tests vivent dans `apps/api/deploy/`, sous le vitest de l'app : `deploy.spec.ts` lance `deploy.sh` dans un dépôt git temporaire où le spec copie `apps/api/deploy`, `machine.spec.ts` lance `machine.sh` directement. `aws`, `docker`, `curl`, `flock` et `robusta-proxy-site` sont des doublures shell placées en tête du `PATH`, qui écrivent leurs arguments dans un journal et répondent selon le scénario ; `git`, `jq` et `base64` sont les vrais. Pas de bats, absent du dépôt et du portable.
+- R-APIDEPLOY-102 : `vitest.config.ts` ajoute `deploy/**/*.spec.ts` à `include`, `tsconfig.json` ajoute `deploy/**/*.ts`. Ces specs n'ouvrent ni Postgres, ni réseau, ni Docker : `yarn workspace @robusta/api exec vitest run deploy` les lance seules.
+
+### Acceptance Criteria
 
 - AC-APIDEPLOY-1 : Given une session AWS SSO ouverte sur le profil `869935097969_AdministratorAccess` et le dépôt propre, When le mainteneur lance la commande de déploiement avec `recette`, Then l'image `linux/arm64` du commit, taguée de son sha court, est dans l'ECR, la machine `robusta-recette-machine` la tire et lance le conteneur `api`, les migrations sont appliquées, le conteneur répond sur `127.0.0.1:7317`, et la commande affiche le tag déployé ; avec `prod` elle vise `robusta-machine` et le paramètre `/robusta-build/postgres`, avec un environnement inconnu elle s'arrête avant tout appel AWS
 - AC-APIDEPLOY-2 : Given les paramètres SSM `{host, port, db, user, password}` de l'environnement, When le conteneur démarre, Then `DATABASE_URL` est construite sur la machine par le rôle de la machine, et le mot de passe n'apparaît ni dans l'image, ni dans un paramètre de `send-command`, ni dans la sortie de la commande ; le script de la machine ne trace jamais ses commandes, et l'environnement du conteneur reste hors périmètre
@@ -69,15 +100,15 @@ L'API HTTP de l'app `api` et ses variables d'environnement ne changent pas.
 
 ## Documentation updates
 
-- change `apps/api/README.md` : section Image, qui dit « The infrastructure repository builds and runs it on the machines; this repository publishes nothing » ; décrire la commande, la session SSO, les listes `CORS_ORIGINS` de chaque environnement
-- change `apps/api/api.archi.md` : la phrase « le dépôt de l'infrastructure la construit et l'exécute, ce dépôt ne publie rien » ; ajouter le déploiement
-- change `root.archi.md` : la ligne de `apps/api`, « l'infrastructure la construit et la lance hors de ce dépôt »
-- change `features/joinlist/joinlist.design.md` (SUBMITTED, non rouverte) : ligne 120, « Client code : le dépôt d'infrastructure, qui construit et lance l'image » ; `joinlist.story.md` : Dep 4 ; `features/joinlist/decisions-and-questions.md` : D3 remplacée par cette story
-- change `features/leavelist/leavelist.story.md` Dep 1 et `leavelist.brainstorm.md` ligne 151 : « dépôt d'infrastructure » comme lieu du redéploiement de l'app `api`
-- change `apps/robusta-build/netlify.toml` : seulement le commentaire des origines de preview : elles viennent de la liste d'origines exactes de la recette
+- changed `apps/api/README.md` : section Image, commande de déploiement, session SSO, `CORS_ORIGINS` par environnement
+- changed `apps/api/api.archi.md` : le déploiement remplace « le dépôt de l'infrastructure la construit »
+- changed `root.archi.md` : ligne de `apps/api`
+- changed `features/joinlist/joinlist.design.md` et `joinlist.story.md` : lieu du déploiement et Dep 4 ; le registre `features/joinlist/decisions-and-questions.md` reste tel quel, D3 est remplacée par la Décision de cette story
+- changed `features/leavelist/leavelist.story.md` Dep 1 et `leavelist.brainstorm.md` : lieu du redéploiement de l'app `api`
+- changed `apps/robusta-build/netlify.toml` : commentaire des origines de preview
 
 ## Dependencies
 
-- Dep 1: le dépôt ECR `robusta-build/api` n'existe pas ; il est créé par l'apply de production de `stacks/robusta-build`, qui attend la revue de Nicolas. Sans lui, aucune image ne peut être poussée ni tirée : la story ne peut être IMPLEMENTED
-- Dep 2: l'enregistrement DNS `api-recette.robusta.build` → `13.38.197.244`, posé par Nicolas chez Hover, absent aujourd'hui ; sans lui, la preuve se limite au routage par le Caddy avec un `Host` explicite, au conteneur et à la base
-- Dep 3: le paramètre SSM de la recette, l'association du proxy et le rôle de la machine (pull ECR, lecture de son paramètre), posés par le dépôt d'infrastructure, que cette story ne modifie jamais. Outillage vérifié le 2026-11-30 sur `robusta-recette-machine` : `aws` 2.33, `docker` 25.0, `curl`, `jq`, `base64`, `/usr/bin/flock`, bash 5.2 et `robusta-proxy-site` présents, Postgres dans `robusta-postgres-postgres-1` sur `0.0.0.0:5432`, aucun conteneur `api` encore ; reste non vérifié : le paramètre, l'association et le rôle
+- Dep 1: le dépôt ECR `robusta-build/api` n'existe pas ; créé par l'apply de production de `stacks/robusta-build`, en attente de la revue de Nicolas. Bloque la preuve de la recette
+- Dep 2: l'enregistrement DNS `api-recette.robusta.build` → `13.38.197.244`, à poser chez Hover ; le routage complet par le Caddy attend
+- Dep 3: le paramètre SSM de la recette, l'association du proxy et le rôle de la machine, posés par le dépôt d'infrastructure ; non vérifiés

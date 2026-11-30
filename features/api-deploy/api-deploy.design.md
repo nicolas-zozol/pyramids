@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-30'
 feature: api-deploy
 infix: APIDEPLOY
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-30'
+commit: '4d0a64e'
 sources: './api-deploy.story.md, ./api-deploy.brainstorm.md, ./decisions-and-questions.md'
 ---
 
