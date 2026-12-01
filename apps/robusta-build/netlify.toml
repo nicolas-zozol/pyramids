@@ -2,8 +2,13 @@
 # The base directory is unset, so install and build run at the repository root:
 # every path below is relative to it, and the root .nvmrc picks Node 22.
 #
-# Netlify publishes the prerendered client output, with no function, no header
-# rule and no plugin. The first redirect rule, forced and matching the Netlify
+# Netlify publishes the prerendered client output. The one edge function,
+# hello-visits, runs before the cache on the home of each Locale: it reads the
+# cookies rb_visits and rb_seen, serves the home with or without its hello band
+# (the second version is prerendered at /no-hello, /fr/no-hello, /es/no-hello)
+# and sets the cookies after the cache. It declares no cache, so the files it asks
+# for are cached, one per version, and the response of the function is not. The
+# build has no plugin. The first redirect rule, forced and matching the Netlify
 # subdomain alone, leads every path of robusta-build.netlify.app permanently to
 # the same path on www.robusta.build; www, branch deploys and deploy previews
 # answer under their own host and are not redirected.
@@ -22,6 +27,7 @@
 [build]
   command = "node --version && yarn --version && yarn config get yarnPath && yarn build:robusta"
   publish = "apps/robusta-build/dist/client"
+  edge_functions = "apps/robusta-build/netlify/edge-functions"
   # Exit 0 skips the build. Production always builds: the cached ref is the
   # last commit built on any branch, so a branch deploy would hide from main the
   # code it already built (FIX-PYRAMID-1). Elsewhere, scripts/netlify-ignore.mjs
@@ -31,6 +37,42 @@
   # ref off the first-parent history of COMMIT_REF, and any error exit 1 and build.
   # It prints one line, `skip: <reason>` or `build: <reason>`.
   ignore = "[ \"$CONTEXT\" = production ] && exit 1; node apps/robusta-build/scripts/netlify-ignore.mjs @robusta/robusta-build"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/fr"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/fr/"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/es"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/es/"
+
+# The internal address of the home without its band is never indexed.
+[[headers]]
+  for = "/no-hello"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/fr/no-hello"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/es/no-hello"
+  [headers.values]
+    X-Robots-Tag = "noindex"
 
 [build.environment]
   # Netlify's default, --ignore-optional, is an unknown option to yarn 4.

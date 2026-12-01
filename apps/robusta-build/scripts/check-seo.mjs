@@ -15,6 +15,8 @@
  * Requirements: R-JOINLIST-69
  * Design: features/leavelist/leavelist.design.md
  * Requirements: R-LEAVELIST-31
+ * Design: features/micro-intro-visits/micro-intro-visits.design.md
+ * Requirements: R-HELLOVISITS-46
  */
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -23,6 +25,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { urlOfHtmlFile } from './check-route-table.mjs';
 
 const X_DEFAULT = 'x-default';
+const HELLO_BAND =
+  /<div class="rb-sec"><aside class="rb-band rb-hello"[\s\S]*?<\/aside><\/div>/;
+const HELLO_MARKER = ' data-hello="off"';
+
+const MATCH_TIMESTAMP = /\bu:\d{13}\b/g;
+
+/** A page of the build with its hello band block and the marker of <html> taken off. */
+export function withoutHelloBand(html) {
+  return html.replace(HELLO_BAND, '').replace(HELLO_MARKER, '');
+}
+
+/** The page without its band and marker, and without the update time of each dehydrated match, which the prerender reads from its clock. */
+function comparable(html) {
+  return withoutHelloBand(html).replace(MATCH_TIMESTAMP, 'u:0');
+}
 
 /**
  * The pages a link may lead to before they are built: none now that the
@@ -39,8 +56,15 @@ export function seoReport({
   robotsOf,
   indexingOpen,
   origin,
+  internalAddresses = /** @type {{ landing: string; internal: string }[]} */ ([]),
 }) {
-  const read = pages.map(({ file, html }) =>
+  const internalPaths = new Set(
+    internalAddresses.map(({ internal }) => internal),
+  );
+  const audited = pages.filter(
+    ({ file }) => !internalPaths.has(urlOfHtmlFile(file)),
+  );
+  const read = audited.map(({ file, html }) =>
     readPage(urlOfHtmlFile(file), html),
   );
   const built = new Map(read.map((page) => [page.url, page]));
@@ -57,7 +81,7 @@ export function seoReport({
     ...sharedTextDefects(read, 'description'),
     ...read.flatMap((page) => [
       ...canonicalDefects(page, inSitemap, pathOf),
-      ...linkDefects(page, built, fileSet),
+      ...linkDefects(page, built, fileSet, internalPaths),
       ...alternateDefects(page, built, pathOf),
       ...(page.h1Count === 1
         ? []
@@ -69,7 +93,16 @@ export function seoReport({
             `${page.url}: ${page.nulBytes} raw NUL bytes, read as U+FFFD by the HTML parser`,
           ]),
     ]),
+    ...internalAddressDefects({
+      internalAddresses,
+      internalPaths,
+      pages,
+      read,
+      sitemapLocs,
+      origin,
+    }),
     ...sitemapLocs
+      .filter((loc) => !internalPaths.has(pathOfLoc(loc, origin)))
       .filter((loc) => !read.some((page) => page.canonical === loc))
       .map(
         (loc) =>
@@ -84,6 +117,49 @@ export function seoReport({
     indexable,
     summary: `seo: ${read.length} pages checked, ${indexable} indexable and all in the sitemap; indexing ${indexingOpen ? 'open' : 'closed'}`,
   };
+}
+
+function pathOfLoc(loc, origin) {
+  return loc.startsWith(origin) ? loc.slice(origin.length) || '/' : undefined;
+}
+
+function internalAddressDefects({
+  internalAddresses,
+  internalPaths,
+  pages,
+  read,
+  sitemapLocs,
+  origin,
+}) {
+  const htmlOf = (url) =>
+    pages.find(({ file }) => urlOfHtmlFile(file) === url)?.html;
+  const keepsOnlyTheBand = ({ landing, internal }) => {
+    const html = htmlOf(internal);
+    return (
+      html !== undefined &&
+      !HELLO_BAND.test(html) &&
+      html.includes(HELLO_MARKER) &&
+      comparable(html) === comparable(htmlOf(landing))
+    );
+  };
+
+  return [
+    ...internalAddresses
+      .filter((address) => !keepsOnlyTheBand(address))
+      .map(
+        ({ landing, internal }) =>
+          `${internal}: differs from ${landing} beyond the hello band and its marker`,
+      ),
+    ...read.flatMap((page) =>
+      page.hrefs
+        .map((href) => href.replace(/[?#].*$/, '') || '/')
+        .filter((path) => internalPaths.has(path))
+        .map((path) => `${page.url}: link to internal address ${path}`),
+    ),
+    ...sitemapLocs
+      .filter((loc) => internalPaths.has(pathOfLoc(loc, origin)))
+      .map((loc) => `${loc}: internal address in the sitemap`),
+  ];
 }
 
 function readPage(url, html) {
@@ -156,13 +232,14 @@ function canonicalDefects(page, inSitemap, pathOf) {
   ];
 }
 
-function linkDefects(page, built, files) {
+function linkDefects(page, built, files, internalPaths) {
   return page.hrefs
     .filter((href) => href.startsWith('/') && !href.startsWith('//'))
     .map((href) => href.replace(/[?#].*$/, '') || '/')
     .filter(
       (path) =>
         !built.has(path) &&
+        !internalPaths.has(path) &&
         !files.has(path.slice(1)) &&
         !EXPECTED_PAGES.includes(path),
     )
@@ -236,7 +313,15 @@ async function main() {
   const { INDEXING_OPEN, robotsOf } = await import(
     join(source, 'seo/index.ts')
   );
-  const { SITE_ORIGIN } = await import(join(source, 'routing/scheme.ts'));
+  const { SITE_ORIGIN, urlScheme } = await import(
+    join(source, 'routing/scheme.ts')
+  );
+  const { buildUrl, landingPages } = await import(
+    join(source, 'routing/url-scheme/index.ts')
+  );
+  const { internalAddressOf } = await import(
+    join(source, 'hello-visits/index.ts')
+  );
 
   const files = await filesUnder(client);
   const pages = await Promise.all(
@@ -254,6 +339,9 @@ async function main() {
     robotsOf: (indexable) => robotsOf(indexable),
     indexingOpen: INDEXING_OPEN,
     origin: SITE_ORIGIN,
+    internalAddresses: landingPages(urlScheme)
+      .map((page) => buildUrl(urlScheme, page))
+      .map((landing) => ({ landing, internal: internalAddressOf(landing) })),
   });
 
   if (report.defects.length > 0) {

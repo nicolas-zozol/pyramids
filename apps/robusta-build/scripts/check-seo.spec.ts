@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { robotsOf } from '../src/seo/index.ts';
-import { EXPECTED_PAGES, seoReport } from './check-seo.mjs';
+import { EXPECTED_PAGES, seoReport, withoutHelloBand } from './check-seo.mjs';
 
 const ORIGIN = 'https://www.robusta.build';
 
@@ -271,5 +271,102 @@ describe('seoReport', () => {
     expect(seoReport(build).defects).toEqual([
       '/: 3 raw NUL bytes, read as U+FFFD by the HTML parser',
     ]);
+  });
+});
+
+const BAND =
+  '<div class="rb-sec"><aside class="rb-band rb-hello" aria-label="hello"><div class="rb-wrap"><p>hello</p></div></aside></div>';
+
+/** A healthy build plus the internal address of `/`: the home without its band. */
+function withInternalAddress() {
+  const build = healthy();
+  const home = build.pages[0];
+  home.html = home.html.replace('<body>', `<body>${BAND}`);
+  build.pages.push({
+    file: 'no-hello.html',
+    html: home.html
+      .replace('<html lang="en">', '<html lang="en" data-hello="off">')
+      .replace(BAND, ''),
+  });
+  build.files.push('no-hello.html');
+  return {
+    ...build,
+    internalAddresses: [{ landing: '/', internal: '/no-hello' }],
+  };
+}
+
+// R-HELLOVISITS-46, AC-HELLOVISITS-7
+describe('seoReport on an internal address', () => {
+  it('finds no defect when the internal address differs from its landing page by the band and its marker alone', () => {
+    const report = seoReport(withInternalAddress());
+
+    expect(report.defects).toEqual([]);
+    expect(report.checked).toBe(3);
+  });
+
+  it('ignores the update time of the dehydrated matches, which the prerender reads from its clock', () => {
+    const build = withInternalAddress();
+    build.pages[0].html = build.pages[0].html.replace(
+      '</body>',
+      '<script>{i:"__root__#",u:1796154141406,s:"success"}</script></body>',
+    );
+    build.pages[3].html = build.pages[3].html.replace(
+      '</body>',
+      '<script>{i:"__root__#",u:1796154141609,s:"success"}</script></body>',
+    );
+
+    expect(seoReport(build).defects).toEqual([]);
+  });
+
+  it('names an internal address that differs beyond the band and its marker', () => {
+    const build = withInternalAddress();
+    build.pages[3].html = build.pages[3].html.replace(
+      'Home</h1>',
+      'Other</h1>',
+    );
+
+    expect(seoReport(build).defects).toEqual([
+      '/no-hello: differs from / beyond the hello band and its marker',
+    ]);
+  });
+
+  it('names an internal address that keeps the band', () => {
+    const build = withInternalAddress();
+    build.pages[3].html = build.pages[0].html;
+
+    expect(seoReport(build).defects).toEqual([
+      '/no-hello: differs from / beyond the hello band and its marker',
+    ]);
+  });
+
+  it('names a page that links the internal address', () => {
+    const build = withInternalAddress();
+    build.pages[1].html = build.pages[1].html.replace(
+      '<a href="/#top">',
+      '<a href="/no-hello">',
+    );
+
+    expect(seoReport(build).defects).toEqual([
+      '/fr: link to internal address /no-hello',
+    ]);
+  });
+
+  it('names an internal address in the sitemap', () => {
+    const build = withInternalAddress();
+    build.sitemap = sitemapOf('/', '/fr', '/no-hello');
+
+    expect(seoReport(build).defects).toEqual([
+      `${ORIGIN}/no-hello: internal address in the sitemap`,
+    ]);
+  });
+});
+
+describe('withoutHelloBand', () => {
+  it('takes the band block and the marker of <html> off', () => {
+    expect(
+      withoutHelloBand(
+        `<html lang="fr" data-hello="off"><body>${BAND}<main/></body></html>`,
+      ),
+    ).toBe('<html lang="fr"><body><main/></body></html>');
   });
 });

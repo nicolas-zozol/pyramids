@@ -129,6 +129,8 @@ export interface PrivacyCopy {
   stored: [string, string, string];
   /** The API logs hold no address. */
   logs: string;
+  /** One line: rb_visits and rb_seen, what they choose, their duration (6 months, 30 minutes). */
+  cookies: string;
   whyTitle: string;
   why: string;
   leaveTitle: string;
@@ -1228,6 +1230,8 @@ const en: PageCopy = {
       'The submissions caught by the hidden field: when something fills a field no visitor sees, the date, the address and the content of that field are kept. Kept with no time limit. Leaving the list does not delete them.',
     ],
     logs: 'The logs of the API contain no email address.',
+    cookies:
+      'Two cookies, rb_visits (6 months) and rb_seen (30 minutes), choose whether the home page shows its introduction band: the first counts your visits up to four, the second marks a visit in progress. They hold no identifier.',
     whyTitle: 'Why',
     why: 'To send you one message, the day Rooftop opens. Nothing else: no newsletter, no sale, no sharing.',
     leaveTitle: 'Leave the list',
@@ -1988,6 +1992,8 @@ const fr: PageCopy = {
       'Les soumissions piégées par le champ caché : quand quelque chose remplit un champ qu’aucun visiteur ne voit, la date, l’adresse et le contenu de ce champ sont gardés. Gardées sans limite de durée. Quitter la liste ne les supprime pas.',
     ],
     logs: 'Les journaux de l’API ne contiennent aucune adresse e-mail.',
+    cookies:
+      'Deux cookies, rb_visits (6 mois) et rb_seen (30 minutes), choisissent si la page d’accueil affiche son bandeau d’introduction : le premier compte vos visites jusqu’à quatre, le second marque une visite en cours. Ils ne contiennent aucun identifiant.',
     whyTitle: 'Pourquoi',
     why: 'Pour vous envoyer un seul message, le jour où Rooftop ouvre. Rien d’autre : pas de newsletter, pas de vente, pas de partage.',
     leaveTitle: 'Quitter la liste',
@@ -2744,6 +2750,8 @@ const es: PageCopy = {
       'Los envíos atrapados por el campo oculto: cuando algo rellena un campo que ningún visitante ve, se guardan la fecha, la dirección y el contenido de ese campo. Se guardan sin límite de tiempo. Salir de la lista no los borra.',
     ],
     logs: 'Los registros de la API no contienen ninguna dirección de email.',
+    cookies:
+      'Dos cookies, rb_visits (6 meses) y rb_seen (30 minutos), eligen si la página de inicio muestra su banda de introducción: la primera cuenta tus visitas hasta cuatro, la segunda marca una visita en curso. No contienen ningún identificador.',
     whyTitle: 'Por qué',
     why: 'Para enviarte un solo mensaje, el día en que Rooftop abre. Nada más: sin newsletter, sin venta, sin compartir.',
     leaveTitle: 'Salir de la lista',

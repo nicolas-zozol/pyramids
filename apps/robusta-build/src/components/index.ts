@@ -11,6 +11,8 @@
  * Requirements: R-SEOEXCELLENCE-62, R-SEOEXCELLENCE-63, R-SEOEXCELLENCE-66
  * Design: features/article-pages/article-pages.design.md
  * Requirements: R-ARTICLECOVER-41, R-ARTICLECOVER-48, R-ARTICLECOVER-49
+ * Design: features/micro-intro-visits/micro-intro-visits.design.md
+ * Requirements: R-HELLOVISITS-81
  */
 export { NavigationFailure } from './NavigationFailure.tsx';
 export { NotFoundPage } from './NotFoundPage.tsx';

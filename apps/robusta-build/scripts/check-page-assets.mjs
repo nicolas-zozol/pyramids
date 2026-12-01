@@ -7,11 +7,14 @@
  *
  * Design: features/performance-epic/css-js-weight/css-js-weight.design.md
  * Requirements: R-CSSJSWEIGHT-21, R-CSSJSWEIGHT-22, R-CSSJSWEIGHT-23
+ * Design: features/micro-intro-visits/micro-intro-visits.design.md
+ * Requirements: R-HELLOVISITS-45
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { internalAddressOf } from '../src/hello-visits/index.ts';
 import { urlOfHtmlFile } from './check-route-table.mjs';
 
 const HEAVY_SCRIPT_BYTES = 100_000;
@@ -23,6 +26,7 @@ const SECTIONS_PAGES = new Set([
   '/rb-compound',
   '/fr/rb-compound',
   '/es/rb-compound',
+  ...['/', '/fr', '/es'].map(internalAddressOf),
 ]);
 const KEPT_HEADING = '### Scripts over 100 KB';
 

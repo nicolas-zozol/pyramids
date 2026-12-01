@@ -19,7 +19,10 @@
  * Requirements: R-JOINLIST-63, R-JOINLIST-64, R-JOINLIST-65, R-JOINLIST-67, R-JOINLIST-69
  * Design: features/leavelist/leavelist.design.md
  * Requirements: R-LEAVELIST-27
+ * Design: features/micro-intro-visits/micro-intro-visits.design.md
+ * Requirements: R-HELLOVISITS-61, R-HELLOVISITS-62, R-HELLOVISITS-63, R-HELLOVISITS-64
  */
 export { LandingPage, type LandingPageProps } from './LandingPage.tsx';
 export { landingHead } from './landing-head.ts';
 export { NotesSection, type NotesSectionProps } from './NotesSection.tsx';
+export { landingVersionMarker, useLandingVersion } from './landing-version.ts';

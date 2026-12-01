@@ -17,6 +17,8 @@
  * Requirements: R-BLOGROLLS-81
  * Design: features/leavelist/leavelist.design.md
  * Requirements: R-LEAVELIST-23
+ * Design: features/micro-intro-visits/micro-intro-visits.design.md
+ * Requirements: R-HELLOVISITS-45
  */
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -58,13 +60,14 @@ export function routeTableReport({
   htmlFiles,
   landingUrls,
   contentUrls,
+  internalUrls = /** @type {string[]} */ ([]),
   expectedDataFiles,
   dataFileCount,
 }) {
   const built = new Set(
     htmlFiles.filter((file) => file !== NOT_FOUND).map(urlOfHtmlFile),
   );
-  const derived = new Set([...landingUrls, ...contentUrls]);
+  const derived = new Set([...landingUrls, ...internalUrls, ...contentUrls]);
   const builtButNotDerived = [...built].filter((url) => !derived.has(url));
   const derivedButNotBuilt = [...derived].filter((url) => !built.has(url));
   const expected = Object.values(expectedDataFiles).reduce(
@@ -119,6 +122,9 @@ async function main() {
   );
   const { urlScheme } = await import(join(source, 'routing/scheme.ts'));
   const { contentUrls } = await import(join(source, 'routing/content-urls.ts'));
+  const { internalAddressOf } = await import(
+    join(source, 'hello-visits/index.ts')
+  );
 
   const landings = landingPages(urlScheme);
   const products = productPages(urlScheme);
@@ -154,6 +160,9 @@ async function main() {
     landingUrls: [...landings, ...products, ...sites].map((page) =>
       buildUrl(urlScheme, page),
     ),
+    internalUrls: landings.map((page) =>
+      internalAddressOf(buildUrl(urlScheme, page)),
+    ),
     contentUrls: content.map((page) => buildUrl(urlScheme, page)),
     expectedDataFiles: owed,
     dataFileCount: (await filesUnder(join(client, DATA_FILES), '.json')).length,
@@ -177,7 +186,7 @@ async function main() {
   }
 
   console.log(
-    `route table: ${report.built} pages built (${landings.length} landing pages, ${products.length} product pages, ${sites.length} site pages, ${content.length} content URLs), and the derivation contains exactly those; ${report.actualDataFiles} data files written (${owedLine}).`,
+    `route table: ${report.built} pages built (${landings.length} landing pages and as many internal addresses, ${products.length} product pages, ${sites.length} site pages, ${content.length} content URLs), and the derivation contains exactly those; ${report.actualDataFiles} data files written (${owedLine}).`,
   );
 }
 

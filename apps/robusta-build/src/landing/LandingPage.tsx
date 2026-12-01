@@ -31,9 +31,7 @@ export function LandingPage({ locale, posts }: LandingPageProps) {
 
   return (
     <>
-      <div className="rb-sec">
-        <HelloBand locale={locale} />
-      </div>
+      <HelloBand locale={locale} />
       <main>
         <div className="rb-sec">
           <HomeTop

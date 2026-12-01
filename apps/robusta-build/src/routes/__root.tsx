@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { Footer, Header } from '@/chrome/index.ts';
+import { landingVersionMarker, useLandingVersion } from '@/landing/index.ts';
 import { getCounterparts, getLocaleRolls } from '@/page-data/index.ts';
 import { urlScheme } from '@/routing/scheme.ts';
 import { parseUrl } from '@/routing/url-scheme/index.ts';
@@ -81,12 +82,13 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const { locale, counterparts, rolls, page } = Route.useLoaderData();
+  const version = useLandingVersion();
   const isNotFoundDocument = useMatches({
     select: (matches) => matches.some((match) => match.routeId === '/404'),
   });
 
   return (
-    <html lang={locale}>
+    <html lang={locale} {...landingVersionMarker(version)}>
       <head>
         <HeadContent />
       </head>

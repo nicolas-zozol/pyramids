@@ -3,7 +3,11 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const SRC = resolve(process.cwd(), 'src');
-const SELF_CONTAINED = ['routing/url-scheme', 'content/corpus-reader'];
+const SELF_CONTAINED = [
+  'routing/url-scheme',
+  'content/corpus-reader',
+  'hello-visits',
+];
 const SPEC_SUPPORT = 'test-support';
 const SPECIFIER =
   /(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)(['"])([^'"]+)\1/gm;
