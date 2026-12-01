@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-11-29'
+lastUpdate: '2026-12-01'
 feature: joinlist
 infix: JOINLIST
 status: SUBMITTED
@@ -16,7 +16,7 @@ En tant que visiteur de robusta.build, je veux laisser mon adresse dans la popup
 
 ## Contexte & objectif
 
-La popup de la carte Rooftop envoie l'adresse en `fetch` à l'app `apps/api` (Fastify, Postgres), qui décide seule du champ leurre `website`, garde les rejets en quarantaine sans purge et sert la sortie de liste par jeton. Aucun tiers, aucun cookie, aucun email envoyé. Le détail : `joinlist.design.md`.
+La popup de la carte Rooftop envoie l'adresse en `fetch` à l'app `apps/api` (Fastify, Postgres), qui décide seule du champ leurre `website`, garde les rejets en quarantaine sans purge et sert la sortie de liste par adresse ou par jeton. Aucun tiers, aucun cookie, aucun email envoyé. Le détail : `joinlist.design.md`.
 
 ## Livré
 
@@ -27,7 +27,7 @@ La popup de la carte Rooftop envoie l'adresse en `fetch` à l'app `apps/api` (Fa
 - R-JOINLIST-03 : une soumission mise en quarantaine et une inscription reçoivent la même réponse, statut, corps et en-têtes.
 - R-JOINLIST-04 : une adresse, une ligne par liste : une inscription répétée, concurrente ou à la casse et aux espaces près garde la ligne et son jeton.
 - R-JOINLIST-05 : le jeton de sortie fait 32 octets aléatoires en base64url, unique, absent de toute réponse et de tout journal.
-- R-JOINLIST-06 : `DELETE /waitlists/rooftop/{token}` supprime l'inscription du jeton et répond la même chose pour un jeton connu, inconnu ou déjà utilisé.
+- R-JOINLIST-06 : `DELETE /waitlists/rooftop/{token}` supprime l'inscription du jeton et répond la même chose pour un jeton connu, inconnu ou déjà utilisé. `POST /waitlists/rooftop/leave` retire l'adresse reçue : 200 pour une adresse retirée ou inconnue, 422 pour une adresse invalide (FIX-JOINLIST-2, story leavelist).
 - R-JOINLIST-07 : la quarantaine garde chaque rejet, date, adresse et leurre tels que reçus, sans unicité ni purge, et n'est lue par aucune route.
 - R-JOINLIST-21 : une requête dont l'`Origin` est hors de `CORS_ORIGINS` reçoit 403 avant toute lecture du corps, preflight compris ; une requête sans `Origin` est traitée.
 - R-JOINLIST-22 : un corps de plus de 4 KiB reçoit 413, un autre type que JSON 415, un JSON illisible ou qui n'est pas un objet 400.
@@ -45,7 +45,7 @@ La popup de la carte Rooftop envoie l'adresse en `fetch` à l'app `apps/api` (Fa
 - R-JOINLIST-66 : `rb-tech.css` ne porte que `.rb-offscreen`, chargée après `rb-compound.css` ; `rb-compound.css` reste à l'empreinte `65e6cbc444c3`.
 - R-JOINLIST-67 : `WaitlistCopy` existe en `en`, `fr`, `es` : l'anglais des planches tel quel, le français et l'espagnol écrits ; `waitingListSubject` et le `mailto:` de la carte Rooftop disparaissent.
 - R-JOINLIST-68 : `features/joinlist/prompt-design-joinlist-<date>.md` dit à Claude Design, selon le skill `claude-design`, ce que le code a fait d'abord : la ligne de nouvel essai et son rendu, le champ leurre et `.rb-offscreen`, le lien de confidentialité, la ligne entre crochets retirée.
-- R-JOINLIST-69 : `scripts/check-seo.mjs` porte une liste nommée des pages attendues, `/privacy`, `/fr/privacy`, `/es/privacy`, chacune citée avec FIX-JOINLIST-1 ; un lien vers l'une d'elles ne fait pas échouer la build, tout autre lien vers une page non construite si.
+- R-JOINLIST-69 : `scripts/check-seo.mjs` porte une liste nommée des pages attendues, `/privacy`, `/fr/privacy`, `/es/privacy`, un lien vers l'une d'elles ne fait pas échouer la build, tout autre lien vers une page non construite si. Les trois pages `/privacy` existent depuis leavelist, ainsi que `/leave`, `/fr/leave`, `/es/leave` (`noindex`).
 - R-JOINLIST-81 : les tests de `apps/api` passent par vitest, `buildServer` et `inject`, sur le Postgres du `docker-compose.yml`, et capturent le flux du logger pour y chercher l'adresse.
 - R-JOINLIST-82 : le test de bout en bout vit dans `apps/robusta-build/e2e`, lancé par le script `test:e2e` et `playwright.config.ts` ; vitest ne le ramasse pas. Il sert `dist/client`, construit avec `ROBUSTA_API_ORIGIN=http://localhost:8787`, sur le port 4173, l'API sur 8787, jamais le 5173 du serveur de dev ; il lit la base par `pg`, dépendance de développement du site, sans importer de code de `apps/api`.
 - R-JOINLIST-83 : les specs du site couvrent le markup du champ leurre dans les trois Locales et les règles de `.rb-offscreen` ; la spec `guardrails` reconnaît les classes de `rb-tech.css`.
@@ -60,9 +60,11 @@ AC-JOINLIST-4 n'existe pas : un numéro retiré n'est jamais réattribué.
 - AC-JOINLIST-5 : Given la popup à 360 px et sur desktop, au clavier et à un lecteur d'écran, When elle s'ouvre et qu'on la parcourt, Then la tabulation ne s'arrête jamais sur le champ leurre, le lecteur d'écran ne l'annonce ni ne le lit, le champ est invisible, sans défilement horizontal ni décalage de mise en page ; et le remplissage automatique de Chrome, de Firefox, de Safari et d'un gestionnaire de mots de passe le laisse vide (test manuel)
 - AC-JOINLIST-6 : Given l'ouverture de la popup et un envoi, When on observe le réseau et le stockage du navigateur, Then les seules requêtes vont à `robusta.build` et à l'API de Robusta Build, aucun script externe n'est chargé, aucun cookie n'est posé ni lu (la réponse de l'API sans `Set-Cookie`), et un appel direct à l'API avec le champ rempli est rejeté comme dans AC-JOINLIST-2 : la décision ne dépend d'aucun code du navigateur
 - AC-JOINLIST-7 : Given les cas limites, When on les rejoue, Then la saisie, le leurre et le réseau se comportent comme décrit dans la story d'origine (commit c1f888f)
-- AC-JOINLIST-8 : Given une adresse inscrite et son jeton de sortie, When la route de sortie reçoit le jeton, Then l'adresse n'est plus dans la liste et un second appel reçoit la même réponse ; un jeton inconnu reçoit cette réponse sans rien retirer, et la route n'accepte aucune adresse seule : on ne retire pas l'adresse d'un tiers ; si l'adresse se réinscrit ensuite, elle est dans la liste avec un nouveau jeton et l'ancien reste inconnu
+- AC-JOINLIST-8 : Given une adresse inscrite et son jeton de sortie, When la route de sortie reçoit le jeton, Then l'adresse n'est plus dans la liste et un second appel reçoit la même réponse ; un jeton inconnu reçoit cette réponse sans rien retirer ; la sortie par adresse (`POST /waitlists/rooftop/leave`) retire l'adresse de la même façon, et n'importe qui peut retirer une adresse, risque accepté (FIX-JOINLIST-2) ; si l'adresse se réinscrit ensuite, elle est dans la liste avec un nouveau jeton et l'ancien reste inconnu
 
-AC-JOINLIST-5 : seul le test manuel du remplissage automatique (Chrome, Firefox, Safari, gestionnaire de mots de passe) reste à jouer.
+Reste à faire : le test manuel du remplissage automatique de AC-JOINLIST-5 (Chrome, Firefox, Safari, gestionnaire de mots de passe) n'est pas joué ; `prompt-design-joinlist-2026-11-29.md` n'est pas envoyé à Claude Design.
+
+Limite connue, hors périmètre : aucun outil ne lit les adresses inscrites (tables `waitlist_entry` et `waitlist_quarantine` de la base `robusta_build`) ; une story de lecteur de base est à écrire dans le dépôt infra.
 
 ## Boundaries
 
@@ -88,7 +90,12 @@ body    { "email": string, "website": string }   // "website" : le champ leurre
 422     adresse invalide, champ leurre vide
 403     origine refusée par CORS
 
-DELETE /waitlists/rooftop/{token}     // sortie de la liste
+POST /waitlists/rooftop/leave
+body    { "email": string }
+200     adresse retirée, ou inconnue : même statut, même corps
+422     adresse invalide
+
+DELETE /waitlists/rooftop/{token}     // sortie de la liste par jeton
 200     adresse retirée, ou jeton inconnu : même statut, même corps
 ```
 
@@ -109,28 +116,25 @@ interface WaitlistClient {
 
 ### Static API of app `robusta-build` — modified
 
-`rb-tech.css` : une classe hors de l'écran, chargée après `rb-compound.css`, sans effet visible. `seopyramids.config.ts` : textes de la popup, ligne de nouvel essai et libellé du leurre en `en`, `fr`, `es`. L'adresse de l'API est un réglage de build lu à un seul endroit. `waitingListSubject` et le lien `mailto:` de la carte Rooftop disparaissent. `scripts/check-seo.mjs` : liste nommée des trois pages de confidentialité attendues (FIX-JOINLIST-1).
+`rb-tech.css` : une classe hors de l'écran, chargée après `rb-compound.css`, sans effet visible. `seopyramids.config.ts` : textes de la popup, ligne de nouvel essai et libellé du leurre en `en`, `fr`, `es`. L'adresse de l'API est un réglage de build lu à un seul endroit. `waitingListSubject` et le lien `mailto:` de la carte Rooftop disparaissent. `scripts/check-seo.mjs` : liste nommée des pages attendues, vide depuis que les pages de confidentialité existent.
 
 ## Décisions
 
 - 2026-11-29 : les routes de l'API ne portent que `/waitlists/rooftop` ; `/analytics` vient de web-analytics-epic. Pourquoi : l'app est celle de tout Robusta Build.
-- 2026-11-29 : la page de confidentialité et l'accès du visiteur à la route de sortie restent ouverts dans `joinlist.fix.md` (FIX-JOINLIST-1, FIX-JOINLIST-2).
+- 2026-12-01 : la page de confidentialité et la sortie par adresse sont livrées par la story leavelist ; `joinlist.fix.md` est CLOSED (FIX-JOINLIST-1 à 3). Réf : FIX-JOINLIST-2.
 
 ## Documentation updates
 
 - changed `apps/robusta-build/README.md` : le bouton de la carte Rooftop, l'adresse de l'API, `test:e2e`
 - changed `apps/robusta-build/robusta-build.archi.md` : package `waitlist`, `rb-tech.css`, lien vers l'API
 - changed `ubiquitous-language.md` : liste d'attente, champ leurre, jeton de sortie
-- changed `business-rules.md` : BR-ROBUSTA-2 (aucun tiers, aucun cookie, décision côté serveur) et BR-ROBUSTA-3 (sortie par jeton)
+- changed `business-rules.md` : BR-ROBUSTA-2 (aucun tiers, aucun cookie, décision côté serveur) et BR-ROBUSTA-3 (sortie par adresse)
 - created `apps/api/README.md` et `apps/api/api.archi.md`
 - changed `root.archi.md` et `README.md` (racine) : `apps/api` entre dans la carte des apps
 - `CLAUDE.md` (racine) : à faire à la main, il porte un travail non commité ; le texte proposé est dans le rapport de submit
 
 ## Dependencies
 
-- Dep 1: les enregistrements DNS `api.robusta.build` et `api.recette.robusta.build`, vers les machines qui portent l'app `api` créée par cette story ; CORS sur `https://www.robusta.build` (le site y sert ses pages) et `https://robusta.build` (l'apex, qui ne répond que par un 301), et les origines de prévisualisation Netlify en recette
-- Dep 2: une base et un rôle de Robusta Build sur le Postgres de chaque machine, créés par une stack Terraform de `~/code/robusta/infra` ; en local, le `docker-compose.yml` de cette story
-- Dep 3: le reverse proxy Caddy partagé de chaque machine, story du dépôt robusta-infra
-- Dep 4: la construction et le lancement de l'image de l'app `api` sur les machines, par la commande de déploiement de ce dépôt (story api-deploy), à partir du `Dockerfile` de cette story
+Livrées : l'API est déployée par `apps/api/deploy/deploy.sh <recette|prod>` (story api-deploy). Recette `https://api.recette.robusta.build`, prod `https://api.robusta.build`, déployée le 2026-12-01 (image 3ae901e2fbc8) derrière le Caddy partagé ; contrôlés : preflight CORS 204 depuis `https://www.robusta.build`, inscription 200, sortie 200. La popup inscrit pour de bon sur www.robusta.build.
 
-Stories liées, hors périmètre : page de confidentialité `/privacy`, accès du visiteur à la route de sortie, limite de débit sur l'endpoint, vérification MX du domaine, liste de domaines jetables, double opt-in.
+Stories liées, hors périmètre : limite de débit sur l'endpoint, vérification MX du domaine, liste de domaines jetables, double opt-in, lecteur de la base.

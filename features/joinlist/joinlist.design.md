@@ -1,11 +1,11 @@
 ---
-lastUpdate: '2026-11-29'
+lastUpdate: '2026-12-01'
 feature: joinlist
 infix: JOINLIST
 status: IMPLEMENTED
 statusDate: '2026-11-29'
 commit: 'c1f888f'
-sources: './joinlist.story.md, ./joinlist.brainstorm.md, ./joinlist.fix.md, ./decisions-and-questions.md, ../copywriting/prompt-code-site-2026-11-22-soir.md'
+sources: './joinlist.story.md, ./joinlist.brainstorm.md, ./joinlist.fix.md, ./decisions-and-questions.md, ../leavelist/leavelist.design.md, ../copywriting/prompt-code-site-2026-11-22-soir.md'
 ---
 
 # Design : liste d'attente de Rooftop, popup, API et champ leurre
@@ -14,7 +14,7 @@ Status note: validated by boss atw
 
 ## Goal
 
-Une nouvelle app `apps/api` (Fastify, Postgres) reçoit l'inscription à la liste d'attente de Rooftop et sa sortie par jeton ; elle décide seule du champ leurre et garde les rejets en quarantaine. Sur `apps/robusta-build`, la popup des planches `Waitlist` et `WaitlistDone` remplace le `mailto:` de la carte Rooftop et envoie l'adresse par `fetch` au package `waitlist` du site. Le pourquoi : [la story](./joinlist.story.md).
+Une nouvelle app `apps/api` (Fastify, Postgres) reçoit l'inscription à la liste d'attente de Rooftop et sa sortie par jeton ou par adresse ; elle décide seule du champ leurre et garde les rejets en quarantaine. Sur `apps/robusta-build`, la popup des planches `Waitlist` et `WaitlistDone` remplace le `mailto:` de la carte Rooftop et envoie l'adresse par `fetch` au package `waitlist` du site. Le pourquoi : [la story](./joinlist.story.md).
 
 ## Boundaries
 
@@ -35,7 +35,7 @@ Une nouvelle app `apps/api` (Fastify, Postgres) reçoit l'inscription à la list
 
 ### HTTP API of app `api` — new
 
-Client code : le package `waitlist` de `robusta-build` ; plus tard, la page de sortie (FIX-JOINLIST-2) et `/analytics` (web-analytics-epic).
+Client code : le package `waitlist` de `robusta-build`, pour la popup et la page de sortie ; plus tard `/analytics` (web-analytics-epic). La sortie par adresse vient de [leavelist.design.md](../leavelist/leavelist.design.md), qui en porte les garanties.
 
 ```
 POST /waitlists/rooftop
@@ -50,6 +50,12 @@ body         { "email": string, "website": string }      // website : le champ l
 403          { "error": "origin" }          Origin hors liste, avant toute lecture du corps
 500          { "error": "unavailable" }     base injoignable
 
+POST /waitlists/rooftop/leave
+body         { "email": string }
+200          { "status": "left" }       adresse retirée ou inconnue
+422          { "error": "wrong-address" }   adresse invalide après normalisation
+413, 415, 400, 403, 500   comme ci-dessus
+
 DELETE /waitlists/rooftop/{token}
 200          { "status": "left" }       jeton connu, inconnu ou déjà utilisé
 403, 500     comme ci-dessus
@@ -62,7 +68,7 @@ Garanties :
 - Une réponse 200 de `POST` est la même, statut, corps et en-têtes, que la soumission soit inscrite ou mise en quarantaine.
 - CORS : `Access-Control-Allow-Origin` vaut l'origine exacte reçue, jamais `*` ; `Vary: Origin` ; méthodes `POST, DELETE` ; en-tête `Content-Type` ; aucun `Access-Control-Allow-Credentials` ; `Access-Control-Max-Age: 600`.
 - Aucune réponse ne porte `Set-Cookie`.
-- Aucune route ne prend une adresse pour retirer une inscription.
+- `POST /waitlists/rooftop/leave` retire une adresse sans preuve de possession : n'importe qui peut retirer une adresse, risque accepté (FIX-JOINLIST-2).
 
 ### library API of package `waitlist` in app `api` — new
 
@@ -77,6 +83,7 @@ type Submission = {
   website: unknown;  // le champ leurre, tel que reçu
 }
 type JoinOutcome = "joined" | "quarantined" | "wrong-address"
+type LeaveOutcome = "left" | "wrong-address"
 ```
 
 Interfaces :
@@ -88,6 +95,8 @@ interface Waitlist {
   join(submission: Submission): Promise<JoinOutcome>
   /** retire l'inscription du jeton ; jeton inconnu : rien */
   leave(token: string): Promise<void>
+  /** normalisée comme dans join ; retire l'inscription de l'adresse, connue ou non : left */
+  leaveByAddress(email: unknown): Promise<LeaveOutcome>
 }
 ```
 
@@ -130,7 +139,7 @@ env  DATABASE_URL   requis   URL Postgres de la base et du rôle de Robusta Buil
 
 exit 1   variable requise absente, `CORS_ORIGINS` vide ou avec `*`, migration en échec :
          une ligne sur stderr qui nomme la variable ou la migration, sans valeur
-stdout   journaux JSON : méthode, motif de route (`/waitlists/rooftop/:token`), statut,
+stdout   journaux JSON : méthode, motif de route (`/waitlists/rooftop/leave`, `/waitlists/rooftop/:token`), statut,
          durée ; jamais l'URL brute, le corps, les en-têtes ni le `detail` d'une erreur Postgres
 ```
 
@@ -138,14 +147,17 @@ Valeurs attendues de `CORS_ORIGINS` : en prod `https://www.robusta.build,https:/
 
 ### library API of package `waitlist` in app `robusta-build` — new
 
-Path : `apps/robusta-build/src/waitlist`. Client code : la popup `WaitlistPopup` du package `landing`.
+Path : `apps/robusta-build/src/waitlist`. Client code : la popup `WaitlistPopup` du package `landing`, et la page de sortie du package `privacy` (leavelist).
 
 ```ts
 type WaitlistResult = "joined" | "wrong-address" | "failed"
+type LeaveResult = "left" | "wrong-address" | "failed"
 
 interface WaitlistClient {
   /** envoie email et leurre tels que saisis ; ne lit jamais le leurre */
   join(email: string, website: string): Promise<WaitlistResult>
+  /** envoie l'adresse telle que saisie à POST /waitlists/rooftop/leave */
+  leave(email: string): Promise<LeaveResult>
 }
 ```
 
@@ -174,7 +186,7 @@ Ce que la build publie et que AC-JOINLIST-3 lit dans le HTML de chaque Landing p
 - Ligne de nouvel essai : un `div.sk-field.is-invalid` qui ne contient que `p.sk-field-error`, `role="status"`, dans le formulaire, sous l'erreur d'adresse. Les règles copiées affichent la ligne et la croix ; le lavis doré ne touche que `.sk-input-wrap`, absent de ce conteneur. Aucune règle CSS nouvelle.
 - Écran 2 : sans la ligne entre crochets ; `close` mène à `#rooftop`, `while you wait: RB Compound →` à `rbCompoundUrl(locale)`.
 - `[PRIVACY NOTICE]` devient un lien sans crochets vers `/privacy`, `/fr/privacy`, `/es/privacy` selon la Locale.
-- `scripts/check-seo.mjs` : une liste nommée de pages attendues, les trois chemins de confidentialité, chacun cité avec FIX-JOINLIST-1. Un lien vers une page de cette liste n'est pas un défaut ; tout autre lien vers une page non construite en reste un. FIX-JOINLIST-1 vide la liste en créant la page.
+- `apps/robusta-build/scripts/check-seo.mjs` : `EXPECTED_PAGES`, la liste nommée des pages attendues, vide depuis que leavelist publie les pages de confidentialité. Un lien vers une page de cette liste n'est pas un défaut ; tout autre lien vers une page non construite en reste un.
 - Champ leurre, dans le `<form>`, après le champ d'adresse :
 
 ```html
@@ -197,7 +209,7 @@ type WaitlistCopy = {
 }
 ```
 
-- Build : `scripts/netlify-build-define.mjs` écrit aussi `ROBUSTA_API_ORIGIN` ; `netlify.toml` le fixe à `https://api.recette.robusta.build` dans `[context.branch-deploy.environment]` et `[context.deploy-preview.environment]`. La production et une build locale sans la variable visent `https://api.robusta.build`.
+- Build : `apps/robusta-build/scripts/netlify-build-define.mjs` écrit aussi `ROBUSTA_API_ORIGIN` ; `netlify.toml` le fixe à `https://api.recette.robusta.build` dans `[context.branch-deploy.environment]` et `[context.deploy-preview.environment]`. La production et une build locale sans la variable visent `https://api.robusta.build`.
 
 ## Technical Constraints
 
@@ -210,7 +222,6 @@ type WaitlistCopy = {
 - Le navigateur n'a pas de `process` : `ROBUSTA_API_ORIGIN` n'existe côté client que par le `define` de Vite, comme `NETLIFY` et `CONTEXT`.
 - Sans JavaScript, ou avant l'hydratation, le bouton d'envoi est rendu `disabled` : la soumission implicite (Entrée dans le champ) ne part pas non plus, et l'adresse n'entre jamais dans l'URL. L'hydratation le rend actif.
 - Un deploy preview a une origine par numéro : hors de la liste exacte de recette, sa popup affiche la ligne de nouvel essai.
-- `scripts/check-seo.mjs` fait échouer la build sur un lien vers une page non construite : le lien de confidentialité ne passe que par sa liste de pages attendues.
 
 ## Requirements
 
@@ -221,7 +232,7 @@ type WaitlistCopy = {
 - R-JOINLIST-03 : une soumission mise en quarantaine et une inscription reçoivent la même réponse, statut, corps et en-têtes.
 - R-JOINLIST-04 : une adresse, une ligne par liste : une inscription répétée, concurrente ou à la casse et aux espaces près garde la ligne et son jeton.
 - R-JOINLIST-05 : le jeton de sortie fait 32 octets aléatoires en base64url, unique, absent de toute réponse et de tout journal.
-- R-JOINLIST-06 : `DELETE /waitlists/rooftop/{token}` supprime l'inscription du jeton et répond la même chose pour un jeton connu, inconnu ou déjà utilisé.
+- R-JOINLIST-06 : `DELETE /waitlists/rooftop/{token}` supprime l'inscription du jeton et répond la même chose pour un jeton connu, inconnu ou déjà utilisé. `POST /waitlists/rooftop/leave` retire l'adresse reçue : 200 pour une adresse retirée ou inconnue, 422 pour une adresse invalide (FIX-JOINLIST-2, story leavelist).
 - R-JOINLIST-07 : la quarantaine garde chaque rejet, date, adresse et leurre tels que reçus, sans unicité ni purge, et n'est lue par aucune route.
 
 ### Transport et journaux
@@ -248,7 +259,7 @@ type WaitlistCopy = {
 - R-JOINLIST-66 : `rb-tech.css` ne porte que `.rb-offscreen`, chargée après `rb-compound.css` ; `rb-compound.css` reste à l'empreinte `65e6cbc444c3`.
 - R-JOINLIST-67 : `WaitlistCopy` existe en `en`, `fr`, `es` : l'anglais des planches tel quel, le français et l'espagnol écrits ; `waitingListSubject` et le `mailto:` de la carte Rooftop disparaissent.
 - R-JOINLIST-68 : `features/joinlist/prompt-design-joinlist-<date>.md` dit à Claude Design, selon le skill `claude-design`, ce que le code a fait d'abord : la ligne de nouvel essai et son rendu, le champ leurre et `.rb-offscreen`, le lien de confidentialité, la ligne entre crochets retirée.
-- R-JOINLIST-69 : `scripts/check-seo.mjs` porte une liste nommée des pages attendues, `/privacy`, `/fr/privacy`, `/es/privacy`, chacune citée avec FIX-JOINLIST-1 ; un lien vers l'une d'elles ne fait pas échouer la build, tout autre lien vers une page non construite si.
+- R-JOINLIST-69 : `apps/robusta-build/scripts/check-seo.mjs` porte une liste nommée des pages attendues ; un lien vers l'une d'elles ne fait pas échouer la build, tout autre lien vers une page non construite si. La liste est vide : les trois pages `/privacy` existent depuis leavelist, ainsi que `/leave`, `/fr/leave`, `/es/leave` (`noindex`).
 
 ### Tests
 
@@ -265,11 +276,8 @@ AC-JOINLIST-4 n'existe pas : un numéro retiré n'est jamais réattribué.
 - AC-JOINLIST-3 : Given la page de chaque Locale, When on lit son HTML, Then le champ est un `input` texte nommé `website`, hors de l'écran par une classe au nom neutre, avec `autocomplete="off"`, `tabindex="-1"`, sans `required`, dans un conteneur `aria-hidden="true"`, sans `display:none`, `visibility:hidden`, `hidden`, style en ligne ni mot `honeypot` ; son libellé existe en `en`, `fr` et `es`
 - AC-JOINLIST-5 : Given la popup à 360 px et sur desktop, au clavier et à un lecteur d'écran, When elle s'ouvre et qu'on la parcourt, Then la tabulation ne s'arrête jamais sur le champ leurre, le lecteur d'écran ne l'annonce ni ne le lit, le champ est invisible, sans défilement horizontal ni décalage de mise en page ; et le remplissage automatique de Chrome, de Firefox, de Safari et d'un gestionnaire de mots de passe le laisse vide (test manuel)
 - AC-JOINLIST-6 : Given l'ouverture de la popup et un envoi, When on observe le réseau et le stockage du navigateur, Then les seules requêtes vont à `robusta.build` et à l'API de Robusta Build, aucun script externe n'est chargé, aucun cookie n'est posé ni lu (la réponse de l'API sans `Set-Cookie`), et un appel direct à l'API avec le champ rempli est rejeté comme dans AC-JOINLIST-2 : la décision ne dépend d'aucun code du navigateur
-- AC-JOINLIST-7 : Given les cas limites, When on les rejoue, Then :
-  - Saisie : un champ fait d'espaces seuls est vide, l'inscription est enregistrée ; une adresse invalide et un champ vide montrent l'état « adresse fausse » de la popup et n'enregistrent rien ; `Ada@Example.com` déjà inscrite et `ada@example.com ` envoyée donnent toujours une ligne et le même jeton ; la même adresse envoyée deux fois, ou un double clic sur le bouton, donne une ligne et un seul remerciement
-  - Leurre : un champ rempli avec une adresse invalide reçoit la même réponse que le succès, rien n'entre dans la liste ; un champ absent est traité comme un champ rempli (réponse du succès, rien dans la liste, quarantaine) ; une soumission leurre portant l'adresse d'un abonné réel laisse l'abonné et son jeton intacts, seule la quarantaine grandit ; 10 000 leurres du même bot laissent la liste intacte ; une régression du front qui remplirait le champ fait échouer le test de AC-JOINLIST-1
-  - Réseau : une origine autre que `https://www.robusta.build` et `https://robusta.build` en prod est refusée par CORS ; une API injoignable ou en 5xx laisse la popup ouverte, l'adresse gardée, la ligne de nouvel essai affichée et aucun remerciement ; sans JavaScript, le bouton n'envoie rien et l'adresse n'entre jamais dans l'URL
-- AC-JOINLIST-8 : Given une adresse inscrite et son jeton de sortie, When la route de sortie reçoit le jeton, Then l'adresse n'est plus dans la liste et un second appel reçoit la même réponse ; un jeton inconnu reçoit cette réponse sans rien retirer, et la route n'accepte aucune adresse seule : on ne retire pas l'adresse d'un tiers ; si l'adresse se réinscrit ensuite, elle est dans la liste avec un nouveau jeton et l'ancien reste inconnu
+- AC-JOINLIST-7 : Given les cas limites, When on les rejoue, Then la saisie, le leurre et le réseau se comportent comme décrit dans la story d'origine (commit c1f888f)
+- AC-JOINLIST-8 : Given une adresse inscrite et son jeton de sortie, When la route de sortie reçoit le jeton, Then l'adresse n'est plus dans la liste et un second appel reçoit la même réponse ; un jeton inconnu reçoit cette réponse sans rien retirer ; la sortie par adresse (`POST /waitlists/rooftop/leave`) retire l'adresse de la même façon, et n'importe qui peut retirer une adresse, risque accepté (FIX-JOINLIST-2) ; si l'adresse se réinscrit ensuite, elle est dans la liste avec un nouveau jeton et l'ancien reste inconnu
 
 Edge cases to test :
 
@@ -281,6 +289,5 @@ Edge cases to test :
 
 ## Dependencies
 
-- Depends on : Dep 1 à 4 de [la story](./joinlist.story.md#dependencies). Ce design y ajoute les valeurs de `DATABASE_URL` et `CORS_ORIGINS` par machine, `robusta-machine` en prod et `robusta-recette-machine` en recette, et le rôle propriétaire de sa base, qui y crée ses tables par migrations.
-- Blocks : la mise en ligne de la popup attend FIX-JOINLIST-1 (page de confidentialité) ; la promesse « one click to leave the list » attend FIX-JOINLIST-2 ([joinlist.fix.md](./joinlist.fix.md)).
+- Depends on : le déploiement de l'API par la story api-deploy ([la story](./joinlist.story.md#dependencies)), avec les valeurs de `DATABASE_URL` et `CORS_ORIGINS` par machine, `robusta-machine` en prod et `robusta-recette-machine` en recette, et le rôle propriétaire de sa base, qui y crée ses tables par migrations.
 
