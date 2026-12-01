@@ -1,6 +1,6 @@
 # @robusta/robusta-build
 
-The version 2 site of robusta.build, on TanStack Start and Vite 8. Every page is prerendered to HTML at build, then hydrated, and the browser navigates between pages client-side. Netlify serves the build output as files and runs no code on a request. `/`, `/fr` and `/es` are the landing pages of `en`, `fr` and `es`, each published article an article page, and each blog home and category page a roll of its Locale's articles.
+The version 2 site of robusta.build, on TanStack Start and Vite 8. Every page is prerendered to HTML at build, then hydrated, and the browser navigates between pages client-side. Netlify serves the build output as files, and one edge function picks the home of each Locale among its two prerendered versions, see Home band. `/`, `/fr` and `/es` are the landing pages of `en`, `fr` and `es`, each published article an article page, and each blog home and category page a roll of its Locale's articles.
 
 The v1 site's route scheme reads with `git show 6c57bc3:apps/robusta/README.md`. The v1 mapping, under Routing, maps its addresses onto this site.
 
@@ -122,6 +122,16 @@ The v1 addresses follow v1's locales, frozen in `V1_LOCALES`: `en` unmarked, `fr
 
 A v1 address answers at the case v1 published and at no other: `/learn/tag/DeFi` redirects, `/learn/tag/defi` answers 410. No rule is forced: every page the site builds keeps its answer. The build fails, writing no file, on a permanent destination that is not a built page (`<from>: destination <to> is not a built page`), on a source with a `*` before its end, and when `404.html` is missing. It prints `redirects: 77 rules (67 permanent, 5 gone, 5 not found) → dist/client/_redirects`.
 
+## Home band
+
+The home of each Locale, `/`, `/fr` and `/es`, is prerendered twice: with the hello band, and without it at `/no-hello`, `/fr/no-hello` and `/es/no-hello`. The second is `noindex`, canonical to the home, linked nowhere and absent from the sitemap.
+
+The edge function `netlify/edge-functions/hello-visits.ts`, declared by `[[edge_functions]]` in `netlify.toml` on the five home paths, runs before the cache. It calls `serveLanding` in `src/hello-visits`, whose rule `decide` reads the `Cookie` header and returns the version to serve and the cookies to set. The rule and its constants (3 visits, 30 minutes, 6 months) live in that package alone. Only the 200 of a home `GET` counts a visit; a redirect or any other route sets no cookie.
+
+The cookies are `rb_visits`, a count from 1 to 4, and `rb_seen`, marking a visit in progress. Both are `HttpOnly`, `Secure`, `SameSite=Lax`. A response that sets a cookie is never a 304.
+
+`vite dev` applies neither `netlify.toml` nor the edge function: the choice shows under `netlify dev` or on a draft deploy.
+
 ## SEO
 
 `src/seo` holds what a page declares of itself to a search engine: `pageHead`, the only producer of the SEO tags of a head, the indexability rule, the structured data, the sitemap and `robots.txt`. It imports no React and no value of `src/seopyramids.config.ts`, and the build scripts import it from `src`. The landing, listing and article routes get their head from `landingHead`, `listingHead` and `articleHead`, which call `pageHead`. The root route sets the default head: the `head` title and description of the page copy and `robots` `noindex, nofollow`.
@@ -213,7 +223,7 @@ yarn dev:robusta       # the site's dev
 The site's own scripts:
 
 - `build` — `check:types`, `check:source`, `check:translations`, `check:corpus`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs`, `scripts/check-seo.mjs` and `scripts/check-page-assets.mjs`.
-- `dev` — `emit:v1-map`, `copy:assets`, then `vite dev`. On the dev server the page-data functions run on each call and read the corpus. Neither `netlify.toml` nor `_redirects` applies there: `/en…` and the v1 addresses answer the not-found page.
+- `dev` — `emit:v1-map`, `copy:assets`, then `vite dev`. On the dev server the page-data functions run on each call and read the corpus. Neither `netlify.toml`, `_redirects` nor the edge function applies there: `/en…` and the v1 addresses answer the not-found page.
 - `check:types` — `tsc -p tsconfig.json --noEmit`.
 - `check:source` — fails on a `'use client'` or `'use server'` directive, or on a local import, `vi.mock` paths included, that does not name its `.ts` or `.tsx` file exactly, anywhere under `src`, the generated route tree included. Each offence names the file, the line and, when the file exists, the expected specifier. An asset or a `.mjs` keeps its extension.
 - `check:translations` — prints the translation notices, see Articles.
@@ -309,7 +319,7 @@ Netlify project `robusta-build`, in a team on the Free plan, linked to the repos
 `netlify.toml`, beside this README, holds what the repository can say:
 
 - the build command, `yarn build:robusta` at the repository root, preceded by `node --version`, `yarn --version` and `yarn config get yarnPath` so the log shows what the build ran with
-- the publish directory, `apps/robusta-build/dist/client`: the build output, `_redirects` included. No function, no header rule, no plugin; `@netlify/vite-plugin-tanstack-start` is not a dependency.
+- the publish directory, `apps/robusta-build/dist/client`: the build output, `_redirects` included. The edge function `hello-visits`, declared once per home path, see Home band; no header rule, no plugin; `@netlify/vite-plugin-tanstack-start` is not a dependency.
 - the redirect rules: first, forced, `https://robusta-build.netlify.app/*` to `https://www.robusta.build/:splat` in 301; then the two rules from `/en…` to the unprefixed page, see One URL per page. `www`, branch deploys and deploy previews answer under their own host and are not redirected. Netlify reads `dist/client/_redirects`, the v1 rules, before these three, so a v1 address on `robusta-build.netlify.app` takes two 301s.
 - the ignore rule: production always builds. Elsewhere, `scripts/netlify-ignore.mjs` skips the build when no commit of `CACHED_COMMIT_REF..COMMIT_REF` touches the site, a module it depends on, directly or not, through the four dependency fields of the manifests at `COMMIT_REF`, or a root install file: `package.json`, `yarn.lock`, `.yarnrc.yml`, `.yarn/releases`, `.nvmrc`. A push touching only dakar, the base modules or `features/` is skipped. An absent, unknown or equal ref, a cached ref off the first-parent history of `COMMIT_REF`, and any error of the rule build. The deploy log shows one line, `skip: <reason>` or `build: <reason>`.
 - `YARN_FLAGS = "--immutable"`. Netlify's default, `--ignore-optional`, is an unknown option to yarn 4.

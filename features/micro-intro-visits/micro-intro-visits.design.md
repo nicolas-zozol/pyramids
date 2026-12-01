@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: micro-intro-visits
 infix: HELLOVISITS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-01'
+commit: 'd5e35d6'
 sources: '[story](micro-intro-visits.story.md), [brainstorm](micro-intro-visits.brainstorm.md), [handoff](../copywriting/prompt-code-micro-intro-2026-11-29.md), [décisions](decisions-and-questions.md)'
 ---
 
