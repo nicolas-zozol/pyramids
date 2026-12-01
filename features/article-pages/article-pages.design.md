@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: article-pages
 infix: ARTICLECOVER
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-01'
+commit: '2e7c9aa'
 sources: './article-pages.story.md, ./article-pages.brainstorm.md, ./decisions-and-questions.md, ./prompt-code-articles-2026-11-29.md'
 ---
 

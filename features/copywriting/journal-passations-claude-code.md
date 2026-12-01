@@ -105,6 +105,8 @@ Les variantes A et C de la micro intro (`IntroA.dc.html`, `IntroC.dc.html`) rest
 
 Douze premiers caractères du SHA-256 de chaque fichier sous `project/`. Les planches « -360 » ne font qu'importer leur planche à 360 px : elles ne sont pas listées.
 
+Au portage du 1er décembre, à la version `1796148123-4ae8`, seule la ligne `rb-compound.css` a été relevée : elle est à `a349bfce4066`, la feuille du dépôt (99 298 octets) ; les autres lignes sont celles de `1795950588-644c`.
+
 Depuis la passation du 29 novembre à 08:56 (version `1795942573-896f`), voici ce qui a changé :
 
 - `ArticlesList.dc.html`, nouveau à la version `1795950588-644c`, et `rb-articles.css`, qui a gagné la marque de la catégorie courante : c'était `19538fb96ba7`.
@@ -160,7 +162,7 @@ Entre la passation du 28 novembre à 11:57 (version `1795867022-5419`) et celle 
 | `WaitlistDone.dc.html` | `c4a4822ca66d` |
 | `WaitlistField.dc.html` | `bd512101a24c` |
 | `rb-articles.css` | `736ad009b31a` |
-| `rb-compound.css` | `65e6cbc444c3` |
+| `rb-compound.css` | `a349bfce4066` |
 | `assets/flag-en.svg` | `366ef4a7e22c` |
 | `assets/flag-fr.svg` | `146e7f58d4c0` |
 | `assets/heart.svg` | `6e03c1901e08` |

@@ -2,7 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: article-pages
 infix: ARTICLECOVER
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-01'
+commit: '2e7c9aa'
 reintegration: '2026-12-01'
 ---
 
@@ -14,24 +16,40 @@ En tant que lecteur de robusta.build, je veux que la page d'un article, la liste
 
 ## Contexte & objectif
 
-Le site a déjà ses pages d'articles. La session Claude Design en change le gabarit et le style (handoff `prompt-code-articles-2026-11-29.md`, canvas `1795985826-619c`, relu à la version `1796148123-4ae8`), jamais les adresses. La proposition retenue est « la une » : une bande de couverture (titre, résumé, « Robusta Build », durée de lecture, date, image), le texte, « Also in », deux articles liés et la carte des workshops de la home. Le résumé quitte le corps pour la couverture : le texte commence à son premier paragraphe. Le fil d'Ariane visible disparaît des pages d'article et de catégorie, remplacé par le chemin de la couverture et les étiquettes ; les données structurées (fil d'Ariane JSON-LD, article) ne changent pas.
+Le gabarit « la une » du handoff Claude Design (canvas `1796148123-4ae8`) remplace celui des pages d'article, de liste et de catégorie, sans changer d'adresse : couverture, texte, « Also in », deux articles liés, carte des workshops. Le résumé quitte le corps pour la couverture et devient facultatif. La feuille `rb-compound.css` est recopiée à l'empreinte `a349bfce4066`. Hors périmètre : la partie B de la micro intro, story à écrire.
 
-La feuille `apps/robusta-build/src/styles/rb-compound.css` est à l'empreinte `65e6cbc444c3`, celle de la micro intro du matin. Ce handoff veut `a349bfce4066` (99 298 octets), qui porte aussi les changements du soir de la micro intro. La recopie de cette version, verbatim, appartient à cette story ; la feuille ne s'édite jamais dans le dépôt.
+## Livré
 
-Hors périmètre : la partie B du handoff de micro intro (bannière de la home masquée dès la quatrième visite par deux cookies décidés à la requête, donc fonction edge ou équivalent), story à écrire. Les parties A et C sont portées. Les images de couverture propres à chaque article n'existent pas encore : la liste est sans image, aucune image n'est créée ici. Les 17 images du corpus sont sous 1024 × 640 et aucune n'a d'`imageAlt` : la build les liste, c'est la liste de travail de Nicolas.
+### Requirements
 
-## Les champs du markdown
+- R-ARTICLECOVER-01 : `excerpt` est facultatif ; un article sans excerpt n'est plus une violation. `imageAlt` se lit du frontmatter.
+- R-ARTICLECOVER-02 : excerpt et texte se coupent au même premier `---` de `content`, par une seule fonction du package ; sans `---`, pas d'excerpt et le texte est `content` entier. Les `---` suivants restent dans le texte.
+- R-ARTICLECOVER-03 : `readArticleBody` rend le texte seul ; résolution des images et assainissement inchangés.
+- R-ARTICLECOVER-04 : l'empreinte de traduction couvre toujours titre, excerpt (chaîne vide s'il manque) et `content` entier : aucune empreinte du corpus actuel ne bouge.
+- R-ARTICLECOVER-05 : `adviseOn` rend, par article publié : `missing-summary` sans excerpt ; `long-summary` quand `excerptText` dépasse 160 caractères ; `missing-image` sans `image` ; `small-image` sous 1024 px de large ou 640 px de haut, ou aux dimensions illisibles.
+- R-ARTICLECOVER-06 : `check:corpus` imprime les avis et sort en 0 ; seule une violation le fait sortir en 1. `build` le lance après `check:translations`.
+- R-ARTICLECOVER-07 : `image-size` ^2.3.0 entre dans les `dependencies` de `apps/robusta-build/package.json`.
+- R-ARTICLECOVER-21 : une seule fonction de `page-data` construit `PostCardData` pour le flux de la home, les rolls et les articles liés ; le résumé est entier, la coupe à 140 caractères disparaît.
+- R-ARTICLECOVER-22 : `readingMinutes` vaut `max(1, ceil(mots / 200))`, les mots étant les suites sans blanc du `html` du texte, balises retirées, code compris.
+- R-ARTICLECOVER-23 : `related` garde la règle de `findRelated` avec une limite de 2.
+- R-ARTICLECOVER-24 : `ArticlePage.description` vaut `getExcerptText`, sinon le titre de l'article.
+- R-ARTICLECOVER-25 : `RollPage.posts` porte la catégorie sur la liste et sur une page de catégorie ; `RollPage.rolls` vient de `localeRollsOf`.
+- R-ARTICLECOVER-41 : `PostCard` écrit la carte du handoff §C : date en trois parties, titre, `.rb-post-say` seulement avec un résumé, étiquette `sk-tag` plus `sk-tag--<tone>` quand `getCategoryTone` en donne une, libellé par `getCategoryLabel`, sans étiquette sans catégorie.
+- R-ARTICLECOVER-42 : `ArticleView` écrit, sous un `div.rb-sec` : la couverture du handoff §A.1 ; l'`article.sk-article` du texte ; `footer.rb-article-end` seulement avec des versions ; la bande « Keep reading. » seulement avec des liés ; `WorkshopSection` toujours. Aucun style en ligne.
+- R-ARTICLECOVER-43 : chemin de la couverture : `article.backLabel` vers l'accueil du blog de la Locale ; l'étiquette liée et teintée de la catégorie quand l'article en a une ; puis ses tags en `span.sk-tag` papier sans lien, sauf celui qui égale le slug de la catégorie, casse ignorée.
+- R-ARTICLECOVER-44 : `.rb-lede` seulement avec un excerpt ; `.rb-eyebrow` : `// {siteName} · {minRead} · {writtenDate}`, puis ` · {updatedPrefix} {writtenUpdated}` quand l'article déclare `updated`, chaque date dans un `<time dateTime>`.
+- R-ARTICLECOVER-45 : image : `div.rb-shot.rb-shot--img` et son `img` (`coverUrl`, `coverAlt`, `width="1600"`, `height="1000"`, sans `loading`) seulement avec `coverUrl`.
+- R-ARTICLECOVER-46 : « Also in » : un lien par version, drapeau `sk-lang--<locale>` et `localeName`, `lang` de la version. Bande liée : titre `keepReading`, sourcil `moreOn` avec le libellé de la catégorie quand chaque lié montré la partage, `moreArticles` sinon, lien `allLinkLabel` vers l'accueil du blog.
+- R-ARTICLECOVER-47 : `ListingPage` écrit, sous un `div.rb-sec`, la couverture du handoff §B : titre `landing.notes.title` sur l'accueil du blog, libellé de la catégorie sur sa page ; chapô `listing.head.blogHome.description` ; `all` puis les catégories de `rolls` triées par libellé (`Intl.Collator` de la Locale), le roll courant en `is-here` et `aria-current="page"`. Puis `main.rb-wrap` et ses cartes, la pagination inchangée après elles, et `WorkshopSection`.
+- R-ARTICLECOVER-48 : `NotesSection` écrit ses cartes par `PostCard` ; le reste de la home ne change pas.
+- R-ARTICLECOVER-49 : le fil d'Ariane visible quitte les pages d'article et de catégorie ; `articleTrail`, `rollTrail` et le JSON-LD ne changent pas.
+- R-ARTICLECOVER-50 : le test de garde des classes (`designSystemClassNames`) couvre aussi `ArticleView` et `ListingPage`.
+- R-ARTICLECOVER-61 : sur une page `article`, `Header` écrit un drapeau par `counterparts` dans l'ordre de `LOCALES`, sans repli vers la home ; sans aucun, pas de `span.rb-langs`. Les autres pages gardent le repli actuel.
+- R-ARTICLECOVER-62 : le lien `articles` porte `is-here` sur une page `article`, `blog-home` ou `category`.
+- R-ARTICLECOVER-81 : `rb-compound.css` est la copie du canvas à `a349bfce4066` ; `rb-tech.spec.ts` épingle cette empreinte.
+- R-ARTICLECOVER-82 : `PageCopy` gagne, change et perd les slots du bloc `seopyramids.config.ts`, dans les trois Locales.
 
-Lus aujourd'hui : `title`, `date`, `category`, `image`, `tags` (les mots-clés), `locale`, `translationId` (les langues où l'article existe), `author`, `updated`. Le résumé n'est pas un champ : c'est le bloc du corps avant son premier `---`.
-
-- Le résumé devient facultatif : son absence ne fait plus échouer la build, qui avertit, comme d'un résumé de plus de 160 caractères, sans le couper. Il sert deux fois, à l'identique, en texte brut sans marque markdown et sans ellipse (la home ne le coupe plus à 140) : chapô de la couverture et ligne de la carte. Une ou deux phrases, 160 caractères au plus. Sans résumé, la carte n'a pas sa ligne et la couverture pas son chapô.
-- À ajouter : `imageAlt`, le texte alternatif de l'image, absent du corpus ; `alt=""` tant qu'il manque.
-- Les images déclarées (17 articles sur 18) sont montrées, recadrées au centre en 16:10 ; changer `image` change la couverture. Leurs dimensions sont lues à la build.
-- La date de mise à jour `updated` reste affichée à la suite de la date, quand l'article la déclare : « · updated <date> » en `en`, « · mis à jour le <date> » en `fr`.
-- La durée de lecture se calcule à la build : mots du texte rendu, balises retirées et code compris, divisés par 200, arrondis à la minute du dessus, au moins 1.
-- La teinte d'une catégorie : `blockchain` bleu, `javascript` or, `typescript` violet, `privacy` menthe, `web` corail ; `all`, une catégorie sans teinte (`theory`) et un mot-clé restent papier. La correspondance est écrite à un seul endroit du code, par le slug, et l'étiquette dit toujours le nom.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-ARTICLECOVER-1 : Given un article publié (le corpus, ou une fixture pour `es`, absent du corpus), When on ouvre sa page en `en`, `fr` ou `es`, Then la couverture montre le chemin (retour à la liste, catégorie teintée et liée, mots-clés sans lien, sans répéter la catégorie), le titre, le résumé et la ligne « Robusta Build · durée · date », suivie de la mise à jour quand l'article la déclare ; le texte commence à son premier paragraphe, sans le résumé ni son séparateur ; l'adresse de l'article ne change pas
 - AC-ARTICLECOVER-2 : Given un article avec image, When on l'ouvre à 1280, 800 et 360 px, Then le titre est à gauche et l'image à droite à 1280 px, l'image passe sous le titre à 800 px (512 px au plus) et à 360 px (toute la largeur), sans défilement horizontal ; l'image est recadrée en 16:10, porte `width="1600"` et `height="1000"` (le cadre) et son texte alternatif, et n'est pas chargée en différé
@@ -131,16 +149,26 @@ interface Header {
 
 Le chapô de la liste est la description que sa page a déjà ; une catégorie garde son titre et prend le chapô de la liste. La pagination des rolls reste. Le `hreflang` ne change pas.
 
+## Décisions
+
+- 2026-12-01 — le travail se fait sur `epic/robusta-v2`, sans branche `feat/article-pages`. Pourquoi : la requête nomme cette branche.
+- 2026-12-01 — le portage lit les fichiers du canvas à `1796148123-4ae8`, plus récent que `1795985826-619c` du handoff. Pourquoi : le fichier prime sur le handoff ; la feuille y est bien à `a349bfce4066`.
+- 2026-12-01 — les sept slots manquants de `pageCopy` sont ajoutés en `en`, `fr` et `es` ; les textes `fr` et `es` sont proposés par le design. Pourquoi : tout texte est un slot dans les trois langues.
+- 2026-12-01 — le résumé devient facultatif : la build avertit sans échouer ; carte sans `.rb-post-say`, couverture sans `.rb-lede`. Pourquoi : AC-ARTICLECOVER-6 interdit l'échec.
+- 2026-12-01 — la carte d'article et celle des workshops passent dans `components`. Pourquoi : `article` et `listing` ne dépendent pas de la home.
+- 2026-12-01 — `readArticleBody` rend ce qui suit le séparateur du résumé ; l'empreinte de traduction reste sur le fichier entier. Pourquoi : le texte de l'article ne change pas.
+- 2026-12-01 — sans résumé, la description de la page est le titre ; `check-seo.mjs` ne change pas. Pourquoi : la build ne doit pas échouer sans résumé.
+
 ## Documentation updates
 
-- changed `apps/robusta-build/README.md` : pages d'article, de liste et de catégorie, champs du markdown (dont `imageAlt`), résumé facultatif de 160 caractères, avertissements de build
-- changed `apps/robusta-build/robusta-build.archi.md` : packages `article`, `listing`, `chrome`, `page-data`, `content`, `components` ; correspondance des teintes ; feuille à `a349bfce4066`
-- changed `apps/robusta-build/src/styles/rb-tech.spec.ts` : l'empreinte épinglée passe de `65e6cbc444c3` à `a349bfce4066`
-- changed `apps/robusta-build/src/content/corpus-reader/corpus-reader.archi.md` : l'excerpt devient facultatif (il n'est plus un champ exigé, sa violation disparaît) ; `adviseOn` et l'avis du corpus sont listés
-- changed `features/copywriting/journal-passations-claude-code.md` : empreinte de la feuille et rapport du portage
+- changed `apps/robusta-build/README.md` : pages d'article, de liste et de catégorie, champs du markdown dont `imageAlt`, résumé facultatif, `check:corpus`
+- changed `apps/robusta-build/robusta-build.archi.md` : packages `article`, `listing`, `chrome`, `page-data`, `content`, `components`, teintes, feuille à `a349bfce4066`
+- changed `apps/robusta-build/src/styles/rb-tech.spec.ts` : empreinte épinglée à `a349bfce4066` (déjà en place dans le commit d'implémentation)
+- changed `apps/robusta-build/src/content/corpus-reader/corpus-reader.archi.md` : excerpt facultatif, `adviseOn` et l'avis du corpus
+- changed `features/copywriting/journal-passations-claude-code.md` : empreinte de la feuille
 
 ## Dependencies
 
-- Micro intro, parties A et C : portées ; la partie B est une story séparée, sans lien avec celle-ci.
-- Le canvas `1796148123-4ae8` (le handoff nomme `1795985826-619c`) et le design system à `1795520692-e528` ou plus récent, pour `.sk-article` et `.sk-figure`.
-- La bibliothèque `image-size`, à ajouter au manifeste de l'app.
+- Micro intro, parties A et C : portées ; la partie B est une story séparée, sans lien (lifted).
+- Canvas `1796148123-4ae8` et design system `1795520692-e528` ou plus récent : lifted.
+- Bibliothèque `image-size` : ajoutée au manifeste, lifted.
