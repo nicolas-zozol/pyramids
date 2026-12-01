@@ -1,6 +1,6 @@
 # Architecture: url-scheme
 
-**Last updated:** 2026-11-06
+**Last updated:** 2026-11-30
 **Kind:** package
 
 ## Parent
@@ -15,11 +15,13 @@ Le package `url-scheme`, dans le package `routing` de l'app `@robusta/robusta-bu
 
 ### library API of package `url-scheme` in package `routing`
 
-Client code : les fichiers de `routing`, `page-data`, `article`, `listing`, `landing`, `chrome`, `components`, `seo` et `routes`, le loader de la route racine et la route de layout `{-$locale}` compris, et `scripts/prerender-pages.mjs`, `scripts/check-route-table.mjs` et `scripts/emit-site-files.mjs`, qui chargent ses sources `.ts` par le type stripping de Node.
+Client code : les fichiers de `routing`, `page-data`, `article`, `listing`, `landing`, `chrome`, `components`, `privacy`, `seo` et `routes`, le loader de la route racine et la route de layout `{-$locale}` compris, et `scripts/prerender-pages.mjs`, `scripts/check-route-table.mjs` et `scripts/emit-site-files.mjs`, qui chargent ses sources `.ts` par le type stripping de Node.
 
 ```ts
-type UrlScheme;          // contentRoot, defaultLocale, otherLocales, rollSize
-type PageUrl;            // landing, blog-home, category, tag, article
+type UrlScheme;          // contentRoot, defaultLocale, otherLocales, rollSize,
+                         // products, sitePages
+type PageUrl;            // landing, product, site-page, blog-home, category, tag,
+                         // article
 type RollUrl;            // the PageUrl of a roll page: blog-home or category
 type AddressableArticle; // slug, locale, one category at most
 type SchemeViolation;    // reserved-segment, duplicate-slug, nested-category,
@@ -42,6 +44,13 @@ function localeOfSegment(
 
 /** one landing per known Locale, the default one first */
 function landingPages(scheme: UrlScheme): PageUrl[];
+
+/** the page of each product, per Locale */
+function productPages(scheme: UrlScheme): PageUrl[];
+
+/** the page of each name of `sitePages`, per Locale: one segment under the
+ *  root of the Locale */
+function sitePages(scheme: UrlScheme): PageUrl[];
 
 /** per Locale: the blog roll, each claimed Category's roll, the articles;
  *  never a tag page, never a landing */
@@ -67,5 +76,5 @@ function isReservedSegment(segment: string): boolean;
 ## Dependencies
 
 - Depends on : rien.
-- Used by : `routing` (`scheme.ts` pour le type `UrlScheme`, `listed-articles.ts` pour les types `PageUrl` et `RollUrl`, `content-urls.ts`, `counterparts.ts`, `v1-url-map.ts`), `page-data`, `article` (`article-head.ts`), `listing`, `landing`, `chrome`, `components`, `seo` (`indexing.ts` pour le type `PageUrl`, `sitemap.ts`), `routes`, et les scripts `prerender-pages.mjs`, `check-route-table.mjs` et `emit-site-files.mjs`.
+- Used by : `routing` (`scheme.ts` pour le type `UrlScheme`, `listed-articles.ts` pour les types `PageUrl` et `RollUrl`, `content-urls.ts`, `counterparts.ts`, `v1-url-map.ts`), `page-data`, `article` (`article-head.ts`), `listing`, `landing`, `chrome`, `components`, `privacy` (`privacy-urls.ts`), `seo` (`indexing.ts` pour le type `PageUrl`, `sitemap.ts`), `routes`, et les scripts `prerender-pages.mjs`, `check-route-table.mjs` et `emit-site-files.mjs`.
 - Build : compilé avec le site par Vite ; les scripts lisent ses sources `.ts` sans compilation.

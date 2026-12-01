@@ -78,4 +78,6 @@ Liste d'attente (waiting list) : La liste des adresses qui attendent l'ouverture
 
 Champ leurre (honeypot) : Le champ `website` du formulaire, hors de l'écran pour un visiteur. Un bot qui le remplit fait rejeter son inscription : rien n'entre dans la liste et la soumission part en quarantaine.
 
-Jeton de sortie : Le jeton aléatoire délivré à chaque adresse inscrite, qui la retire de la liste quand il est présenté. La sortie ne prend que le jeton, jamais l'adresse (BR-ROBUSTA-3).
+Page de départ (leave page) : La page où l'inscrit saisit son adresse pour la retirer de la liste d'attente, dans chaque Locale (`/leave`, `/fr/leave`, `/es/leave`). Elle est `noindex`.
+
+Jeton de sortie : Le jeton aléatoire délivré à chaque adresse inscrite. Il sort l'adresse de la liste quand il est présenté à `DELETE`, mais aucun envoi d'email ne le porte encore : la sortie se fait par l'adresse saisie sur la page de départ (BR-ROBUSTA-3).

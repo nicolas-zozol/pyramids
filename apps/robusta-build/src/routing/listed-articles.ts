@@ -20,6 +20,7 @@ export function articlesListedBy(
         .slice(start, start + urlScheme.rollSize);
     }
     case 'product':
+    case 'site-page':
     case 'tag':
     case 'article':
       return [];

@@ -29,6 +29,7 @@ describe('the scheme of the site', () => {
       otherLocales: ['fr', 'es'],
       rollSize: 12,
       products: ['rb-compound'],
+      sitePages: ['leave', 'privacy'],
     });
   });
 
@@ -381,6 +382,39 @@ describe('the copy of the landing page and of the page of RB Compound in every L
       expect(rbCompound.head.description, locale).not.toBe(
         landing.head.description,
       );
+    }
+  });
+
+  // R-LEAVELIST-28
+  it('gives the privacy page and the leave page a title and a description apart from every other page of their Locale', () => {
+    for (const locale of LOCALES) {
+      const copy = getPageCopy(locale);
+      const taken = [
+        copy.head,
+        copy.landing.head,
+        copy.rbCompound.head,
+        copy.listing.head.blogHome,
+        copy.listing.head.category,
+      ].flatMap(({ title, description }) => [title, description]);
+      const own = [copy.privacy.head, copy.leave.head].flatMap(
+        ({ title, description }) => [title, description],
+      );
+
+      expect(new Set(own).size, locale).toBe(4);
+      for (const text of own) {
+        expect(taken, locale).not.toContain(text);
+      }
+    }
+  });
+
+  // R-LEAVELIST-26, R-LEAVELIST-29
+  it('writes the privacy copy of each Locale in three stored lines, naming Robusta Build and no person', () => {
+    for (const locale of LOCALES) {
+      const { privacy } = getPageCopy(locale);
+
+      expect(privacy.stored, locale).toHaveLength(3);
+      expect(JSON.stringify(privacy), locale).toContain('Robusta Build');
+      expect(JSON.stringify(privacy), locale).not.toMatch(/Nicolas|Zozol/);
     }
   });
 

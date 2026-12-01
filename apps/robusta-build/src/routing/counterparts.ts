@@ -14,6 +14,7 @@ export function counterpartsOf(
     case 'landing':
       return others.map((locale) => ({ kind: 'landing', locale }));
     case 'product':
+    case 'site-page':
       return others.map((locale) => ({ ...page, locale }));
     case 'blog-home':
       return within(
@@ -85,6 +86,7 @@ export function versionsOf(
   switch (page.kind) {
     case 'landing':
     case 'product':
+    case 'site-page':
     case 'tag':
     case 'article':
       return counterpartsOf(page, urls, articles);

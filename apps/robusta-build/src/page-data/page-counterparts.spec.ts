@@ -50,4 +50,13 @@ describe('pageCounterparts', () => {
       }),
     ).toEqual([]);
   });
+
+  // R-LEAVELIST-23
+  it('gives a page of the site the same page in the two other Locales', async () => {
+    expect(await counterpartsAt('/fr/leave')).toEqual(['/leave', '/es/leave']);
+    expect(await counterpartsAt('/privacy')).toEqual([
+      '/fr/privacy',
+      '/es/privacy',
+    ]);
+  });
 });

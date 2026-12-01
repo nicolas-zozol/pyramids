@@ -19,6 +19,15 @@ export function productPages(scheme: UrlScheme): PageUrl[] {
   );
 }
 
+/** Each page of the site in every known locale, locale by locale, the default one first. */
+export function sitePages(scheme: UrlScheme): PageUrl[] {
+  return knownLocales(scheme).flatMap((locale) =>
+    (scheme.sitePages ?? []).map(
+      (name): PageUrl => ({ kind: 'site-page', locale, name }),
+    ),
+  );
+}
+
 /**
  * The single derivation of the URL set (R-URLSCHEME-22): every route's
  * pregeneration reads this list and no second list accepts or rejects a URL at

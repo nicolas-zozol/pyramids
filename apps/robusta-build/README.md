@@ -188,7 +188,11 @@ Brand assets are resolved through the design system's exports map and hashed by 
 
 The button of the Rooftop card opens the waiting-list popup, `src/landing/WaitlistPopup.tsx`, which posts the address through `src/waitlist/client.ts`. The popup has no link: the address never reaches the URL.
 
-- The API origin is read in one place, `src/waitlist/api-origin.ts`, from the build variable `ROBUSTA_API_ORIGIN`: `https://api.robusta.build` when it is unset, `https://api-recette.robusta.build` in the branch-deploy and deploy-preview contexts of `netlify.toml`.
+The leave page `/leave` (`/fr/leave`, `/es/leave`, `src/privacy/LeavePage.tsx`) posts the typed address to the leave route of the API through the same client. Its text is in `src/seopyramids.config.ts`. It is `noindex` in every build.
+
+The privacy page `/privacy` (`/fr/privacy`, `/es/privacy`, `src/privacy/PrivacyPage.tsx`) lists what is stored, and is indexable in production builds.
+
+- The API origin is read in one place, `src/waitlist/api-origin.ts`, from the build variable `ROBUSTA_API_ORIGIN`: `https://api.robusta.build` when it is unset, `https://api.recette.robusta.build` in the branch-deploy and deploy-preview contexts of `netlify.toml`.
 - The decoy field `website` leaves the screen through the class of `src/styles/rb-tech.css`, a sheet loaded after `rb-compound.css`.
 - The API it calls is `apps/api`, see `apps/api/README.md`.
 

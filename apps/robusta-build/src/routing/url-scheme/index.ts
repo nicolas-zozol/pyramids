@@ -11,6 +11,8 @@
  * Requirements: R-MULTILINGUAL-01, R-MULTILINGUAL-02, R-MULTILINGUAL-05, R-MULTILINGUAL-23
  * Design: features/__done/pyramid-v2-epic/__done/seo-url-scheme/seo-url-scheme.design.md
  * Requirements: R-URLSCHEME-1, R-URLSCHEME-2, R-URLSCHEME-3, R-URLSCHEME-4, R-URLSCHEME-6, R-URLSCHEME-7, R-URLSCHEME-8, R-URLSCHEME-10, R-URLSCHEME-11, R-URLSCHEME-12, R-URLSCHEME-21, R-URLSCHEME-22, R-URLSCHEME-31
+ * Design: features/leavelist/leavelist.design.md
+ * Requirements: R-LEAVELIST-22
  */
 export {
   CATEGORY_DISCRIMINANT,
@@ -31,5 +33,5 @@ export type {
 export { buildUrl } from './build-url.ts';
 export { localeOfSegment } from './locale-of-segment.ts';
 export { parseUrl } from './parse-url.ts';
-export { landingPages, productPages, urlSet } from './url-set.ts';
+export { landingPages, productPages, sitePages, urlSet } from './url-set.ts';
 export { validateArticles } from './validate-articles.ts';

@@ -127,3 +127,11 @@ describe('buildUrl', () => {
     );
   });
 });
+
+// R-LEAVELIST-22
+describe('buildUrl of a site page', () => {
+  it('emits one segment under the root of the locale', () => {
+    expect(buildUrl(scheme, { kind: 'site-page', locale: 'en', name: 'leave' })).toBe('/leave');
+    expect(buildUrl(scheme, { kind: 'site-page', locale: 'fr', name: 'privacy' })).toBe('/fr/privacy');
+  });
+});

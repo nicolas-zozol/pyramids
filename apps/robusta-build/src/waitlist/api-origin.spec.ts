@@ -4,8 +4,8 @@ import { apiOriginOf, PRODUCTION_API_ORIGIN } from './api-origin.ts';
 // R-JOINLIST-62: an empty value, or none, is the production API.
 describe('apiOriginOf', () => {
   it('reads the origin the build wrote', () => {
-    expect(apiOriginOf('https://api-recette.robusta.build')).toBe(
-      'https://api-recette.robusta.build',
+    expect(apiOriginOf('https://api.recette.robusta.build')).toBe(
+      'https://api.recette.robusta.build',
     );
   });
 

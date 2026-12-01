@@ -19,6 +19,8 @@
  * Requirements: R-RESTOREV1-41, R-RESTOREV1-42, R-RESTOREV1-43
  * Design: features/__done/pyramid-v2-epic/__done/retire-robusta-v1/retire-robusta-v1.design.md
  * Requirements: R-RETIREV1-61
+ * Design: features/leavelist/leavelist.design.md
+ * Requirements: R-LEAVELIST-22
  */
 import type { UrlScheme } from './url-scheme/index.ts';
 
@@ -59,4 +61,5 @@ export const urlScheme: UrlScheme = {
   otherLocales,
   rollSize: ROLL_SIZE,
   products: ['rb-compound'],
+  sitePages: ['leave', 'privacy'],
 };

@@ -11,6 +11,8 @@
  * Requirements: R-TANSTACK-21, R-TANSTACK-23, R-TANSTACK-26
  * Design: features/__done/pyramid-v2-epic/__done/multilingual-site/multilingual-site.design.md
  * Requirements: R-MULTILINGUAL-04
+ * Design: features/leavelist/leavelist.design.md
+ * Requirements: R-LEAVELIST-23
  */
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -31,9 +33,9 @@ const CONTENT_SHAPES = [
   'c/$category/$slug.tsx',
 ];
 
-/** The landing pages, `/` first, the product pages, `/404`, then the content URLs; route files checked first. */
+/** The landing pages, `/` first, the product pages, the site pages, `/404`, then the content URLs; route files checked first. */
 export async function prerenderPages() {
-  const { buildUrl, landingPages, productPages } = await import(
+  const { buildUrl, landingPages, productPages, sitePages } = await import(
     join(source, 'routing/url-scheme/index.ts')
   );
   const { urlScheme } = await import(join(source, 'routing/scheme.ts'));
@@ -41,9 +43,11 @@ export async function prerenderPages() {
 
   assertRouteFilesFollow(join(app, 'src/routes'), urlScheme.contentRoot);
 
-  const landings = [...landingPages(urlScheme), ...productPages(urlScheme)].map(
-    (page) => buildUrl(urlScheme, page),
-  );
+  const landings = [
+    ...landingPages(urlScheme),
+    ...productPages(urlScheme),
+    ...sitePages(urlScheme),
+  ].map((page) => buildUrl(urlScheme, page));
   const content = (await contentUrls()).map((page) =>
     buildUrl(urlScheme, page),
   );

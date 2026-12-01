@@ -25,9 +25,9 @@ describe('netlifyBuildDefine', () => {
   it('writes ROBUSTA_API_ORIGIN as a literal too', () => {
     expect(
       netlifyBuildDefine({
-        ROBUSTA_API_ORIGIN: 'https://api-recette.robusta.build',
+        ROBUSTA_API_ORIGIN: 'https://api.recette.robusta.build',
       })['process.env.ROBUSTA_API_ORIGIN'],
-    ).toBe('"https://api-recette.robusta.build"');
+    ).toBe('"https://api.recette.robusta.build"');
   });
 
   it('defines nothing else of process.env', () => {

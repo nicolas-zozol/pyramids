@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { freshPool } from '../test-support/database.ts';
 import { createWaitlist } from './index.ts';
 
@@ -224,5 +224,87 @@ describe('leave', () => {
 
     expect(fresh.leave_token).not.toBe(old.leave_token);
     expect(await entries()).toHaveLength(1);
+  });
+});
+
+// R-LEAVELIST-02, AC-LEAVELIST-2, AC-LEAVELIST-7
+describe('leaveByAddress', () => {
+  it('removes the entry of the address, cut and lowercased, and nothing else', async () => {
+    const rooftop = createWaitlist('rooftop', pool);
+    await rooftop.join(submit('Ann@Example.com'));
+    await rooftop.join(submit('bob@example.com'));
+
+    const outcome = await rooftop.leaveByAddress('  ann@example.com ');
+
+    expect(outcome).toBe('left');
+    expect((await entries()).map((row) => row.email)).toEqual([
+      'bob@example.com',
+    ]);
+  });
+
+  it('answers left for an unknown or already removed address', async () => {
+    const rooftop = createWaitlist('rooftop', pool);
+    await rooftop.join(submit('a@example.com'));
+    await rooftop.leaveByAddress('a@example.com');
+
+    expect(await rooftop.leaveByAddress('a@example.com')).toBe('left');
+    expect(await rooftop.leaveByAddress('nobody@example.com')).toBe('left');
+    expect(await entries()).toEqual([]);
+  });
+
+  it.each([
+    [''],
+    ['   '],
+    ['name.example.com'],
+    [undefined],
+    [null],
+    [12],
+    [{}],
+  ])(
+    'answers wrong-address for %j without touching the database',
+    async (email) => {
+      const query = vi.fn();
+      const rooftop = createWaitlist('rooftop', { query } as unknown as Pool);
+
+      expect(await rooftop.leaveByAddress(email)).toBe('wrong-address');
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
+
+  it('answers wrong-address for an address over 254 characters', async () => {
+    const long = `${'a'.repeat(250)}@example.com`;
+
+    expect(await createWaitlist('rooftop', pool).leaveByAddress(long)).toBe(
+      'wrong-address',
+    );
+  });
+
+  it('keeps the quarantine line of an address that is only there, and of one that leaves', async () => {
+    const rooftop = createWaitlist('rooftop', pool);
+    await rooftop.join(submit('a@example.com'));
+    await rooftop.join(submit('a@example.com', 'bot'));
+    await rooftop.join(submit('only@example.com', 'bot'));
+
+    await rooftop.leaveByAddress('a@example.com');
+    const outcome = await rooftop.leaveByAddress('only@example.com');
+
+    expect(outcome).toBe('left');
+    expect(await entries()).toEqual([]);
+    expect((await quarantine()).map((row) => row.email).sort()).toEqual([
+      'a@example.com',
+      'only@example.com',
+    ]);
+  });
+
+  it('lets an address join again with a new token after it left', async () => {
+    const rooftop = createWaitlist('rooftop', pool);
+    await rooftop.join(submit('a@example.com'));
+    const [first] = await entries();
+    await rooftop.leaveByAddress('a@example.com');
+    await rooftop.join(submit('a@example.com'));
+
+    const [second] = await entries();
+    expect(second.email).toBe('a@example.com');
+    expect(second.leave_token).not.toBe(first.leave_token);
   });
 });

@@ -17,6 +17,8 @@
  * Requirements: R-IMAGELOADING-02, R-IMAGELOADING-03, R-IMAGELOADING-04, R-IMAGELOADING-06, R-IMAGELOADING-21, R-IMAGELOADING-22
  * Design: features/joinlist/joinlist.design.md
  * Requirements: R-JOINLIST-63, R-JOINLIST-64, R-JOINLIST-65, R-JOINLIST-67, R-JOINLIST-69
+ * Design: features/leavelist/leavelist.design.md
+ * Requirements: R-LEAVELIST-27
  */
 export { LandingPage, type LandingPageProps } from './LandingPage.tsx';
 export { landingHead } from './landing-head.ts';

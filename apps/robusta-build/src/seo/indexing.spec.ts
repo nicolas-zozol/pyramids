@@ -179,6 +179,20 @@ describe('isIndexable', () => {
   });
 });
 
+// R-LEAVELIST-23: the privacy page is indexable, the leave page never.
+describe('isIndexable of a page of the site', () => {
+  it('is true for the privacy page and false for the leave page, in every Locale', () => {
+    for (const locale of ['en', 'fr', 'es']) {
+      expect(
+        isIndexable({ kind: 'site-page', locale, name: 'privacy' }, []),
+      ).toBe(true);
+      expect(
+        isIndexable({ kind: 'site-page', locale, name: 'leave' }, []),
+      ).toBe(false);
+    }
+  });
+});
+
 describe('the seo package', () => {
   it('imports neither React, nor a value of the Site configuration, nor page-data, so Node runs it compiled', async () => {
     const directory = resolve(process.cwd(), 'src/seo');

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ArticleIndexEntry } from '../src/content/article-index.ts';
 import { urlScheme } from '../src/routing/scheme.ts';
-import { landingPages, urlSet } from '../src/routing/url-scheme/index.ts';
+import {
+  landingPages,
+  sitePages,
+  urlSet,
+} from '../src/routing/url-scheme/index.ts';
 import * as seo from '../src/seo/index.ts';
 import { siteFiles } from './emit-site-files.mjs';
 
@@ -47,7 +51,32 @@ describe('siteFiles', () => {
 
   it('counts the indexable pages by kind in its summary line', () => {
     expect(files.summary).toBe(
-      'site files: sitemap.xml lists 11 indexable pages (3 landing pages, 0 product pages, 5 listing pages, 3 articles), robots.txt names it',
+      'site files: sitemap.xml lists 11 indexable pages (3 landing pages, 0 product pages, 0 site pages, 5 listing pages, 3 articles), robots.txt names it',
+    );
+  });
+
+  // R-LEAVELIST-23: the privacy page of each Locale is in the sitemap, the leave page never.
+  it('lists the privacy page of each Locale and no leave page', () => {
+    const withSitePages = siteFiles({
+      landings: landingPages(urlScheme),
+      sitePages: sitePages(urlScheme),
+      content,
+      articles,
+      seo,
+    });
+
+    expect(withSitePages.sitemap).toContain(
+      '<loc>https://www.robusta.build/privacy</loc>',
+    );
+    expect(withSitePages.sitemap).toContain(
+      '<loc>https://www.robusta.build/fr/privacy</loc>',
+    );
+    expect(withSitePages.sitemap).toContain(
+      '<loc>https://www.robusta.build/es/privacy</loc>',
+    );
+    expect(withSitePages.sitemap).not.toContain('leave');
+    expect(withSitePages.summary).toContain(
+      '(3 landing pages, 0 product pages, 3 site pages,',
     );
   });
 });

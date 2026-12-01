@@ -5,6 +5,7 @@ import { urlScheme } from '../routing/scheme.ts';
 import {
   landingPages,
   productPages,
+  sitePages,
   type PageUrl,
 } from '../routing/url-scheme/index.ts';
 
@@ -16,7 +17,12 @@ export async function pageCounterparts(page: PageUrl): Promise<PageUrl[]> {
   ]);
   return counterpartsOf(
     page,
-    [...landingPages(urlScheme), ...productPages(urlScheme), ...content],
+    [
+      ...landingPages(urlScheme),
+      ...productPages(urlScheme),
+      ...sitePages(urlScheme),
+      ...content,
+    ],
     articles,
   );
 }

@@ -80,3 +80,12 @@ describe('articlesListedBy', () => {
     ).toEqual([]);
   });
 });
+
+// R-LEAVELIST-23
+describe('articlesListedBy a page of the site', () => {
+  it('lists none', () => {
+    const page = { kind: 'site-page', locale: 'en', name: 'privacy' } as const;
+
+    expect(articlesListedBy(page, articles(3))).toEqual([]);
+  });
+});

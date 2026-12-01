@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildUrl } from './build-url.ts';
-import { landingPages, urlSet } from './url-set.ts';
+import { landingPages, sitePages, urlSet } from './url-set.ts';
 import type { AddressableArticle, UrlScheme } from './scheme.ts';
 
 const scheme: UrlScheme = {
@@ -155,5 +155,24 @@ describe('landingPages', () => {
     expect(landingPages({ ...scheme, otherLocales: [] })).toEqual([
       { kind: 'landing', locale: 'en' },
     ]);
+  });
+});
+
+// R-LEAVELIST-22
+describe('sitePages', () => {
+  const withPages: UrlScheme = {
+    ...scheme,
+    otherLocales: ['fr', 'es'],
+    sitePages: ['leave', 'privacy'],
+  };
+
+  it('lists every page of the site in every locale, locale by locale, the default one first', () => {
+    expect(sitePages(withPages).map((page) => buildUrl(withPages, page))).toEqual(
+      ['/leave', '/privacy', '/fr/leave', '/fr/privacy', '/es/leave', '/es/privacy'],
+    );
+  });
+
+  it('lists nothing for a scheme with no site page', () => {
+    expect(sitePages(scheme)).toEqual([]);
   });
 });
