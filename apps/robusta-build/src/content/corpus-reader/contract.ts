@@ -55,9 +55,12 @@ export interface ArticleEntry {
   /** Read from the frontmatter. Required, like the title and the date. */
   author: string;
   tags: readonly string[];
-  excerpt: string;
+  /** The block of the content before its first `---`; absent when there is none. */
+  excerpt?: string;
   /** As declared in the frontmatter, unresolved. */
   image?: string;
+  /** What the cover shows, from the frontmatter; an empty one reads absent. */
+  imageAlt?: string;
   translationId?: string;
   /** Declared by a translation only: an article without it is its own original. */
   original?: OriginalDeclaration;
@@ -80,7 +83,7 @@ export type CorpusViolation =
   | {
       code: 'missing-field';
       path: string;
-      field: 'title' | 'date' | 'locale' | 'excerpt' | 'author';
+      field: 'title' | 'date' | 'locale' | 'author';
     }
   | {
       code: 'malformed-date';
@@ -122,6 +125,13 @@ export type TranslationNotice =
       translationId: string;
       locale: string;
     };
+
+/** What the build advises on an article and never fails on. */
+export type CorpusAdvice =
+  | { code: 'missing-summary'; path: string }
+  | { code: 'long-summary'; path: string; length: number }
+  | { code: 'missing-image'; path: string }
+  | { code: 'small-image'; path: string; width?: number; height?: number };
 
 export interface CorpusRead {
   /** Published, valid, newest first. */

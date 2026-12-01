@@ -4,13 +4,16 @@ import {
   getAssetUrl,
   getExcerptText,
 } from '../content/article-index.ts';
+import type { ArticleIndexEntry } from '../content/article-index.ts';
 import { findArticle, findRelated } from '../content/article-lookup.ts';
 import { urlScheme } from '../routing/scheme.ts';
 import { articlePageUrl, articleUrl } from './article-url.ts';
 import { pageCounterparts } from './page-counterparts.ts';
+import { postCard } from './post-card.ts';
+import { readingMinutes } from './reading-minutes.ts';
 import type { ArticleKey, ArticlePage } from './types.ts';
 
-const RELATED_LIMIT = 3;
+const RELATED_LIMIT = 2;
 
 /** Everything one article page renders and declares, read from the seams at build. */
 export async function articlePage({
@@ -27,16 +30,15 @@ export async function articlePage({
   return {
     article,
     url: articleUrl(article),
-    description: getExcerptText(article),
+    description: descriptionOf(article),
     html,
+    readingMinutes: readingMinutes(html),
+    coverAlt: article.imageAlt ?? '',
     writtenDate: writtenDate(article.date, article.locale),
     ...(article.updated === undefined
       ? {}
       : { writtenUpdated: writtenDate(article.updated, article.locale) }),
-    related: related.map((entry) => ({
-      title: entry.title,
-      url: articleUrl(entry),
-    })),
+    related: related.map(postCard),
     versions: versions.map((version) => ({
       locale: version.locale,
       url: buildUrl(urlScheme, version),
@@ -55,6 +57,11 @@ export async function articlePage({
           }),
         }),
   };
+}
+
+/** The excerpt as plain text, whole; the title for an article with no excerpt, unique in its Locale. */
+export function descriptionOf(article: ArticleIndexEntry): string {
+  return getExcerptText(article) ?? article.title;
 }
 
 function writtenDate(date: string, locale: string): string {

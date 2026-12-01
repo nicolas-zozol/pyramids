@@ -3,7 +3,8 @@
    load after tokens.css and components/bundle.css.
 
    every value is a token of the design system: no new token.
-   the one exception is part 4, the pmf band: it leaves the system on purpose.
+   two exceptions. part 4, the pmf band, leaves the system on purpose. and part 1 adds two
+   tints for the tags of the article categories, mint and coral: the system holds three.
    part 1 · new primitives (.sk-*): reusable, candidates for sketch.css
    part 2 · section layouts (.rb-*): the pages of this canvas
    part 3 · responsive rules
@@ -25,6 +26,20 @@
    not use yet: a console on it is plainly plum, and its text stays readable
    (paper 14:1, gold 9.8:1, night-mute 6.9:1). this line belongs in tokens.css, as the value of night. */
 :root { --night: var(--brand-primary-deep); }
+
+/* ---------- tag tints, proposed for the system: mint and coral ----------
+   the system holds three tints for a tag: --blue, --green (the purple tint) and --pink (the
+   gold tint). the articles have five categories, and each takes a tint of its own. these two
+   stand at the lightness of the blue and the purple tints (oklch 0.90 0.045): mint between
+   the gold and the blue, coral between the purple and the gold. ink on them: 13.3:1 and
+   12.9:1. a tag always says its name: the tint never carries the meaning alone.
+   these lines belong in tokens.css, and in the tag of sketch.css. */
+:root {
+  --accent-mint-soft: #c4e9d8;
+  --accent-coral-soft: #fad6c7;
+}
+.sk-tag--mint { background: var(--accent-mint-soft); }
+.sk-tag--coral { background: var(--accent-coral-soft); }
 
 /* ---------- mark: a small round sign set on a flow ----------
    an empty element: the sign is drawn by the class.
@@ -1969,59 +1984,17 @@
          <p><b>A product</b> and <b>another</b>, in one sentence.</p>
        </div>
      </aside>
-   two paragraphs at the size of the page text, with the names in ink.
-   .rb-hello-hide is the way out, when the site remembers it: last in the .rb-wrap, a form with
-   one button, and beside the button the sentence that says what remembers the choice.
-     <form class="rb-hello-hide" method="post" action="...">
-       <button type="submit" aria-describedby="hello-hide-note"><span class="sk-cross" aria-hidden="true"></span>hide this</button>
-       <span id="hello-hide-note">A cookie remembers your choice.</span>
-     </form>
-   the button reads as a link, behind a small cross, and keeps a target of 44px. the way out
-   stands at the end of the band, across the two lines; in a narrow column (part 3) it goes
-   under them. */
+   two paragraphs at the size of the page text, with the names in ink. */
 .rb-hello { border-top: 0; }
 .rb-hello > .rb-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   row-gap: var(--sp-2);
   padding-block: var(--sp-4);
 }
-.rb-hello p { grid-column: 1; margin: 0; }
+.rb-hello p { margin: 0; }
 .rb-hello .sk-tag { margin-right: var(--sp-2); }
 .rb-hello b { color: var(--ink); }
-.rb-hello-hide {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0 var(--sp-3);
-  margin: 0 0 0 var(--sp-6);
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--ink-mute);
-}
-.rb-hello-hide > button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--brand-accent);
-  font: inherit;
-  font-size: 16px;
-  text-decoration: underline;
-  text-decoration-thickness: var(--stroke-thin);
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-.rb-hello-hide > button:hover { color: var(--brand-accent-deep); }
-.rb-hello-hide > button:focus-visible { outline: var(--stroke) dashed var(--brand-accent); }
-.rb-hello-hide .sk-cross { width: 14px; height: 14px; background-color: currentColor; }
 
 /* shot: the place kept for a screenshot */
 .rb-shot {
@@ -2153,7 +2126,9 @@
   margin: 0;
 }
 
-/* posts: the latest articles, a card each: the day, the title, the subject */
+/* posts: the articles, a card each: the day, the title, the summary, the category.
+   the summary takes the room that is left in its card: in a row, the tags stand on one line
+   whatever the lengths of the titles and of the summaries. */
 .rb-posts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
@@ -2165,6 +2140,7 @@
 .rb-post {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   gap: var(--sp-2) var(--sp-5);
   align-items: start;
   box-sizing: border-box;
@@ -2205,6 +2181,94 @@
   text-decoration: underline;
   text-decoration-thickness: var(--stroke-thin);
   text-underline-offset: 4px;
+}
+
+/* articles: the page around a blog article, and the list of the articles.
+   the text of an article is the design system's: <article class="sk-article">, written in
+   Markdown, 640px of text in a column of 720px. these classes are the page around it.
+     <div class="rb-band rb-article-cover">
+       <div class="rb-wrap">
+         <div>
+           <nav class="rb-article-path" aria-label="you are here">
+             <a class="rb-go" href="...">← all articles</a>
+             <a class="rb-article-tag" href="..."><span class="sk-tag sk-tag--blue">blockchain</span></a>
+           </nav>
+           <h1 class="rb-title">The title of the article</h1>
+           <p class="rb-lede">Its summary.</p>
+           <p class="rb-eyebrow">// Who · how long · when</p>
+         </div>
+         <div class="rb-shot rb-shot--img"><img src="..." alt="..." width="1600" height="1000"></div>
+       </div>
+     </div>
+   .rb-article-cover  a .rb-band that leaves its top line to the header. it carries the head
+                      of the article in the type of the site's pages, and the picture of the
+                      article: beside the head from 1024px (part 3), under it below. the
+                      .sk-article under the band then starts at its first paragraph.
+                      each article has a picture of its own, 16:10; another ratio is cut to
+                      16:10 around its centre. without a picture, the head keeps its measure.
+   .rb-article-path   a row of links in the cover: the way back and the category on an
+                      article, the categories on the list.
+   .rb-article-tag    a tag that is a link: the tag keeps its size, the link takes 44px.
+                      .is-here marks the category of the page, as the header marks its link.
+   .rb-article-end    under the text and on its measure: the other languages of the article.
+   the list of the articles has the same cover without a picture: its title, its standfirst
+   and its categories. the cards under it are the .rb-posts of the home.
+   one summary per article, written with the article: the .rb-lede of its cover and the
+   .rb-post-say of its card.
+   the header of an article shows a flag only for a language the article exists in: no flag
+   for a translation that does not exist. .rb-article-end says the same in words. */
+.rb-article-cover { border-top: 0; }
+.rb-article-cover > .rb-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-6) var(--sp-7);
+  padding-block: var(--sp-7);
+}
+.rb-article-cover .rb-lede { margin-bottom: var(--sp-4); }
+.rb-article-cover .rb-eyebrow { margin: 0; }
+/* under the head, the picture stops at 32rem: the text of the article stays close */
+.rb-article-cover .rb-shot { width: 100%; max-width: 32rem; }
+.rb-article-cover .rb-shot--img > img { object-position: center; }
+.rb-article-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-4);
+  margin: 0 0 var(--sp-4);
+}
+.rb-article-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.rb-article-tag.is-here {
+  background-image: linear-gradient(to right, var(--ink) 60%, transparent 60%);
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+  background-size: 6px 2px;
+}
+.rb-article-end {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--article-measure);
+  margin: var(--sp-8) auto 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.rb-article-end > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-3);
+  margin: 0;
+}
+.rb-article-end > p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 /* workshop: the last word of the home, a card on the dotted band.
@@ -2364,6 +2428,9 @@
   .rb-run-line > .rb-run-sign { right: 14px; bottom: 24px; }
   .rb-run-line > .sk-flag { --sk-flag: 32px; }
   .rb-intro { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  /* the cover of an article sets its picture beside its head */
+  .rb-article-cover > .rb-wrap { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .rb-article-cover .rb-shot { max-width: none; }
   /* the host takes up to 18rem, and the text never less than 33rem */
   .rb-workshop {
     grid-template-columns: minmax(0, 18rem) minmax(33rem, 1fr);
@@ -2532,9 +2599,6 @@
   .sk-loop > .sk-frame-tab { max-width: calc(100% - var(--sp-7)); font-size: 16px; white-space: normal; }
   .rb-offer { justify-content: flex-start; }
   .rb-workshop { padding: var(--sp-6) var(--sp-4); }
-  /* the way out of the hello band goes under its two lines */
-  .rb-hello > .rb-wrap { grid-template-columns: minmax(0, 1fr); }
-  .rb-hello-hide { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-left: 0; }
 }
 
 @container rb-sec (max-width: 480px) {

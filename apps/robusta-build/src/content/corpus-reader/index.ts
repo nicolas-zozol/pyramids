@@ -14,11 +14,14 @@
  * Requirements: R-SEOEXCELLENCE-101
  * Design: features/__done/pyramid-v2-epic/__done/retire-robusta-v1/retire-robusta-v1.design.md
  * Requirements: R-RETIREV1-41, R-RETIREV1-42, R-RETIREV1-61
+ * Design: features/article-pages/article-pages.design.md
+ * Requirements: R-ARTICLECOVER-01, R-ARTICLECOVER-02, R-ARTICLECOVER-03, R-ARTICLECOVER-04, R-ARTICLECOVER-05
  */
 export type {
   ArticleBody,
   ArticleEntry,
   AssetSpec,
+  CorpusAdvice,
   CorpusRead,
   CorpusSpec,
   CorpusViolation,
@@ -27,10 +30,13 @@ export type {
   TranslationNotice,
 } from './contract.ts';
 
+export { adviseOn } from './advise-on.ts';
 export { articleSlug } from './article-slug.ts';
 export { resolveAssetUrl } from './asset-reference.ts';
 export { copyCorpusAssets } from './copy-corpus-assets.ts';
+export { describeCorpusAdvice } from './describe-corpus-advice.ts';
 export { describeTranslationNotice } from './describe-translation-notice.ts';
 export { describeViolation } from './describe-violation.ts';
+export { excerptText } from './excerpt-text.ts';
 export { readArticleBody } from './read-article-body.ts';
 export { readCorpus } from './read-corpus.ts';

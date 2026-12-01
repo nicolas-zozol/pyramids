@@ -14,7 +14,7 @@ describe('notesFeed', () => {
     expect(french).toHaveLength(4);
   });
 
-  it('points each post at its canonical article URL, tagged with its category and leading to its page, dated in three parts and summed up by its excerpt', async () => {
+  it('gives each card its canonical article URL, its date in three parts, its whole summary and its category slug', async () => {
     const french = await notesFeed({ locale: 'fr', limit: 4 });
     const yieldFarming = french.find((post) =>
       post.title.startsWith('Provenance des rendements'),
@@ -22,21 +22,19 @@ describe('notesFeed', () => {
 
     expect(yieldFarming).toEqual({
       title: 'Provenance des rendements du Yield Farming dans la blockchain',
-      href: '/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain',
-      tag: 'blockchain',
-      tagHref: '/fr/articles/c/blockchain',
-      date: '30 nov.',
-      dateParts: { month: 'nov.', day: '30', year: '2021' },
+      url: '/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain',
+      category: 'blockchain',
+      date: { month: 'nov.', day: '30', year: '2021' },
       summary: expect.any(String),
     });
-    expect(yieldFarming?.summary?.length).toBeLessThanOrEqual(141);
     expect(yieldFarming?.summary).not.toMatch(/[<>*_`[\]]/);
+    expect(yieldFarming?.summary).not.toContain('…');
   });
 
   it('feeds the French landing page, four places wide, the four newest French articles under /fr', async () => {
     const landing = await notesFeed({ locale: 'fr', limit: 4 });
 
-    expect(landing.map((post) => post.href)).toEqual([
+    expect(landing.map((post) => post.url)).toEqual([
       '/fr/articles/c/blockchain/ledger-contre-metamask',
       '/fr/articles/c/blockchain/les-bons-outils-pour-coder-en-solidity',
       '/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain',
@@ -51,13 +49,19 @@ describe('notesFeed', () => {
   it('writes a note’s date as the feed’s Locale writes it, from the calendar date', async () => {
     const french = await notesFeed({ locale: 'fr', limit: 11 });
     const english = await notesFeed({ locale: 'en', limit: 11 });
-    const dateOf = (posts: typeof french, href: string) =>
-      posts.find((post) => post.href?.endsWith(href))?.date;
+    const dateOf = (posts: typeof french, url: string) =>
+      posts.find((post) => post.url.endsWith(url))?.date;
 
-    expect(dateOf(french, '/les-bons-outils-pour-coder-en-solidity')).toBe(
-      '13 déc.',
-    );
-    expect(dateOf(english, '/ledger-versus-metamask')).toBe('Jan 20');
+    expect(dateOf(french, '/les-bons-outils-pour-coder-en-solidity')).toEqual({
+      month: 'déc.',
+      day: '13',
+      year: '2021',
+    });
+    expect(dateOf(english, '/ledger-versus-metamask')).toEqual({
+      month: 'Jan',
+      day: '20',
+      year: '2022',
+    });
   });
 
   it('takes the head of the locale’s articles, so a smaller limit is a prefix of a larger one', async () => {

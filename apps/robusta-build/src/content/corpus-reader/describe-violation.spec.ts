@@ -81,9 +81,9 @@ describe('describeViolation', () => {
       describeViolation({
         code: 'missing-field',
         path: 'a.md',
-        field: 'excerpt',
+        field: 'locale',
       }),
-    ).toContain('excerpt');
+    ).toContain('locale');
   });
 
   /**

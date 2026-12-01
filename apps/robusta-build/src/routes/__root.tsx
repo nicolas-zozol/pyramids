@@ -49,7 +49,7 @@ export const Route = createRootRoute({
         page === undefined ? [] : getCounterparts({ data: page }),
         getLocaleRolls({ data: { locale } }),
       ]);
-      return { locale, counterparts, rolls };
+      return { locale, counterparts, rolls, page };
     },
   },
   head: ({ loaderData }) => {
@@ -80,7 +80,7 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const { locale, counterparts, rolls } = Route.useLoaderData();
+  const { locale, counterparts, rolls, page } = Route.useLoaderData();
   const isNotFoundDocument = useMatches({
     select: (matches) => matches.some((match) => match.routeId === '/404'),
   });
@@ -91,7 +91,12 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <Header locale={locale} counterparts={counterparts} rolls={rolls} />
+        <Header
+          locale={locale}
+          counterparts={counterparts}
+          rolls={rolls}
+          page={page}
+        />
         {children}
         <Footer locale={locale} rolls={rolls} />
         {isNotFoundDocument ? null : <Scripts />}

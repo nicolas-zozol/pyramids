@@ -1,21 +1,22 @@
-import type { NotePost } from '@robusta/pyramids-design-system';
 import { describe, expect, it } from 'vitest';
+import type { PostCardData } from '../page-data/index.ts';
 import { getCategoryLabel, getPageCopy } from '../seopyramids.config.ts';
 import { anchorsTo, htmlText } from '../test-support/markup.ts';
 import { renderInRouter } from '../test-support/render-in-router.tsx';
 import { NotesSection } from './NotesSection.tsx';
 
-const theory: NotePost = {
+const theory: PostCardData = {
   title: 'Quel second langage apprendre ?',
-  href: '/fr/articles/c/theory/quel-second-langage',
-  tag: 'theory',
-  date: '13 déc.',
+  url: '/fr/articles/c/theory/quel-second-langage',
+  category: 'theory',
+  date: { month: 'déc.', day: '13', year: '2020' },
+  summary: 'Un résumé entier.',
 };
 
-const untagged: NotePost = {
+const untagged: PostCardData = {
   title: 'Une note sans Category',
-  href: '/fr/articles/une-note',
-  date: '2 févr.',
+  url: '/fr/articles/une-note',
+  date: { month: 'févr.', day: '2', year: '2021' },
 };
 
 const posts = [theory, untagged];
@@ -68,16 +69,24 @@ describe('NotesSection', () => {
     expect(html.match(/class="sk-tag/g)).toHaveLength(1);
   });
 
-  it('throws naming the Category and the Locale when that Locale has no label for a note’s Category', () => {
-    expect(() => NotesSection({ locale: 'en', posts: [theory] })).toThrow(
-      /"theory"[\s\S]*"en"/,
-    );
-  });
-
   it('throws naming a Locale the site does not declare', () => {
     expect(() => NotesSection({ locale: 'de', posts: [untagged] })).toThrow(
       /"de"/,
     );
+  });
+
+  it('writes its cards by PostCard, the date in three parts and the summary whole', async () => {
+    const html = await renderInRouter(
+      <NotesSection locale="fr" posts={posts} />,
+    );
+
+    expect(html).toContain(
+      '<span class="rb-post-date"><span>déc.</span><strong>13</strong><span>2020</span></span>',
+    );
+    expect(html).toContain(
+      '<span class="rb-post-say">Un résumé entier.</span>',
+    );
+    expect(html.match(/rb-post-say/g)).toHaveLength(1);
   });
 
   it('renders its notes as router links carrying their href', async () => {

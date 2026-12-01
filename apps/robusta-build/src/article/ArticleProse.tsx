@@ -1,10 +1,12 @@
 interface ArticleProseProps {
   html: string;
+  /** The Locale of the article: the text is read in it. */
+  locale: string;
 }
 
 /**
  * The one boundary where a body reaches the DOM, and the site's only
- * `dangerouslySetInnerHTML` (R-ARTICLEPAGE-04), in a `.sk-article` column of
+ * `dangerouslySetInnerHTML` (R-ARTICLEPAGE-04), in the `.sk-article` column of
  * the design system.
  *
  * The string is safe by construction on three counts: it is produced at build
@@ -12,15 +14,15 @@ interface ArticleProseProps {
  * both drops raw HTML and sanitizes what markdown produced (R-ARTICLEPAGE-27),
  * and nothing user-supplied reaches it.
  *
- * The body is a `.sk-article` of its own: the design system styles the bare
- * elements that are direct children of one, and the head of the article,
- * rendered by React, cannot share their parent.
+ * The design system styles the bare elements that are direct children of a
+ * `.sk-article`: the title, the summary and the date of the article are the
+ * cover's, and the text starts at its first paragraph.
  */
-export function ArticleProse({ html }: ArticleProseProps) {
+export function ArticleProse({ html, locale }: ArticleProseProps) {
   return (
-    <div
+    <article
       className="sk-article"
-      style={{ marginTop: 'var(--sp-6)' }}
+      lang={locale}
       dangerouslySetInnerHTML={{ __html: asConsoles(html) }}
     />
   );

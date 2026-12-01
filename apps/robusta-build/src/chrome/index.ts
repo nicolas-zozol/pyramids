@@ -9,6 +9,8 @@
  * Requirements: R-SECTIONCOPY-42
  * Design: features/__done/pyramid-v2-epic/__done/blog-rolls/blog-rolls.design.md
  * Requirements: R-BLOGROLLS-62, R-BLOGROLLS-63
+ * Design: features/article-pages/article-pages.design.md
+ * Requirements: R-ARTICLECOVER-61, R-ARTICLECOVER-62
  */
 export { Footer } from './Footer.tsx';
 export { Header } from './Header.tsx';

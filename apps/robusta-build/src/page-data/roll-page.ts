@@ -1,4 +1,3 @@
-import type { NotePost } from '@robusta/pyramids-design-system';
 import {
   getArticleIndex,
   type ArticleIndexEntry,
@@ -13,7 +12,8 @@ import {
   type RollUrl,
 } from '../routing/url-scheme/index.ts';
 import { isIndexable, type PageVersion } from '../seo/index.ts';
-import { articleUrl, categoryUrl } from './article-url.ts';
+import { localeRollsOf } from './locale-rolls.ts';
+import { postCard } from './post-card.ts';
 import type { RollPage } from './types.ts';
 
 /** One page of a roll, read from the article index and the URL set at build. */
@@ -51,9 +51,8 @@ export function rollPageOf(
     ...(page.kind === 'category' ? { category: page.category } : {}),
     indexable,
     versions: indexable ? indexableVersions(page, articles, urls) : [],
-    posts: articlesListedBy(page, articles).map((article) =>
-      rollPost(article, page.kind === 'blog-home'),
-    ),
+    posts: articlesListedBy(page, articles).map(postCard),
+    rolls: localeRollsOf(page.locale, articles, urls),
     ...(previousUrl === undefined ? {} : { previousUrl }),
     ...(nextUrl === undefined ? {} : { nextUrl }),
   };
@@ -70,25 +69,4 @@ function indexableVersions(
       locale: version.locale,
       url: buildUrl(urlScheme, version),
     }));
-}
-
-function rollPost(article: ArticleIndexEntry, tagged: boolean): NotePost {
-  return {
-    title: article.title,
-    href: articleUrl(article),
-    ...(tagged && article.category !== undefined
-      ? { tag: article.category, tagHref: categoryUrl(article) }
-      : {}),
-    date: dateWithYear(article.date, article.locale),
-  };
-}
-
-function dateWithYear(date: string, locale: string): string {
-  // Formatted in UTC from the calendar date: the build machine's zone would move it by one.
-  return new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`));
 }

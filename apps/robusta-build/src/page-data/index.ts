@@ -14,6 +14,8 @@
  * Requirements: R-BLOGROLLS-02, R-BLOGROLLS-03, R-BLOGROLLS-04, R-BLOGROLLS-05, R-BLOGROLLS-06
  * Design: features/__done/pyramid-v2-epic/__done/seo-excellence/seo-excellence.design.md
  * Requirements: R-SEOEXCELLENCE-02, R-SEOEXCELLENCE-22, R-SEOEXCELLENCE-65, R-SEOEXCELLENCE-81
+ * Design: features/article-pages/article-pages.design.md
+ * Requirements: R-ARTICLECOVER-21, R-ARTICLECOVER-22, R-ARTICLECOVER-23, R-ARTICLECOVER-24, R-ARTICLECOVER-25
  */
 import { createServerFn } from '@tanstack/react-start';
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
@@ -33,7 +35,8 @@ export type {
   LocaleRequest,
   NotesFeedRequest,
   PageData,
-  RelatedArticle,
+  PostCardData,
+  PostDate,
   RollPage,
 } from './types.ts';
 

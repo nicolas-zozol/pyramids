@@ -15,6 +15,7 @@ import type {
   OriginalDeclaration,
 } from './contract.ts';
 import { fingerprint } from './fingerprint.ts';
+import { splitOpening } from './split-opening.ts';
 
 const FINGERPRINT = /^[0-9a-f]{12}$/;
 
@@ -45,9 +46,7 @@ export async function readFileEntry(
 ): Promise<FileRead> {
   let parsed: matter.GrayMatterFile<string>;
   try {
-    parsed = matter(await readFile(join(root, path), 'utf8'), {
-      excerpt: true,
-    });
+    parsed = matter(await readFile(join(root, path), 'utf8'));
   } catch (error) {
     return {
       path,
@@ -80,7 +79,7 @@ export async function readFileEntry(
     path,
     violations,
   );
-  const excerpt = required(text(parsed.excerpt), 'excerpt', path, violations);
+  const excerpt = text(splitOpening(parsed.content).excerpt);
   const author = required(text(declared.author), 'author', path, violations);
   const date = readDate(declared.date, path, violations);
   const updated = readUpdated(declared.updated, path, violations);
@@ -95,7 +94,6 @@ export async function readFileEntry(
   if (
     title === undefined ||
     locale === undefined ||
-    excerpt === undefined ||
     author === undefined ||
     date === undefined
   ) {
@@ -112,8 +110,9 @@ export async function readFileEntry(
     ...(updated === undefined ? {} : { updated }),
     author,
     tags: readTags(declared.tags),
-    excerpt,
+    ...(excerpt === undefined ? {} : { excerpt }),
     ...optional('image', declared.image),
+    ...optional('imageAlt', declared.imageAlt),
     ...optional('translationId', translationId),
     ...(original === undefined ? {} : { original }),
   };
@@ -123,7 +122,11 @@ export async function readFileEntry(
     published,
     article: {
       entry,
-      fingerprint: fingerprint({ title, excerpt, body: parsed.content }),
+      fingerprint: fingerprint({
+        title,
+        excerpt: excerpt ?? '',
+        body: parsed.content,
+      }),
     },
     violations,
   };
@@ -360,7 +363,7 @@ function readTags(value: unknown): readonly string[] {
 
 function required<T>(
   value: T | undefined,
-  field: 'title' | 'locale' | 'excerpt' | 'author',
+  field: 'title' | 'locale' | 'author',
   path: string,
   violations: CorpusViolation[],
 ): T | undefined {

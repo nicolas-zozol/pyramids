@@ -1,5 +1,5 @@
 /**
- * Site configuration — the site's domain, Locales, contact and the page copy of each Locale, read through getPageCopy and getCategoryLabel.
+ * Site configuration — the site's domain, Locales, contact and the page copy of each Locale, read through getPageCopy, getCategoryLabel and getCategoryTone.
  *
  * Design: features/__done/pyramid-v2-epic/__done/multilingual-site/multilingual-site.design.md
  * Requirements: R-MULTILINGUAL-41, R-MULTILINGUAL-42, R-MULTILINGUAL-43, R-MULTILINGUAL-44, R-MULTILINGUAL-48, R-MULTILINGUAL-49
@@ -9,6 +9,8 @@
  * Requirements: R-SEOEXCELLENCE-44, R-SEOEXCELLENCE-121, R-SEOEXCELLENCE-122
  * Design: features/__done/pyramid-v2-epic/__done/rb-compound-positioning/rb-compound-positioning.design.md
  * Requirements: R-RBCOMPOUND-101, R-RBCOMPOUND-102, R-RBCOMPOUND-103
+ * Design: features/article-pages/article-pages.design.md
+ * Requirements: R-ARTICLECOVER-82
  */
 import type {
   ChartExample,
@@ -86,16 +88,24 @@ export interface PageCopy {
   };
   /** The title and the description of the page 404 and of the failed navigation state. */
   head: { title: string; description: string };
-  /** The end of an article page, its update date and its Related articles. */
+  /** The cover of an article page and its end of page. */
   article: {
-    navLabel: string;
-    categoryPrefix: string;
-    versionsPrefix: string;
-    relatedTitle: string;
+    /** The way back to the list, first of the path. */
+    backLabel: string;
+    /** The name of the path nav of the cover. */
+    pathLabel: string;
+    /** `{minutes}` stands for the reading time. */
+    minRead: string;
+    /** After the date, before the update date. */
     updatedPrefix: string;
+    /** Before the other languages of the article. */
+    alsoIn: string;
+    /** The title of the band of related articles. */
+    keepReading: string;
+    /** `{category}` stands for the Category label. */
+    moreOn: string;
+    moreArticles: string;
   };
-  /** The breadcrumb of an article page and of a Category roll. */
-  breadcrumb: { navLabel: string };
   /** The listing pages: the blog home and the Category rolls. */
   listing: ListingCopy;
   landing: LandingCopy;
@@ -160,6 +170,10 @@ export interface ListingCopy {
   };
   pagination: { navLabel: string; newerLabel: string; olderLabel: string };
   footer: { title: string; blogHomeLabel: string };
+  /** The tag of the blog home among the Categories of the cover. */
+  allLabel: string;
+  /** The name of the nav of the Categories on the cover. */
+  categoriesLabel: string;
 }
 
 /** The links of the header to the site's own pages. */
@@ -530,13 +544,15 @@ const en: PageCopy = {
       'Articles by Robusta Build on software: the web, JavaScript, TypeScript, blockchain and privacy.',
   },
   article: {
-    navLabel: 'Keep reading',
-    categoryPrefix: 'Filed under ',
-    versionsPrefix: 'Also in: ',
-    relatedTitle: 'Related articles',
-    updatedPrefix: 'Updated on',
+    backLabel: '← all articles',
+    pathLabel: 'you are here',
+    minRead: '{minutes} min read',
+    updatedPrefix: 'updated',
+    alsoIn: 'Also in',
+    keepReading: 'Keep reading.',
+    moreOn: '// More on {category}',
+    moreArticles: '// More articles',
   },
-  breadcrumb: { navLabel: 'Breadcrumb' },
   listing: {
     blogTitle: 'articles',
     head: {
@@ -558,6 +574,8 @@ const en: PageCopy = {
       olderLabel: 'older articles',
     },
     footer: { title: 'articles', blogHomeLabel: 'all articles' },
+    allLabel: 'all',
+    categoriesLabel: 'categories',
   },
   landing: {
     head: {
@@ -1213,7 +1231,8 @@ const en: PageCopy = {
     whyTitle: 'Why',
     why: 'To send you one message, the day Rooftop opens. Nothing else: no newsletter, no sale, no sharing.',
     leaveTitle: 'Leave the list',
-    leave: 'Type your address on the leave page and your registration is deleted.',
+    leave:
+      'Type your address on the leave page and your registration is deleted.',
     leaveLink: 'leave the list',
     anyone:
       'Anyone can remove an address by typing it: the page cannot tell who is typing. If someone removes yours, join again.',
@@ -1274,13 +1293,15 @@ const fr: PageCopy = {
       'Articles de Robusta Build sur le logiciel : le web, JavaScript, TypeScript, la blockchain et la vie privée.',
   },
   article: {
-    navLabel: 'Pour continuer la lecture',
-    categoryPrefix: 'Classé dans ',
-    versionsPrefix: 'Autres langues : ',
-    relatedTitle: 'Articles liés',
-    updatedPrefix: 'Mis à jour le',
+    backLabel: '← tous les articles',
+    pathLabel: 'vous êtes ici',
+    minRead: '{minutes} min de lecture',
+    updatedPrefix: 'mis à jour le',
+    alsoIn: 'Aussi en',
+    keepReading: 'À lire ensuite.',
+    moreOn: '// Autres articles : {category}',
+    moreArticles: '// Autres articles',
   },
-  breadcrumb: { navLabel: "Fil d'Ariane" },
   listing: {
     blogTitle: 'articles',
     head: {
@@ -1302,6 +1323,8 @@ const fr: PageCopy = {
       olderLabel: 'articles plus anciens',
     },
     footer: { title: 'articles', blogHomeLabel: 'tous les articles' },
+    allLabel: 'tous',
+    categoriesLabel: 'catégories',
   },
   landing: {
     head: {
@@ -2031,13 +2054,15 @@ const es: PageCopy = {
       'Artículos de Robusta Build sobre software: la web, JavaScript, TypeScript, blockchain y privacidad.',
   },
   article: {
-    navLabel: 'Seguir leyendo',
-    categoryPrefix: 'Archivado en ',
-    versionsPrefix: 'Otros idiomas: ',
-    relatedTitle: 'Artículos relacionados',
-    updatedPrefix: 'Actualizado el',
+    backLabel: '← todos los artículos',
+    pathLabel: 'estás aquí',
+    minRead: '{minutes} min de lectura',
+    updatedPrefix: 'actualizado el',
+    alsoIn: 'También en',
+    keepReading: 'Sigue leyendo.',
+    moreOn: '// Más sobre {category}',
+    moreArticles: '// Más artículos',
   },
-  breadcrumb: { navLabel: 'Ruta de navegación' },
   listing: {
     blogTitle: 'artículos',
     head: {
@@ -2059,6 +2084,8 @@ const es: PageCopy = {
       olderLabel: 'artículos más antiguos',
     },
     footer: { title: 'artículos', blogHomeLabel: 'todos los artículos' },
+    allLabel: 'todos',
+    categoriesLabel: 'categorías',
   },
   landing: {
     head: {
@@ -2790,6 +2817,29 @@ export function getPageCopy(locale: string): PageCopy {
     );
   }
   return robustaBuildPyramidsConfig.pageCopy[locale];
+}
+
+/** The tone of a Category tag in the canvas's palette. */
+export type CategoryTone = 'blue' | 'pink' | 'green' | 'mint' | 'coral';
+
+/**
+ * The one place a Category gets its tone, keyed by the slug and never by the
+ * label. The design system's "pink" is its gold and its "green" its violet;
+ * mint and coral are the two tones the canvas adds for Categories.
+ */
+const CATEGORY_TONES: Record<string, CategoryTone> = {
+  blockchain: 'blue',
+  javascript: 'pink',
+  typescript: 'green',
+  privacy: 'mint',
+  web: 'coral',
+};
+
+/** The tone of a Category tag; undefined for a Category without one, whose tag stays paper. */
+export function getCategoryTone(category: string): CategoryTone | undefined {
+  return Object.hasOwn(CATEGORY_TONES, category)
+    ? CATEGORY_TONES[category]
+    : undefined;
 }
 
 /** The label of a Category in the page copy of a Locale; throws naming both when that Locale has none. */

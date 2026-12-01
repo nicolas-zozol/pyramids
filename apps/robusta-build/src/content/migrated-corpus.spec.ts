@@ -149,7 +149,9 @@ describe('the migrated corpus, read through the site’s own declaration', () =>
   it('carries an excerpt and an image for every one of them, so a blog roll costs no render', async () => {
     const { articles } = await read();
 
-    expect(articles.every((entry) => entry.excerpt.length > 0)).toBe(true);
+    expect(articles.every((entry) => (entry.excerpt?.length ?? 0) > 0)).toBe(
+      true,
+    );
     expect(articles.every((entry) => entry.image !== undefined)).toBe(true);
   });
 

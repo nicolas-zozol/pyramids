@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type { ArticlePage } from '../page-data/index.ts';
-import { getCategoryLabel, getPageCopy } from '../seopyramids.config.ts';
-import { htmlText } from '../test-support/markup.ts';
+import type { ArticlePage, PostCardData } from '../page-data/index.ts';
+import {
+  getCategoryLabel,
+  getPageCopy,
+  getSeoPyramidsConfig,
+} from '../seopyramids.config.ts';
+import { designSystemClassNames } from '../test-support/design-system-css.ts';
+import { classNames, htmlText } from '../test-support/markup.ts';
 import { renderInRouter } from '../test-support/render-in-router.tsx';
 import { ArticleView } from './ArticleView.tsx';
 
 /**
- * A fixture page rather than the corpus: every migrated article declares a
- * cover, so the coverless article exists only here.
+ * A fixture page rather than the corpus: the corpus declares no `imageAlt`,
+ * no coverless article and no article with no Category.
  */
 const coverless: ArticlePage = {
   article: {
@@ -19,20 +24,24 @@ const coverless: ArticlePage = {
     date: '2024-03-05',
     author: 'Nina',
     tags: ['web', 'css'],
-    excerpt: 'Un extrait.',
+    excerpt: 'Un *extrait*.',
   },
   url: '/fr/articles/c/web/a-fixture',
   description: 'Un extrait.',
   html: '<p>Le corps de l’article.</p>',
   categoryUrl: '/fr/articles/c/web',
   writtenDate: '5 mars 2024',
+  readingMinutes: 4,
+  coverAlt: '',
   versions: [],
   related: [],
 };
 
 const covered: ArticlePage = {
   ...coverless,
+  article: { ...coverless.article, image: './images/cover.png' },
   coverUrl: '/article-images/web/images/cover.png',
+  coverAlt: 'Une porte de coffre-fort',
   versions: [{ locale: 'en', url: '/en/articles/c/web/a-fixture-in-english' }],
 };
 
@@ -44,147 +53,106 @@ const english: ArticlePage = {
     locale: 'en',
     title: 'An article with a cover',
   },
-  categoryUrl: '/en/articles/c/web',
+  categoryUrl: '/articles/c/web',
   writtenDate: 'March 5, 2024',
   versions: [{ locale: 'fr', url: '/fr/articles/c/web/a-fixture' }],
 };
 
-/** The French version of an article written in English, French and Spanish. */
-const ofThree: ArticlePage = {
-  ...coverless,
-  versions: [
-    { locale: 'en', url: '/en/articles/c/web/a-fixture-in-english' },
-    { locale: 'es', url: '/es/articles/c/web/un-articulo' },
-  ],
+const card = (slug: string, category?: string): PostCardData => ({
+  title: `Related ${slug}`,
+  url: `/fr/articles/c/web/${slug}`,
+  date: { month: 'mars', day: '5', year: '2024' },
+  summary: `Summary of ${slug}.`,
+  ...(category === undefined ? {} : { category }),
+});
+
+const render = async (page: ArticlePage) =>
+  (await renderInRouter(<ArticleView page={page} />, page.url)).replace(
+    /<!--[^>]*-->/g,
+    '',
+  );
+
+const between = (html: string, from: string, to: string): string => {
+  const start = html.indexOf(from);
+  return html.slice(start, html.indexOf(to, start) + to.length);
 };
 
-const inPrivacy: ArticlePage = {
-  ...coverless,
-  article: { ...coverless.article, category: 'privacy' },
-  categoryUrl: '/fr/articles/c/privacy',
-};
+const coverOf = (html: string) =>
+  html.slice(
+    html.indexOf('<div class="rb-band rb-article-cover">'),
+    html.indexOf('<main'),
+  );
 
-/** The last nav of the page: the end of page, the breadcrumb leading it. */
-const endOfPage = (html: string): string => {
-  const start = html.lastIndexOf('<nav');
-  return html.slice(start, html.indexOf('</nav>', start) + '</nav>'.length);
-};
+const pathOf = (html: string) =>
+  between(html, '<nav class="rb-article-path"', '</nav>');
 
-const breadcrumbOf = (html: string): string =>
-  html.slice(html.indexOf('<nav'), html.indexOf('</nav>') + '</nav>'.length);
+// R-ARTICLECOVER-42: the cover of handoff section A.1, the text, the end, the band, the workshop.
+describe('ArticleView — the page', () => {
+  it('writes, under one rb-sec, the cover band, the text, the end of page and the workshop card', async () => {
+    const html = await render(covered);
 
-describe('ArticleView', () => {
-  it('renders the title, the written date, the author and the body', async () => {
-    const html = await renderInRouter(<ArticleView page={coverless} />);
-
-    expect(html).toContain('<h1>Un article sans couverture</h1>');
-    expect(html).toMatch(/<time dateTime="2024-03-05">5 mars 2024<\/time>/);
-    expect(html).toContain('Nina');
-    expect(html).toContain('<p>Le corps de l’article.</p>');
+    expect(html).toMatch(
+      /<div class="rb-sec"><div class="rb-band rb-article-cover"><div class="rb-wrap">/,
+    );
+    expect(html).toMatch(
+      /<main class="rb-wrap"><article class="sk-article" lang="fr">/,
+    );
+    expect(html).toContain('<footer class="rb-article-end">');
+    expect(html).toContain('rb-workshop');
+    expect(html.indexOf('rb-article-cover')).toBeLessThan(
+      html.indexOf('<main'),
+    );
+    expect(html.indexOf('<footer class="rb-article-end">')).toBeLessThan(
+      html.indexOf('rb-workshop'),
+    );
   });
 
-  it('sets every fenced block of the body as a console of the design system', async () => {
-    const html = await renderInRouter(
-      <ArticleView
-        page={{
-          ...coverless,
-          html: '<pre><code class="language-js">const a = 1;\n</code></pre>\n<p>Then <code>a</code>.</p>',
-        }}
-      />,
+  it('writes one h1, the title of the cover, and none in the text', async () => {
+    const html = await render(covered);
+
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain(
+      '<h1 class="rb-title">Un article sans couverture</h1>',
     );
+    expect(between(html, '<article', '</article>')).not.toContain('<h1');
+  });
+
+  it('writes the text as the article of the design system, in the Locale of the article, and no summary, nor meta line, in it', async () => {
+    const article = between(await render(covered), '<article', '</article>');
+
+    expect(article).toBe(
+      '<article class="sk-article" lang="fr"><p>Le corps de l’article.</p></article>',
+    );
+  });
+
+  it('sets every fenced block of the text as a console of the design system', async () => {
+    const html = await render({
+      ...coverless,
+      html: '<pre><code class="language-js">const a = 1;\n</code></pre>\n<p>Then <code>a</code>.</p>',
+    });
 
     expect(html).toContain(
       '<pre class="sk-console"><code class="language-js">const a = 1;',
     );
     expect(html).not.toContain('<pre>');
-    expect(html).toContain('<p>Then <code>a</code>.</p>');
   });
 
-  it('states the article’s own locale on the article element', async () => {
-    const html = await renderInRouter(<ArticleView page={coverless} />);
+  it('writes no inline style and no visible breadcrumb', async () => {
+    const html = await render({
+      ...covered,
+      related: [card('one', 'web'), card('two', 'web')],
+    });
 
-    expect(html).toMatch(/<article lang="fr">/);
-  });
-
-  it('renders no cover box for an article declaring no cover', async () => {
-    const html = await renderInRouter(<ArticleView page={coverless} />);
-
-    expect(html).not.toContain('<img');
-    expect(html).not.toContain('aspect-ratio');
-  });
-
-  it('renders the cover as a plain image with an empty alt, loaded eagerly in its 16:9 box', async () => {
-    const html = await renderInRouter(<ArticleView page={covered} />);
-
-    expect(html).toContain('aspect-ratio:16 / 9');
-    expect(html).toMatch(
-      /<img [^>]*src="\/article-images\/web\/images\/cover\.png"/,
-    );
-    expect(html).toMatch(/<img [^>]*alt=""/);
-    expect(html).toMatch(/<img [^>]*loading="eager"/);
-  });
-
-  it('links the category and the other version at the URLs the payload carries', async () => {
-    const html = await renderInRouter(<ArticleView page={covered} />);
-
-    expect(html).toMatch(/<a [^>]*href="\/fr\/articles\/c\/web"[^>]*>web<\/a>/);
-    expect(html).toMatch(
-      new RegExp(
-        `<a [^>]*href="/en/articles/c/web/a-fixture-in-english"[^>]*>${htmlText(getPageCopy('en').localeName)}</a>`,
-      ),
-    );
-    expect(html).toMatch(/<a [^>]*hreflang="en"/i);
-  });
-
-  it('links every other version, each named by the page copy of its Locale, under its lang and hrefLang', async () => {
-    const { versionsPrefix } = getPageCopy('fr').article;
-    const html = endOfPage(
-      await renderInRouter(<ArticleView page={ofThree} />),
-    );
-    const link = (locale: string, url: string) =>
-      `<a [^>]*href="${url}"[^>]*>${htmlText(getPageCopy(locale).localeName)}</a>`;
-
-    expect(html).toMatch(
-      new RegExp(
-        `<p>${htmlText(versionsPrefix)}${link('en', '/en/articles/c/web/a-fixture-in-english')}, ${link('es', '/es/articles/c/web/un-articulo')}</p>`,
-      ),
-    );
-    for (const locale of ['en', 'es']) {
-      expect(html).toMatch(new RegExp(`<a [^>]*hreflang="${locale}"`, 'i'));
-      expect(html).toMatch(new RegExp(`<a [^>]* lang="${locale}"`));
-    }
-  });
-
-  it('writes the category line in the article’s Locale, at the article’s own address', async () => {
-    const { categoryPrefix } = getPageCopy('fr').article;
-    const html = await renderInRouter(
-      <ArticleView page={covered} />,
-      '/fr/articles/c/web/a-fixture',
-    );
-
-    expect(html).toContain(
-      `<p>${htmlText(categoryPrefix)}<a href="/fr/articles/c/web">${htmlText(getCategoryLabel('fr', 'web'))}</a></p>`,
-    );
-  });
-
-  it('names the category by its label in the article’s Locale, never by its slug', async () => {
-    const html = endOfPage(
-      await renderInRouter(<ArticleView page={inPrivacy} />),
-    );
-
-    expect(getCategoryLabel('fr', 'privacy')).not.toBe('privacy');
-    expect(html).toMatch(
-      new RegExp(
-        `<a [^>]*href="/fr/articles/c/privacy"[^>]*>${htmlText(getCategoryLabel('fr', 'privacy'))}</a>`,
-      ),
-    );
+    expect(html).not.toContain('style=');
+    expect(html).not.toContain('aria-label="Breadcrumb"');
+    expect(html).not.toContain('<ol');
   });
 
   it('throws naming the Category and the Locale when that Locale has no label for the article’s Category', () => {
     const unlabelled: ArticlePage = {
       ...english,
       article: { ...english.article, category: 'theory' },
-      categoryUrl: '/en/articles/c/theory',
+      categoryUrl: '/articles/c/theory',
     };
 
     expect(() => ArticleView({ page: unlabelled })).toThrow(
@@ -192,136 +160,308 @@ describe('ArticleView', () => {
     );
   });
 
-  it('writes its end of page in the article’s Locale, under the language of the article', async () => {
-    for (const page of [covered, english]) {
-      const { navLabel } = getPageCopy(page.article.locale).article;
-      const html = await renderInRouter(<ArticleView page={page} />);
-      const nav = endOfPage(html);
-
-      expect(nav).toMatch(
-        new RegExp(`^<nav [^>]*aria-label="${htmlText(navLabel)}"`),
-      );
-      expect(nav).not.toMatch(/^<nav [^>]*lang=/);
-      expect(
-        html.indexOf(`<article lang="${page.article.locale}">`),
-      ).toBeLessThan(html.lastIndexOf('<nav'));
-    }
-  });
-
-  it('leads the other language with the prefix of the article’s Locale, the language named in its own language', async () => {
-    const { categoryPrefix, versionsPrefix } = getPageCopy('en').article;
-    const french = getPageCopy('fr');
-    const html = endOfPage(
-      await renderInRouter(<ArticleView page={english} />),
-    );
-
-    expect(html).toContain(`<p>${htmlText(categoryPrefix)}<a `);
-    expect(html).toMatch(
-      new RegExp(
-        `<p>${htmlText(versionsPrefix)}<a [^>]*href="/fr/articles/c/web/a-fixture"[^>]*>${htmlText(french.localeName)}</a></p>`,
-      ),
-    );
-    expect(html).toMatch(/<a [^>]*hreflang="fr"/i);
-    expect(html).toMatch(/<a [^>]* lang="fr"/);
-    expect(html).not.toContain(htmlText(french.article.categoryPrefix));
-    expect(html).not.toContain(htmlText(french.article.versionsPrefix));
-  });
-
-  it('renders no version line when the payload carries no other version', async () => {
-    const { versionsPrefix } = getPageCopy('fr').article;
-    const html = await renderInRouter(<ArticleView page={coverless} />);
-
-    expect(html).not.toMatch(/hreflang/i);
-    expect(html).not.toContain(htmlText(versionsPrefix));
-  });
-
-  // R-SEOEXCELLENCE-62: blog home, Category, then the article as text.
-  it('leads the page with its breadcrumb, above the cover, named by the page copy of its Locale', async () => {
-    const french = getPageCopy('fr');
-    const html = await renderInRouter(<ArticleView page={covered} />);
-    const nav = breadcrumbOf(html);
-
-    expect(html.indexOf(nav)).toBeLessThan(html.indexOf('<img'));
-    expect(nav).toMatch(
-      new RegExp(
-        `^<nav [^>]*aria-label="${htmlText(french.breadcrumb.navLabel)}"`,
-      ),
-    );
-    expect(nav).toMatch(
-      new RegExp(
-        [
-          '<ol[^>]*>',
-          `<li><a href="/fr/articles">${htmlText(french.listing.blogTitle)}</a></li>`,
-          `<li><a href="/fr/articles/c/web">${htmlText(getCategoryLabel('fr', 'web'))}</a></li>`,
-          `<li><span aria-current="page">${htmlText(covered.article.title)}</span></li>`,
-          '</ol>',
-        ].join(''),
-      ),
-    );
-  });
-
-  it('leaves the Category out of the breadcrumb of an article that claims none', async () => {
-    const uncategorised: ArticlePage = {
+  it('uses class names of the design system or of the canvas’s stylesheet, and no other', async () => {
+    const known = await designSystemClassNames();
+    const html = await render({
       ...english,
-      article: { ...english.article, category: undefined },
-      categoryUrl: undefined,
-    };
-    const nav = breadcrumbOf(
-      await renderInRouter(<ArticleView page={uncategorised} />),
-    );
+      related: [card('one', 'web'), card('two', 'web')],
+    });
 
-    expect(nav.match(/<li>/g)).toHaveLength(2);
-    expect(nav).toContain('<a href="/articles">');
+    expect(classNames(html).filter((name) => !known.has(name))).toEqual([]);
+  });
+});
+
+// R-ARTICLECOVER-43.
+describe('ArticleView — the path of the cover', () => {
+  it('leads with the way back to the blog home of the Locale, then the Category linked and tinted, then the tags without link', async () => {
+    const { backLabel, pathLabel } = getPageCopy('fr').article;
+
+    expect(pathOf(await render(coverless))).toBe(
+      `<nav class="rb-article-path" aria-label="${htmlText(pathLabel)}">` +
+        `<a class="rb-go" href="/fr/articles">${htmlText(backLabel)}</a>` +
+        `<a class="rb-article-tag" href="/fr/articles/c/web"><span class="sk-tag sk-tag--coral">${htmlText(getCategoryLabel('fr', 'web'))}</span></a>` +
+        '<span class="sk-tag">css</span></nav>',
+    );
   });
 
-  // R-SEOEXCELLENCE-65.
-  it('shows the update date beside the publication date, in a time element, only when the article declares one', async () => {
-    const { updatedPrefix } = getPageCopy('fr').article;
-    const revised: ArticlePage = {
+  it('writes the way back to the English blog home unprefixed', async () => {
+    expect(pathOf(await render(english))).toContain(
+      '<a class="rb-go" href="/articles">',
+    );
+  });
+
+  it('leaves out the tag that equals the Category, whatever its case, and keeps the others', async () => {
+    const html = pathOf(
+      await render({
+        ...english,
+        article: {
+          ...english.article,
+          category: 'blockchain',
+          tags: ['blockchain', 'DeFi'],
+        },
+        categoryUrl: '/articles/c/blockchain',
+      }),
+    );
+    const upper = pathOf(
+      await render({
+        ...english,
+        article: { ...english.article, tags: ['WEB', 'DeFi'] },
+      }),
+    );
+
+    expect(html.match(/<span class="sk-tag/g)).toHaveLength(2);
+    expect(html).toContain(
+      '<span class="sk-tag sk-tag--blue">blockchain</span>',
+    );
+    expect(html).toContain('<span class="sk-tag">DeFi</span>');
+    expect(upper).not.toContain('>WEB<');
+    expect(upper).toContain('<span class="sk-tag">DeFi</span>');
+  });
+
+  it('has only the Category after the way back for an article with no tag', async () => {
+    const html = pathOf(
+      await render({
+        ...coverless,
+        article: { ...coverless.article, tags: [] },
+      }),
+    );
+
+    expect(html.match(/<span class="sk-tag/g)).toHaveLength(1);
+    expect(html).toContain('rb-article-tag');
+  });
+
+  it('has only the way back and the tags for an article with no Category', async () => {
+    const html = pathOf(
+      await render({
+        ...coverless,
+        article: { ...coverless.article, category: undefined },
+        categoryUrl: undefined,
+      }),
+    );
+
+    expect(html).not.toContain('rb-article-tag');
+    expect(html).toContain('<span class="sk-tag">web</span>');
+    expect(html).toContain('<span class="sk-tag">css</span>');
+  });
+
+  it('keeps the tag of a Category with no tone paper', async () => {
+    const html = pathOf(
+      await render({
+        ...coverless,
+        article: { ...coverless.article, category: 'theory', tags: [] },
+        categoryUrl: '/fr/articles/c/theory',
+      }),
+    );
+
+    expect(html).toContain(
+      `<span class="sk-tag">${htmlText(getCategoryLabel('fr', 'theory'))}</span>`,
+    );
+  });
+});
+
+// R-ARTICLECOVER-44.
+describe('ArticleView — the lede and the eyebrow', () => {
+  it('writes the lede from the summary as plain text, only for an article with an excerpt', async () => {
+    expect(await render(coverless)).toContain(
+      '<p class="rb-lede">Un extrait.</p>',
+    );
+    const bare = await render({
+      ...coverless,
+      article: { ...coverless.article, excerpt: undefined },
+      description: 'Un article sans couverture',
+    });
+
+    expect(coverOf(bare)).not.toContain('rb-lede');
+  });
+
+  it('writes the eyebrow: the site, the reading time, the written date in a time element', async () => {
+    const { siteName } = getSeoPyramidsConfig();
+    const html = await render(coverless);
+
+    expect(html).toContain(
+      `<p class="rb-eyebrow">// ${siteName} · 4 min de lecture · <time dateTime="2024-03-05">5 mars 2024</time></p>`,
+    );
+  });
+
+  it('writes the reading time in the Locale of the article', async () => {
+    expect(await render(english)).toContain('· 4 min read · ');
+  });
+
+  it('follows the date by the update date, in its own time element, only when the article declares one', async () => {
+    const revised = await render({
       ...coverless,
       article: { ...coverless.article, updated: '2024-06-02' },
       writtenUpdated: '2 juin 2024',
-    };
-    const html = await renderInRouter(<ArticleView page={revised} />);
+    });
 
-    expect(html).toMatch(
-      new RegExp(
-        `<time dateTime="2024-03-05">5 mars 2024</time>[^<]*${htmlText(updatedPrefix)}[^<]*<time dateTime="2024-06-02">2 juin 2024</time>`,
-      ),
+    expect(revised).toContain(
+      '<time dateTime="2024-03-05">5 mars 2024</time> · mis à jour le <time dateTime="2024-06-02">2 juin 2024</time></p>',
     );
-    expect(
-      await renderInRouter(<ArticleView page={coverless} />),
-    ).not.toContain(htmlText(updatedPrefix));
+    expect(await render(coverless)).not.toContain('mis à jour le');
   });
 
-  // R-SEOEXCELLENCE-82, AC-SEOEXCELLENCE-5.
-  it('ends the page on its Related articles, an h2 and a list of links to their titles, after the end of page', async () => {
-    const { relatedTitle } = getPageCopy('fr').article;
-    const related: ArticlePage = {
+  it('names the site and not the author in the eyebrow', async () => {
+    const html = await render(coverless);
+
+    expect(html).not.toContain('Nina');
+  });
+});
+
+// R-ARTICLECOVER-45, AC-ARTICLECOVER-2.
+describe('ArticleView — the image', () => {
+  it('writes the image of the handoff in its frame, 1600 by 1000, with its alt text and no lazy loading', async () => {
+    const html = await render(covered);
+
+    expect(html).toContain(
+      '<div class="rb-shot rb-shot--img"><img src="/article-images/web/images/cover.png" alt="Une porte de coffre-fort" width="1600" height="1000"/></div>',
+    );
+    expect(coverOf(html)).not.toContain('loading=');
+  });
+
+  it('writes an empty alt text when the article declares none', async () => {
+    const html = await render({ ...covered, coverAlt: '' });
+
+    expect(html).toMatch(/<img [^>]*alt=""/);
+  });
+
+  it('writes no frame and no image for an article without image, its text keeping the cover alone', async () => {
+    const html = await render(coverless);
+
+    expect(html).not.toContain('rb-shot');
+    expect(coverOf(html)).not.toContain('<img');
+  });
+});
+
+// R-ARTICLECOVER-46, AC-ARTICLECOVER-8.
+describe('ArticleView — the end of the page', () => {
+  it('says the other languages in words, one link each with its flag, its name and its lang', async () => {
+    const html = between(
+      await render({
+        ...covered,
+        versions: [
+          { locale: 'en', url: '/en/articles/c/web/a-fixture-in-english' },
+          { locale: 'es', url: '/es/articles/c/web/un-articulo' },
+        ],
+      }),
+      '<footer',
+      '</footer>',
+    );
+
+    expect(html).toBe(
+      '<footer class="rb-article-end"><p><span>Aussi en</span>' +
+        '<a lang="en" href="/en/articles/c/web/a-fixture-in-english"><span class="sk-lang sk-lang--en" aria-hidden="true"></span>English</a>' +
+        '<a lang="es" href="/es/articles/c/web/un-articulo"><span class="sk-lang sk-lang--es" aria-hidden="true"></span>Español</a></p></footer>',
+    );
+  });
+
+  it('writes the lead in the Locale of the article', async () => {
+    expect(await render(english)).toContain('<span>Also in</span>');
+  });
+
+  it('writes no footer for an article with no other version', async () => {
+    const html = await render(coverless);
+
+    expect(html).not.toContain('rb-article-end');
+    expect(html).not.toContain('Aussi en');
+  });
+
+  it('shows the band of related articles: its title, the eyebrow naming the Category when all share it, the link to all articles, the cards', async () => {
+    const html = await render({
       ...coverless,
-      related: [
-        { title: 'Un autre article', url: '/fr/articles/c/web/un-autre' },
-        { title: 'Un troisième', url: '/fr/articles/c/web/un-troisieme' },
-      ],
-    };
-    const html = await renderInRouter(<ArticleView page={related} />);
-    const block = html.slice(
-      html.indexOf(`<h2>${htmlText(relatedTitle)}</h2>`),
-    );
+      related: [card('one', 'web'), card('two', 'web')],
+    });
+    const band = between(html, '<div class="rb-band"><section', '</section>');
 
-    expect(html.indexOf('</nav>', html.lastIndexOf('<nav'))).toBeLessThan(
-      html.indexOf(`<h2>${htmlText(relatedTitle)}</h2>`),
+    expect(band).toContain('<h2 class="rb-title">À lire ensuite.</h2>');
+    expect(band).toContain(
+      `<p class="rb-eyebrow">// Autres articles : ${htmlText(getCategoryLabel('fr', 'web'))}</p>`,
     );
-    expect(block).toMatch(
-      /^<h2>[^<]*<\/h2><ul><li><a href="\/fr\/articles\/c\/web\/un-autre">Un autre article<\/a><\/li><li><a href="\/fr\/articles\/c\/web\/un-troisieme">Un troisième<\/a><\/li><\/ul>/,
+    expect(band).toContain(
+      '<a class="rb-go" href="/fr/articles">tous les articles →</a>',
     );
+    expect(band.match(/<li><a class="sk-box rb-post"/g)).toHaveLength(2);
+    expect(band).toContain('sk-tag sk-tag--coral');
   });
 
-  it('renders no Related articles block when the article has none', async () => {
-    const { relatedTitle } = getPageCopy('fr').article;
-    const html = await renderInRouter(<ArticleView page={coverless} />);
+  it('says more articles when a related one is not of the Category of the article', async () => {
+    const html = await render({
+      ...coverless,
+      related: [card('one', 'web'), card('two', 'blockchain')],
+    });
 
-    expect(html).not.toContain(htmlText(relatedTitle));
-    expect(html).not.toContain('<h2');
+    expect(html).toContain('<p class="rb-eyebrow">// Autres articles</p>');
+    expect(html).not.toContain('Autres articles :');
+  });
+
+  it('says more articles for an article with no Category', async () => {
+    const html = await render({
+      ...coverless,
+      article: { ...coverless.article, category: undefined },
+      categoryUrl: undefined,
+      related: [card('one')],
+    });
+
+    expect(html).toContain('<p class="rb-eyebrow">// Autres articles</p>');
+  });
+
+  it('shows one card, and the Category in the eyebrow, for a single related article of the Category', async () => {
+    const html = await render({ ...english, related: [card('one', 'web')] });
+
+    expect(html.match(/<li><a class="sk-box rb-post"/g)).toHaveLength(1);
+    expect(html).toContain(
+      `<p class="rb-eyebrow">// More on ${htmlText(getCategoryLabel('en', 'web'))}</p>`,
+    );
+    expect(html).toContain('<h2 class="rb-title">Keep reading.</h2>');
+  });
+
+  it('writes no band, no title and no h2 for an article with no related article', async () => {
+    const html = await render(coverless);
+
+    expect(html).not.toContain('À lire ensuite.');
+    expect(html).not.toContain('rb-posts');
+  });
+
+  it('writes the workshop card in every case', async () => {
+    for (const page of [coverless, covered, english]) {
+      expect(await render(page)).toContain('rb-workshop');
+    }
+  });
+});
+
+// AC-ARTICLECOVER-1 and 7: an article of the Spanish Locale, absent from the corpus; es declares no Category label yet, so the fixture claims no Category.
+describe('ArticleView — a Spanish article', () => {
+  const spanish: ArticlePage = {
+    ...coverless,
+    article: {
+      ...coverless.article,
+      locale: 'es',
+      title: 'Un artículo',
+      updated: '2024-06-02',
+      category: undefined,
+    },
+    url: '/es/articles/un-articulo',
+    categoryUrl: undefined,
+    writtenDate: '5 de marzo de 2024',
+    writtenUpdated: '2 de junio de 2024',
+  };
+
+  it('writes the cover in Spanish: the path, the reading time and the update date', async () => {
+    const copy = getPageCopy('es').article;
+    const html = await render(spanish);
+
+    expect(html).toContain(`aria-label="${htmlText(copy.pathLabel)}"`);
+    expect(html).toContain(`>${htmlText(copy.backLabel)}</a>`);
+    expect(html).toContain('href="/es/articles"');
+    expect(html).toContain('4 min de lectura');
+    expect(html).toContain(' · actualizado el <time dateTime="2024-06-02">');
+    expect(html).toContain('<article class="sk-article" lang="es">');
+  });
+
+  it('writes neither the footer of the other languages nor the band of related articles when it has no other version nor related article', async () => {
+    const html = await render(spanish);
+
+    expect(html).not.toContain('rb-article-end');
+    expect(html).not.toContain('rb-posts');
+    expect(html).not.toContain('rb-langs');
   });
 });

@@ -46,7 +46,7 @@ describe('readArticleBody', () => {
     expect(html).not.toContain('Ledger versus Metamask');
   });
 
-  it('renders the opening block with the body, as the article reads on the page', async () => {
+  it('renders the text after the first separator only, never the opening block nor the separator', async () => {
     const corpus = spec(
       await writeCorpus({
         'a.md': article(FRONTMATTER, {
@@ -59,8 +59,40 @@ describe('readArticleBody', () => {
 
     const { html } = await readArticleBody(corpus, articles[0]);
 
-    expect(html).toContain('The lede.');
+    expect(html).not.toContain('The lede.');
+    expect(html).not.toContain('<hr');
     expect(html).toContain('The rest.');
+  });
+
+  it('renders the whole content of an article with no separator', async () => {
+    const corpus = spec(
+      await writeCorpus({
+        'a.md': article(FRONTMATTER, { excerpt: null, body: 'Everything.' }),
+      }),
+    );
+    const { articles } = await readCorpus(corpus);
+
+    const { html } = await readArticleBody(corpus, articles[0]);
+
+    expect(html).toContain('Everything.');
+  });
+
+  it('cuts at the first separator and keeps the following ones as rules', async () => {
+    const corpus = spec(
+      await writeCorpus({
+        'a.md': article(FRONTMATTER, {
+          excerpt: 'The lede.',
+          body: 'One.\n\n---\n\nTwo.',
+        }),
+      }),
+    );
+    const { articles } = await readCorpus(corpus);
+
+    const { html } = await readArticleBody(corpus, articles[0]);
+
+    expect(html).toContain('<p>One.</p>');
+    expect(html).toContain('<hr>');
+    expect(html).toContain('<p>Two.</p>');
   });
 
   it('resolves the file from the entry it is given, not from a second lookup by slug', async () => {
