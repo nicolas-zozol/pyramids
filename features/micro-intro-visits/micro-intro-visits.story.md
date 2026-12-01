@@ -39,7 +39,10 @@ dépôt, ce que B.3 autorise ; ce n'est pas un blocage. Le choix exact
 (déclaration, adresse interne de la version sans bandeau) revient à designman.
 Le build prérend alors la home en deux versions par Locale (`en` sans préfixe,
 `fr`, `es`), avec et sans bandeau, rien d'autre ne différant. B n'ajoute aucun
-script à la page.
+script à la page. Les liens vers la home depuis les autres pages chargent le
+document depuis le serveur (navigation complète, pas de navigation côté client) :
+la visite est comptée et la version choisie par la règle ; le cookie `HttpOnly`
+reste illisible par la page.
 
 ## Constantes et cookies
 
@@ -62,7 +65,7 @@ script à la page.
 - `rb_visits` 3, `rb_seen` absent : sans bandeau, `rb_visits=4` seul.
 - `rb_visits` 4, `rb_seen` quelconque : sans bandeau, aucun `Set-Cookie`.
 
-## Critères d'acceptation
+## Acceptance Criteria
 
 - AC-HELLOVISITS-1 : Given un navigateur sans cookie ou dont `rb_visits` est
   illisible, When il demande la home de n'importe quelle Locale, Then il reçoit
@@ -89,7 +92,9 @@ script à la page.
   avec bandeau et `rb_visits=3` reçoit un 200 sans bandeau, pas un 304.
 - AC-HELLOVISITS-6 : Given les pages du site, When on demande autre chose que la
   home, Then aucun `Set-Cookie` n'est renvoyé ; seules les requêtes `GET` de la
-  home comptent, dans les trois Locales avec un seul compteur ; la page de
+  home comptent, dans les trois Locales avec un seul compteur, y compris celles
+  qu'un lien d'une autre page du site déclenche par une navigation complète ; la
+  page de
   confidentialité de chaque Locale (`/privacy`, `/fr/privacy`, `/es/privacy`) a
   une ligne sur les deux cookies et leur durée, et la home n'a aucune interface
   de consentement.
@@ -135,25 +140,12 @@ GET /  |  GET /fr  |  GET /es
   Set-Cookie : rb_visits et rb_seen selon la règle, jamais mis en cache
   Cache-Control : le navigateur redemande le document à chaque visite
   Aucune autre route ne lit ni n'écrit ces cookies.
+  Les liens vers la home des autres pages : navigation complète, requête de document.
 ```
 
 Le dépôt gagne du code qui s'exécute à la requête ; l'adresse interne de la
 version sans bandeau et la déclaration de l'edge function sont à fixer par
 designman.
-
-## Questions ouvertes & Gaps
-
-- Gap-HELLOVISITS-1 : le handoff compte les requêtes `GET` de la home, mais le
-  site hydrate et un lien vers la home depuis une autre page navigue côté client
-  sans requête de document : doit-il compter et choisir la version ?
-- Proposition : les liens vers la home des autres pages chargent le document
-  depuis le serveur (navigation complète), donc la visite est comptée et la
-  version choisie par la règle ; le cookie `HttpOnly` reste illisible par la
-  page.
-- Rationale : seul le serveur lit `rb_visits` ; sans cela un visiteur à la
-  quatrième visite revoit le bandeau en cliquant le logo.
-- Rloq: true
-- Resolution: lgtm
 
 ## Documentation updates
 
