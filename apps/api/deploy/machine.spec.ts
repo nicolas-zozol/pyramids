@@ -34,7 +34,7 @@ function deploy(
       TAG: 'abc123def456',
       REGION: 'eu-west-3',
       SSM_PARAMETER: '/robusta-build-recette/postgres',
-      DOMAIN: 'api-recette.robusta.build',
+      DOMAIN: 'api.recette.robusta.build',
       CORS_ORIGINS: CORS,
       LOCK_FILE: lock,
       READY_TIMEOUT: '1',
@@ -58,7 +58,7 @@ describe('machine.sh', () => {
       `docker run -d --name api --restart unless-stopped -p 127.0.0.1:7317:8080 --log-opt max-size=10m --log-opt max-file=3 -e DATABASE_URL -e CORS_ORIGINS -e PORT=8080 ${IMAGE}`,
     );
     expect(fakes.read('site.conf')).toBe(
-      'api-recette.robusta.build {\n\treverse_proxy 127.0.0.1:7317\n}\n',
+      'api.recette.robusta.build {\n\treverse_proxy 127.0.0.1:7317\n}\n',
     );
     expect(journal).toContain('robusta-proxy-site put robusta-build');
     expect(fakes.read('cors-origins').trim()).toBe(CORS);
@@ -210,7 +210,7 @@ describe('machine.sh', () => {
       f.put('proxy.codes', '1\n');
       f.put(
         'proxy.stderr',
-        'ambiguous site definition: api-recette.robusta.build\n',
+        'ambiguous site definition: api.recette.robusta.build\n',
       );
     });
     expect(run.status).toBe(1);
@@ -225,7 +225,7 @@ describe('machine.sh', () => {
     expect(run.status).toBe(1);
     expect(run.stderr).toContain('redirect:');
     expect(journal).toContain(
-      'curl -s -o /dev/null --max-time 5 -H Host: api-recette.robusta.build -w %{http_code} %{redirect_url} http://127.0.0.1:80/',
+      'curl -s -o /dev/null --max-time 5 -H Host: api.recette.robusta.build -w %{http_code} %{redirect_url} http://127.0.0.1:80/',
     );
   });
 
@@ -251,7 +251,7 @@ describe('machine.sh as a piped payload', () => {
           TAG: 'abc123def456',
           REGION: 'eu-west-3',
           SSM_PARAMETER: '/p',
-          DOMAIN: 'api-recette.robusta.build',
+          DOMAIN: 'api.recette.robusta.build',
           CORS_ORIGINS: CORS,
           LOCK_FILE: lock,
           READY_TIMEOUT: '1',

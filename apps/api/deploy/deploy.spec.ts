@@ -99,7 +99,7 @@ describe('deploy.sh arguments and environment file', () => {
       'CORS_ORIGINS=https://a.robusta.build,,https://b.robusta.build',
     ],
     ['an unknown key', 'EXTRA=1'],
-    ['a quoted value', "DOMAIN='api-recette.robusta.build'"],
+    ['a quoted value', "DOMAIN='api.recette.robusta.build'"],
     ['a bad parameter name', 'SSM_PARAMETER=robusta build'],
   ])('refuses %s in the file before any aws call', (_name, line) => {
     const repo = makeRepo();
@@ -120,7 +120,7 @@ describe('deploy.sh arguments and environment file', () => {
     const prod = readFileSync(join(DEPLOY_DIR, 'env/prod.env'), 'utf8');
     expect(recette).toContain('MACHINE_TAG=robusta-recette-machine');
     expect(recette).toContain('SSM_PARAMETER=/robusta-build-recette/postgres');
-    expect(recette).toContain('DOMAIN=api-recette.robusta.build');
+    expect(recette).toContain('DOMAIN=api.recette.robusta.build');
     expect(recette).toContain(
       'CORS_ORIGINS=https://epic-robusta-v2--robusta-build.netlify.app',
     );
@@ -318,7 +318,7 @@ describe('deploy.sh machine', () => {
     expect(payload).toContain(
       `SSM_PARAMETER='/robusta-build-recette/postgres'`,
     );
-    expect(payload).toContain(`DOMAIN='api-recette.robusta.build'`);
+    expect(payload).toContain(`DOMAIN='api.recette.robusta.build'`);
     expect(payload).toContain(
       `CORS_ORIGINS='https://epic-robusta-v2--robusta-build.netlify.app'`,
     );

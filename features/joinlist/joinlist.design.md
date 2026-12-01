@@ -197,7 +197,7 @@ type WaitlistCopy = {
 }
 ```
 
-- Build : `scripts/netlify-build-define.mjs` écrit aussi `ROBUSTA_API_ORIGIN` ; `netlify.toml` le fixe à `https://api-recette.robusta.build` dans `[context.branch-deploy.environment]` et `[context.deploy-preview.environment]`. La production et une build locale sans la variable visent `https://api.robusta.build`.
+- Build : `scripts/netlify-build-define.mjs` écrit aussi `ROBUSTA_API_ORIGIN` ; `netlify.toml` le fixe à `https://api.recette.robusta.build` dans `[context.branch-deploy.environment]` et `[context.deploy-preview.environment]`. La production et une build locale sans la variable visent `https://api.robusta.build`.
 
 ## Technical Constraints
 

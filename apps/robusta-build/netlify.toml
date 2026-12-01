@@ -57,7 +57,7 @@
 # deploy previews call the recette API, which answers a deploy preview only if its
 # origin is listed in CORS_ORIGINS of apps/api/deploy/env/recette.env.
 [context.branch-deploy.environment]
-  ROBUSTA_API_ORIGIN = "https://api-recette.robusta.build"
+  ROBUSTA_API_ORIGIN = "https://api.recette.robusta.build"
 
 [context.deploy-preview.environment]
-  ROBUSTA_API_ORIGIN = "https://api-recette.robusta.build"
+  ROBUSTA_API_ORIGIN = "https://api.recette.robusta.build"

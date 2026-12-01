@@ -192,7 +192,7 @@ The leave page `/leave` (`/fr/leave`, `/es/leave`, `src/privacy/LeavePage.tsx`) 
 
 The privacy page `/privacy` (`/fr/privacy`, `/es/privacy`, `src/privacy/PrivacyPage.tsx`) lists what is stored, and is indexable in production builds.
 
-- The API origin is read in one place, `src/waitlist/api-origin.ts`, from the build variable `ROBUSTA_API_ORIGIN`: `https://api.robusta.build` when it is unset, `https://api-recette.robusta.build` in the branch-deploy and deploy-preview contexts of `netlify.toml`.
+- The API origin is read in one place, `src/waitlist/api-origin.ts`, from the build variable `ROBUSTA_API_ORIGIN`: `https://api.robusta.build` when it is unset, `https://api.recette.robusta.build` in the branch-deploy and deploy-preview contexts of `netlify.toml`.
 - The decoy field `website` leaves the screen through the class of `src/styles/rb-tech.css`, a sheet loaded after `rb-compound.css`.
 - The API it calls is `apps/api`, see `apps/api/README.md`.
 

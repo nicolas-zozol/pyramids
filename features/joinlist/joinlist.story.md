@@ -128,7 +128,7 @@ interface WaitlistClient {
 
 ## Dependencies
 
-- Dep 1: les enregistrements DNS `api.robusta.build` et `api-recette.robusta.build`, vers les machines qui portent l'app `api` créée par cette story ; CORS sur `https://www.robusta.build` (le site y sert ses pages) et `https://robusta.build` (l'apex, qui ne répond que par un 301), et les origines de prévisualisation Netlify en recette
+- Dep 1: les enregistrements DNS `api.robusta.build` et `api.recette.robusta.build`, vers les machines qui portent l'app `api` créée par cette story ; CORS sur `https://www.robusta.build` (le site y sert ses pages) et `https://robusta.build` (l'apex, qui ne répond que par un 301), et les origines de prévisualisation Netlify en recette
 - Dep 2: une base et un rôle de Robusta Build sur le Postgres de chaque machine, créés par une stack Terraform de `~/code/robusta/infra` ; en local, le `docker-compose.yml` de cette story
 - Dep 3: le reverse proxy Caddy partagé de chaque machine, story du dépôt robusta-infra
 - Dep 4: la construction et le lancement de l'image de l'app `api` sur les machines, par la commande de déploiement de ce dépôt (story api-deploy), à partir du `Dockerfile` de cette story
