@@ -136,6 +136,7 @@ Le chapô de la liste est la description que sa page a déjà ; une catégorie g
 - changed `apps/robusta-build/README.md` : pages d'article, de liste et de catégorie, champs du markdown (dont `imageAlt`), résumé facultatif de 160 caractères, avertissements de build
 - changed `apps/robusta-build/robusta-build.archi.md` : packages `article`, `listing`, `chrome`, `page-data`, `content`, `components` ; correspondance des teintes ; feuille à `a349bfce4066`
 - changed `apps/robusta-build/src/styles/rb-tech.spec.ts` : l'empreinte épinglée passe de `65e6cbc444c3` à `a349bfce4066`
+- changed `apps/robusta-build/src/content/corpus-reader/corpus-reader.archi.md` : l'excerpt devient facultatif (il n'est plus un champ exigé, sa violation disparaît) ; `adviseOn` et l'avis du corpus sont listés
 - changed `features/copywriting/journal-passations-claude-code.md` : empreinte de la feuille et rapport du portage
 
 ## Dependencies
