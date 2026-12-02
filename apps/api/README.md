@@ -38,7 +38,7 @@ At start, `src/main.ts` applies the migrations of `migrations/` to the database.
 
 - Session: `aws sso login --profile 869935097969_AdministratorAccess`, unless `AWS_PROFILE` names another profile.
 - Environments: `apps/api/deploy/env/recette.env` and `prod.env` (machine tag, SSM parameter, domain, `CORS_ORIGINS`, and `REQUIRED_BRANCH` for prod, which deploys from `main` only).
-- Recette `CORS_ORIGINS`: `https://epic-robusta-v2--robusta-build.netlify.app`.
+- Recette `CORS_ORIGINS`: `https://epic-robusta-v2--robusta-build.netlify.app,http://localhost:5173`, the second for the dev server of the site. Besides exact `https://` origins, `deploy.sh` accepts `http://localhost:<port>` only.
 - Prod `CORS_ORIGINS`: `https://www.robusta.build,https://robusta.build`.
 - A deploy preview: add `https://deploy-preview-<n>--robusta-build.netlify.app` to the recette `CORS_ORIGINS`, then run `deploy.sh recette`.
 - Each origin is exact, `https` and without wildcard; the script rejects anything else.

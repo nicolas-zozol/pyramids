@@ -62,7 +62,7 @@ Fichier d'environnement, `apps/api/deploy/env/<env>.env`, une clé `KEY=value` p
 MACHINE_TAG       valeur du tag Name de la machine
 SSM_PARAMETER     nom du paramètre SecureString {host, port, db, user, password}
 DOMAIN            domaine du site déposé au Caddy
-CORS_ORIGINS      origines https:// exactes, séparées par des virgules
+CORS_ORIGINS      origines https:// exactes ou http://localhost:<port>, séparées par des virgules
 REQUIRED_BRANCH   facultative ; présente, la branche courante doit la valoir
 ```
 
@@ -150,9 +150,9 @@ Caddy partagé :
 
 Environnements :
 
-- R-APIDEPLOY-81 : `env/recette.env` : `robusta-recette-machine`, `/robusta-build-recette/postgres`, `api.recette.robusta.build`, `CORS_ORIGINS=https://epic-robusta-v2--robusta-build.netlify.app`. Aucune pull request n'est ouverte aujourd'hui, donc aucune origine `https://deploy-preview-<n>--robusta-build.netlify.app` ; en ajouter une = l'ajouter ici et redéployer.
+- R-APIDEPLOY-81 : `env/recette.env` : `robusta-recette-machine`, `/robusta-build-recette/postgres`, `api.recette.robusta.build`, `CORS_ORIGINS=https://epic-robusta-v2--robusta-build.netlify.app,http://localhost:5173`, la seconde pour le serveur de dev du site. Aucune pull request n'est ouverte aujourd'hui, donc aucune origine `https://deploy-preview-<n>--robusta-build.netlify.app` ; en ajouter une = l'ajouter ici et redéployer.
 - R-APIDEPLOY-82 : `env/prod.env` : `robusta-machine`, `/robusta-build/postgres`, `api.robusta.build`, `CORS_ORIGINS=https://www.robusta.build,https://robusta.build`, `REQUIRED_BRANCH=main`.
-- R-APIDEPLOY-83 : chaque valeur est validée par un motif strict ; `CORS_ORIGINS` n'admet que des origines `https://<hôte>` exactes, sans `*`, sans espace, sans chemin ; sinon exit 2.
+- R-APIDEPLOY-83 : chaque valeur est validée par un motif strict ; `CORS_ORIGINS` n'admet que des origines `https://<hôte>` exactes et `http://localhost:<port>`, sans `*`, sans espace, sans chemin ; sinon exit 2.
 
 Tests :
 
