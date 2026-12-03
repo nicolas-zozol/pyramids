@@ -21,7 +21,10 @@ async function uiDirectory(withIndex: boolean) {
   return dir;
 }
 
-const env = { DATABASE_URL: TEST_DATABASE_URL, PORT: '0' };
+const env = { DATABASE_URL: TEST_DATABASE_URL, PORT: '0', AUTH_DISABLED: 'true' };
+const PASSWORD = 'a-long-password-123';
+const TOKEN = 'a-long-api-token-456';
+const production = { DATABASE_URL: TEST_DATABASE_URL, PORT: '0', NODE_ENV: 'production', AUTH_PASSWORD: PASSWORD, AUTH_TOKEN: TOKEN };
 
 async function seedFile(content: unknown = { sites: [], places: [] }) {
   const dir = await mkdtemp(join(tmpdir(), 'seed-'));
@@ -45,7 +48,7 @@ describe('start', () => {
     const absent = await start({}, directories).catch((e: unknown) => e);
     expect(startupMessage(absent)).toContain('DATABASE_URL');
     const url = 'postgres://ninja:secret@127.0.0.1:1/ninja';
-    const down = await start({ DATABASE_URL: url }, directories).catch((e: unknown) => e);
+    const down = await start({ DATABASE_URL: url, AUTH_DISABLED: 'true' }, directories).catch((e: unknown) => e);
     expect(startupMessage(down)).toBe('cannot reach the database of DATABASE_URL');
     expect(startupMessage(down)).not.toContain('secret');
   });
@@ -60,7 +63,7 @@ describe('start', () => {
   it('in production, refuses to start without ui/dist/index.html and names the path', async () => {
     const ui = await uiDirectory(false);
     const error = await start(
-      { ...env, NODE_ENV: 'production' },
+      production,
       { migrations: MIGRATIONS_DIR, ui, seed: await seedFile() },
     ).catch((e: unknown) => e);
     expect(startupMessage(error)).toBe(
@@ -70,9 +73,27 @@ describe('start', () => {
 
   it('in production with a built UI, serves it', async () => {
     const ui = await uiDirectory(true);
-    const up = await start({ ...env, NODE_ENV: 'production' }, { migrations: MIGRATIONS_DIR, ui, seed: await seedFile() });
+    const up = await start(production, { migrations: MIGRATIONS_DIR, ui, seed: await seedFile() });
     running.push(up);
-    expect((await up.app.inject({ url: '/reddit' })).body).toBe('<html></html>');
+    expect((await up.app.inject({ url: '/reddit' })).statusCode).toBe(401);
+    const login = await up.app.inject({ method: 'POST', url: '/api/login', payload: { password: PASSWORD } });
+    const cookie = String(login.headers['set-cookie']).split(';')[0]!;
+    expect((await up.app.inject({ url: '/reddit', headers: { cookie } })).body).toBe('<html></html>');
+  });
+
+  // R-NINJADEPLOY-64
+  it('refuses a production without its secrets, or with the auth disabled, before any connection', async () => {
+    const directories = { migrations: MIGRATIONS_DIR, ui: await uiDirectory(true), seed: await seedFile() };
+    const unreachable = 'postgres://ninja:secret@127.0.0.1:1/ninja';
+    const without = await start({ DATABASE_URL: unreachable, NODE_ENV: 'production' }, directories).catch((e: unknown) => e);
+    expect(startupMessage(without)).toContain('AUTH_PASSWORD');
+    expect(startupMessage(without)).toContain('AUTH_TOKEN');
+    expect(startupMessage(without)).not.toContain('reach the database');
+    const disabled = await start({ ...production, DATABASE_URL: unreachable, AUTH_DISABLED: 'true' }, directories).catch(
+      (e: unknown) => e,
+    );
+    expect(startupMessage(disabled)).toContain('AUTH_DISABLED');
+    expect(startupMessage(disabled)).not.toContain(PASSWORD);
   });
 
   // R-FORUMREPLY-21

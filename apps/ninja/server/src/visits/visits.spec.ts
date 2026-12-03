@@ -60,7 +60,7 @@ async function openVisit(today = '2026-12-03'): Promise<number> {
   return (await visitTasks())[0].id;
 }
 
-const action = async (taskId: number) => (await createPostgresActionStore(pool).add({ type: 'task-open', taskId })).id;
+const action = async (taskId: number) => (await createPostgresActionStore(pool).add({ type: 'task-open', taskId, origin: 'session' })).id;
 const spotted = (url: string, over: Partial<SpottedThread> = {}): SpottedThread => ({
   url,
   title: `title of ${url}`,

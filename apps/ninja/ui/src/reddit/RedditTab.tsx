@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TaskBoard } from '../forums/index.ts';
+import { reloadOnUnauthorized } from '../shell/index.ts';
 import { createRedditApi, RedditApiError, type RedditApi } from './api.ts';
 import { dayOf, removalError } from './logic.ts';
 import { PausedSection } from './PausedSection.tsx';
@@ -37,7 +38,7 @@ function useReddit(api: RedditApi) {
 
 /** The Reddit tab: the account header, the queue of the subreddits with the ratio gauge, « En pause » and the removal form; talks to /api only. */
 export function RedditTab() {
-  const api = useMemo(() => createRedditApi((input, init) => fetch(input, init)), []);
+  const api = useMemo(() => createRedditApi(reloadOnUnauthorized((input, init) => fetch(input, init))), []);
   const { account, subreddits, refreshKey, report } = useReddit(api);
   const [formOpen, setFormOpen] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<RemovalField, string>>>({});

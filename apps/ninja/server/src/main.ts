@@ -9,6 +9,8 @@
  * Requirements: R-FORUMREPLY-21
  * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
  * Requirements: R-REDDITRATIO-24, R-REDDITRATIO-44
+ * Design: features/ninja-epic/ninja-deploy/ninja-deploy.design.md
+ * Requirements: R-NINJADEPLOY-61, R-NINJADEPLOY-62, R-NINJADEPLOY-63, R-NINJADEPLOY-64
  */
 import { fileURLToPath } from 'node:url';
 import { start, startupMessage } from './start.ts';

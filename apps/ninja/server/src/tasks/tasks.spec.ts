@@ -40,7 +40,7 @@ const code = (promise: Promise<unknown>) =>
   );
 
 async function actionOf(taskId: number, type: 'task-open' | 'published' = 'task-open') {
-  return (await createPostgresActionStore(pool).add({ type, taskId })).id;
+  return (await createPostgresActionStore(pool).add({ type, taskId, origin: 'session' })).id;
 }
 
 const thread: ReplyResult = { kind: 'thread', found: true, text: 'the thread', ask: 'asks X' };

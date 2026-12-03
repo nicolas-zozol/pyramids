@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import type { Writable } from 'node:stream';
 import type { Pool } from 'pg';
 import type { ActionLoop } from '../actions/index.ts';
+import { registerAuth, type AuthMode } from '../auth/index.ts';
 import type { PlaceBook } from '../places/index.ts';
 import type { Reddit } from '../reddit/index.ts';
 import type { SiteBook } from '../sites/index.ts';
@@ -27,6 +28,8 @@ export interface ServerConfig {
   sites: SiteBook;
   styleExamples: StyleExamples;
   loop: ActionLoop;
+  /** The filter of every request; `disabled` only in development and in specs. */
+  auth: AuthMode;
   longPollTimeoutMs: number;
   /** GET /api/health asks it `SELECT 1`. */
   pool: Pool;
@@ -46,6 +49,7 @@ export function buildServer({
   sites,
   styleExamples,
   loop,
+  auth,
   longPollTimeoutMs,
   pool,
   uiDirectory,
@@ -55,6 +59,7 @@ export function buildServer({
     logController: new LogController({ disableRequestLogging: true }),
     logger: { level: 'info', stream: logStream },
   });
+  registerAuth(app, auth);
 
   app.removeContentTypeParser('text/plain');
 

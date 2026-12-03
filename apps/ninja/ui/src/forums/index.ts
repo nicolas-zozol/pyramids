@@ -9,6 +9,9 @@
  *
  * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
  * Requirements: R-REDDITRATIO-82
+ *
+ * Design: features/ninja-epic/ninja-deploy/ninja-deploy.design.md
+ * Requirements: R-NINJADEPLOY-123
  */
 export { ForumsTab, TaskBoard } from './ForumsTab.tsx';
 export type { TaskBoardProps } from './ForumsTab.tsx';

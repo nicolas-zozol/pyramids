@@ -24,7 +24,7 @@ afterAll(async () => {
 function newLoop() {
   return createActionLoop(createPostgresActionStore(pool));
 }
-const open = (url: string) => ({ type: 'open-url' as const, url });
+const open = (url: string) => ({ type: 'open-url' as const, url, origin: 'session' as const });
 
 // R-ACTIONLOOP-01
 describe('parseNewAction', () => {
@@ -97,8 +97,8 @@ describe('postgres store', () => {
   it('stores a reply action with its task, and a task-skip with its reason', async () => {
     const store = createPostgresActionStore(pool);
     const taskId = await insertTask(pool);
-    const opened = await store.add({ type: 'task-open', taskId });
-    const skipped = await store.add({ type: 'task-skip', taskId, reason: 'too-old' });
+    const opened = await store.add({ type: 'task-open', taskId, origin: 'session' });
+    const skipped = await store.add({ type: 'task-skip', taskId, reason: 'too-old', origin: 'api-token' });
     expect(opened).toMatchObject({ type: 'task-open', taskId });
     expect(opened).not.toHaveProperty('url');
     expect((await store.listAfter(0)).map((a) => a)).toEqual([opened, skipped]);
@@ -237,5 +237,36 @@ describe('parseNewAction, visit actions', () => {
     expect(parseNewAction({ type: 'thread-add', taskId: 3 })).toBeUndefined();
     expect(parseNewAction({ type: 'thread-ignore', taskId: 3, threadId: 0 })).toBeUndefined();
     expect(parseNewAction({ type: 'visit-done' })).toBeUndefined();
+  });
+});
+
+// R-NINJADEPLOY-121
+describe('the origin of an action', () => {
+  it('is stored and read back for each kind of action', async () => {
+    const store = createPostgresActionStore(pool);
+    const taskId = await insertTask(pool);
+    await store.add({ type: 'open-url', url: 'https://a.example', origin: 'api-token' });
+    await store.add({ type: 'task-open', taskId, origin: 'session' });
+    await store.add({ type: 'task-skip', taskId, reason: 'too-old', origin: 'api-token' });
+    expect((await store.listAfter(0)).map((a) => a.origin)).toEqual(['api-token', 'session', 'api-token']);
+  });
+
+  it('is never read from a request body', () => {
+    expect(parseNewAction({ type: 'open-url', url: 'https://a.example', origin: 'api-token' })).toEqual({
+      type: 'open-url',
+      url: 'https://a.example',
+    });
+  });
+
+  it('is `session` for a row inserted without naming it, as the previous tag does', async () => {
+    await pool.query("INSERT INTO action (type, url) VALUES ('open-url', 'https://old.example')");
+    const [action] = await createPostgresActionStore(pool).listAfter(0);
+    expect(action).toMatchObject({ url: 'https://old.example', origin: 'session' });
+  });
+
+  it('is refused by the table when it is neither value', async () => {
+    await expect(
+      pool.query("INSERT INTO action (type, url, origin) VALUES ('open-url', 'https://a.example', 'other')"),
+    ).rejects.toThrow();
   });
 });

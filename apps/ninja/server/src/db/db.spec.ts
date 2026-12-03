@@ -1,4 +1,4 @@
-import { copyFile, mkdtemp, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Pool } from 'pg';
@@ -101,6 +101,27 @@ describe('migrate', () => {
     await other.end();
     const { rows } = await pool.query('SELECT count(*)::int AS n FROM migration_probe');
     expect(rows[0].n).toBe(1);
+  });
+
+  // R-NINJADEPLOY-122
+  it('ignores an applied migration it does not know, as the previous tag meets a newer schema', async () => {
+    await pool.query("INSERT INTO schema_migration (name) VALUES ('9003_from_a_newer_tag')");
+    await expect(migrate(pool, MIGRATIONS_DIR)).resolves.toBeUndefined();
+  });
+
+  // R-NINJADEPLOY-122
+  it('keeps the migrations since 0006 additive', async () => {
+    const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql') && f >= '0006');
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const sql = await readFile(join(MIGRATIONS_DIR, file), 'utf8');
+      expect(sql, file).not.toMatch(/\bDROP\b|\bRENAME\b/i);
+      for (const column of sql.match(/ADD COLUMN[^,;]*/gi) ?? []) {
+        if (/NOT NULL/i.test(column)) {
+          expect(column, file).toMatch(/DEFAULT/i);
+        }
+      }
+    }
   });
 
   it('names the failing migration', async () => {

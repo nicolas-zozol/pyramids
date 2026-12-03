@@ -9,7 +9,7 @@
     "start": "node server/src/main.ts",
     "db:up": "docker compose -f docker-compose.yml up -d --wait",
     "db:down": "docker compose -f docker-compose.yml down",
-    "check:types": "tsc -p server && tsc -p ui",
+    "check:types": "tsc -p server && tsc -p ui && tsc -p deploy",
     "check:style": "node scripts/check-style.mjs",
     "test": "vitest run"
   },

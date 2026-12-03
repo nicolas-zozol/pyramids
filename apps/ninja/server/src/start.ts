@@ -70,6 +70,7 @@ export async function start(
       sites,
       styleExamples: createStyleExamples({ pool, tasks }),
       loop,
+      auth: config.auth,
       pool,
       longPollTimeoutMs: config.longPollTimeoutMs,
       uiDirectory: config.serveUi ? directories.ui : undefined,

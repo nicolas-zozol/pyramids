@@ -15,6 +15,9 @@
  *
  * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
  * Requirements: R-REDDITRATIO-41, R-REDDITRATIO-42
+ *
+ * Design: features/ninja-epic/ninja-deploy/ninja-deploy.design.md
+ * Requirements: R-NINJADEPLOY-121
  */
 export { createActionLoop } from './loop.ts';
 export { createPostgresActionStore } from './postgres-store.ts';
@@ -22,6 +25,7 @@ export { parseNewAction } from './parse.ts';
 export { SKIP_REASONS } from './types.ts';
 export type {
   Action,
+  ActionBody,
   ActionLoop,
   ActionStore,
   ModerationRemovalAction,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { reloadOnUnauthorized } from '../shell/index.ts';
 import { ApiError, createApi, type Api } from './api.ts';
 import { commandOf, errorText, isAnswered, keepAfterRead, neighbour, shortcutOf } from './logic.ts';
 import {
@@ -268,5 +269,5 @@ export function useForums(api: Api, platform: PlatformKind = 'forum', refreshKey
 
 /** The Api of the browser: the page's own fetch. */
 export function useBrowserApi(): Api {
-  return useMemo(() => createApi((input, init) => fetch(input, init)), []);
+  return useMemo(() => createApi(reloadOnUnauthorized((input, init) => fetch(input, init))), []);
 }

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error the script is plain JavaScript
-import { databaseUp } from './dev.mjs';
+import { databaseUp, serverEnvironment } from './dev.mjs';
 
 // R-NINJASKELETON-05
 describe('dev', () => {
@@ -21,5 +21,23 @@ describe('dev', () => {
     });
     expect(run.status).toBe(1);
     expect(run.stderr).toContain('Postgres could not start: docker compose up failed');
+  });
+});
+
+// R-NINJADEPLOY-65
+describe('serverEnvironment', () => {
+  it('disables the auth of the dev server', () => {
+    expect(serverEnvironment({}).AUTH_DISABLED).toBe('true');
+  });
+
+  it('keeps an AUTH_DISABLED the environment already sets', () => {
+    expect(serverEnvironment({ AUTH_DISABLED: 'false' }).AUTH_DISABLED).toBe('false');
+  });
+
+  it('keeps the port of the dev server and a given database', () => {
+    expect(serverEnvironment({ DATABASE_URL: 'postgres://x' })).toMatchObject({
+      PORT: '8081',
+      DATABASE_URL: 'postgres://x',
+    });
   });
 });

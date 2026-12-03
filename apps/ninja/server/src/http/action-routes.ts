@@ -47,11 +47,12 @@ export const actionRoutes: FastifyPluginAsync<ActionRoutesOptions> = async (
   });
 
   app.post('/api/actions', async (request, reply) => {
-    const action = parseNewAction(request.body);
-    if (action === undefined) {
+    const body = parseNewAction(request.body);
+    if (body === undefined) {
       const invalid = (request.body as { type?: unknown } | null)?.type === 'moderation-removal';
       return reply.code(400).send({ error: invalid ? 'invalid-action' : 'bad-request' });
     }
+    const action = { ...body, origin: request.credential };
     try {
       if (action.type === 'moderation-removal') {
         const view = await places.view(action.placeId);

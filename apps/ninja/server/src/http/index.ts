@@ -15,6 +15,9 @@
  *
  * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
  * Requirements: R-REDDITRATIO-24, R-REDDITRATIO-41, R-REDDITRATIO-45, R-REDDITRATIO-61
+ *
+ * Design: features/ninja-epic/ninja-deploy/ninja-deploy.design.md
+ * Requirements: R-NINJADEPLOY-81, R-NINJADEPLOY-121
  */
 export { buildServer } from './server.ts';
 export type { ServerConfig } from './server.ts';

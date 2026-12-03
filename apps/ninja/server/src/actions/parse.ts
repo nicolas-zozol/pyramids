@@ -1,10 +1,10 @@
 import { isHttpUrl } from '../http-url.ts';
-import { SKIP_REASONS, type ModerationRemovalAction, type NewAction, type SkipReason } from './types.ts';
+import { SKIP_REASONS, type ActionBody, type ModerationRemovalAction, type SkipReason } from './types.ts';
 
 const REPLY_TYPES = ['task-open', 'draft-request', 'published', 'visit-done'] as const;
 
-/** The NewAction held by a request body, or undefined when the body is not a valid action. */
-export function parseNewAction(body: unknown): NewAction | undefined {
+/** The action held by a request body, without origin, or undefined when the body is not a valid action. */
+export function parseNewAction(body: unknown): ActionBody | undefined {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return undefined;
   }

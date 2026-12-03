@@ -7,6 +7,7 @@ export default defineConfig({
       'server/src/**/*.spec.ts',
       'ui/src/**/*.spec.{ts,tsx}',
       'scripts/**/*.spec.ts',
+      'deploy/**/*.spec.ts',
     ],
     environment: 'node',
     fileParallelism: false,

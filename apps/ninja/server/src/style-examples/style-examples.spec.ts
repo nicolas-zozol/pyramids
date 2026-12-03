@@ -32,7 +32,7 @@ async function publishedTask(n: number, text: string): Promise<number> {
     siteId: 's',
     placeKey: 'forum.example/f',
   });
-  const actionId = (await createPostgresActionStore(pool).add({ type: 'task-open', taskId: view.task.id })).id;
+  const actionId = (await createPostgresActionStore(pool).add({ type: 'task-open', taskId: view.task.id, origin: 'session' })).id;
   await tasks.results.deposit(view.task.id, actionId, { kind: 'draft', text });
   await tasks.results.deposit(view.task.id, actionId, { kind: 'published', found: true, text });
   return view.task.id;

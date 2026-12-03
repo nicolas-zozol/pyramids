@@ -1,3 +1,5 @@
+import type { Credential } from '../auth/index.ts';
+
 export type SkipReason =
   | 'too-old'
   | 'answered'
@@ -35,7 +37,10 @@ export interface ModerationRemovalAction {
   until?: string;
 }
 
-export type NewAction = { type: 'open-url'; url: string } | ReplyAction | ModerationRemovalAction;
+/** What a request body holds once validated: no origin, the route sets it. */
+export type ActionBody = { type: 'open-url'; url: string } | ReplyAction | ModerationRemovalAction;
+
+export type NewAction = ActionBody & { origin: Credential };
 
 export type Action = NewAction & { id: number; createdAt: string };
 
