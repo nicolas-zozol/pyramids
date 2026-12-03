@@ -59,7 +59,7 @@ Cette story porte la tâche minimale « répondre à un fil » (type `reply`) et
 
 ### HTTP API of app `ninja` — modified
 
-Résultats déposés par Claude Code sur `POST /api/tasks/{id}/results`, trois sortes ; l'UI lit la tâche et dépose ses actions sur `POST /api/actions` (contrat de `ninja-skeleton`). Type de tâche : `reply` ; actions en kebab-case, cohérentes avec `source-visit` : `reply-published` (« j'ai publié ») et le passage avec raison. Les noms de routes sont alignés par designman.
+Résultats déposés par Claude Code sur `POST /api/tasks/{id}/results`, trois sortes ; l'UI lit la tâche et dépose ses actions sur `POST /api/actions` (contrat de `ninja-skeleton`). Type de tâche : `reply` ; actions en kebab-case, cohérentes avec `source-visit` : `published` (« j'ai publié ») et le passage avec raison. Les noms de routes sont alignés par designman.
 
 ```ts
 type ThreadRead = { kind: 'thread'; text: string; ask: string; rules?: PlaceRules }
