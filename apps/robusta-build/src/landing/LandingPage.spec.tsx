@@ -1,6 +1,6 @@
 import type { NotePost, TextRun } from '@robusta/pyramids-design-system';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Footer, Header } from '../chrome/index.ts';
+import { Footer, Header, MATH_URL } from '../chrome/index.ts';
 import {
   presentationMascotSrc,
   rooftopShotSrcs,
@@ -512,6 +512,7 @@ describe('every link of the three landing pages', () => {
         MASALA_VIDEO,
         rooftopOf(locale),
         masalaOf(locale),
+        MATH_URL,
         ...built,
       ];
 

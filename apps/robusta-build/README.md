@@ -142,7 +142,7 @@ An article page ends on its Related articles, `findRelated(article, 3)`: publish
 
 ### Sitemap and robots.txt
 
-`scripts/emit-site-files.mjs` runs after `vite build`, which empties `dist/client`, and writes `dist/client/sitemap.xml` and `dist/client/robots.txt`. The sitemap lists the indexable pages, landing pages first, then the content URLs: 33 entries, 3 landing pages, 13 listing pages and 17 articles. An article's `lastmod` is its `updated`, its `date` otherwise; a landing or roll page takes the most recent of the articles it lists, and a page listing none, `/es`, has no `lastmod`. `robots.txt` allows everything and names the sitemap.
+`scripts/emit-site-files.mjs` runs after `vite build`, which empties `dist/client`, and writes `dist/client/sitemap.xml` and `dist/client/robots.txt`. The sitemap lists the indexable pages, landing pages first, then the content URLs: 33 entries, 3 landing pages, 13 listing pages and 17 articles. An article's `lastmod` is its `updated`, its `date` otherwise; a landing or roll page takes the most recent of the articles it lists, and a page listing none, `/es`, has no `lastmod`. `robots.txt` allows everything and names the sitemap, then the one of the math site, `/math/symetries/sitemap.xml`.
 
 ### The SEO audit
 
@@ -150,7 +150,7 @@ An article page ends on its Related articles, `findRelated(article, 3)`: publish
 
 - a title or a description missing, or shared with another page of the same `<html lang>`
 - a canonical URL absent from the sitemap, or a sitemap entry no built page declares canonical
-- an internal `href` that leads to no built page and no file of `dist/client`
+- an internal `href` that leads to no built page and no file of `dist/client`, except under `/math/`, which `netlify.toml` relays to the math site (`PROXIED_PATHS`)
 - an `alternate` that leads to a page not built, or whose page does not link back
 - a page without exactly one `<h1>`
 - a `robots` other than `robotsOf` applied to the presence of a canonical link
