@@ -1,8 +1,10 @@
 ---
-lastUpdate: '2026-12-03'
+lastUpdate: '2026-12-04'
 feature: reddit-ratio
 infix: REDDITRATIO
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-04'
+commit: '0217540'
 dependsOn: forum-reply
 reintegration: '2026-12-03'
 ---
@@ -15,27 +17,37 @@ En tant qu'éditeur qui contribue sur Reddit, je veux que Ninja compte mes contr
 
 ## Context & goal
 
-`forum-reply` pose le parcours de réponse, les règles de lien par lieu et les compteurs de compte. Reddit y ajoute une règle propre : un lien pour 15 contributions sans lien dans le même subreddit, plus les règles du subreddit (autopromotion, karma minimum, flair). Ici, la règle et ses effets sur le brouillon, les compteurs et la file.
+Reddit ajoute aux règles de lien de `forum-reply` un lien pour 15 contributions sans lien dans le même subreddit, plus les règles du subreddit (autopromotion, karma minimum). Un commentaire retiré par la modération met le subreddit en pause jusqu'à une date, et l'en-tête du compte (âge, karma, shadowban) informe Nicolas de la santé du compte. Le ratio et la pause sont dérivés à la lecture, jamais stockés.
 
-Un commentaire retiré par la modération est un signal fort : le subreddit sort de la file jusqu'à une date. L'en-tête du compte Reddit (âge, karma, contrôle du shadowban) garde Nicolas informé de la santé du compte.
+## Delivered
 
-Le prototype (canvas « Ninja », planche Reddit) donne l'interface ; ses données sont fictives. Les actions dans Chrome (lire le karma, le flair, le shadowban hors connexion, repérer un retrait) ne se testent pas par un agent : voir Contrôle manuel.
+### Requirements
 
-## Règle du ratio et de la pause
+- R-REDDITRATIO-01 : Le ratio d'un lieu `reddit` est le nombre de `PlacePublication` sans lien après la dernière avec lien, plafonné à 15 ; calculé à chaque lecture depuis `PublicationLog`, jamais stocké ni corrigé à la main. Un subreddit sans publication est à 0.
+- R-REDDITRATIO-02 : Une publication avec lien (une adresse http ou https dans la dernière version trouvée, règle de `forum-reply`) remet le ratio à 0, quel que soit son niveau.
+- R-REDDITRATIO-03 : Une tâche compte au plus une publication : une version introuvable n'en donne aucune, une version reconfirmée remplace celle de la tâche à sa place dans l'ordre, et le ratio se recalcule sur elle.
+- R-REDDITRATIO-04 : Un retrait signalé ne change pas le ratio ; une publication pendant une pause est comptée.
+- R-REDDITRATIO-05 : `required` vaut 15, constante du serveur renvoyée par l'API ; l'UI ne la recode pas.
+- R-REDDITRATIO-21 : Sur un lieu `reddit`, la règle du seuil de messages de `forum-reply` ne s'applique pas ; `allowed` est vrai si et seulement si `blocks` est vide, et `reason` est le premier de `blocks`.
+- R-REDDITRATIO-22 : `blocks` contient, dans cet ordre : `ratio-below-required`, `rules-unread`, `self-promotion-forbidden`, `karma-below-minimum`, `karma-unknown` (une règle inconnue n'étant pas une permission).
+- R-REDDITRATIO-23 : Libellés des `blocks` dans l'UI : « sans lien aujourd'hui », « règles non lues », « autopromotion interdite », « karma minimum non atteint », « karma du compte inconnu ».
+- R-REDDITRATIO-24 : `GET /api/places/{id}`, la vue de tâche et `GET /api/reddit/subreddits` rendent le verdict de `PlaceBook.view`, donc de la même `VerdictRule` : un seul calcul.
+- R-REDDITRATIO-25 : `brokeVerdict` (`forum-reply`) se calcule sur un lieu `reddit` avec le verdict d'avant la publication : un lien publié sous 15 sur 15 l'enfreint.
+- R-REDDITRATIO-26 : Une clé de lieu inconnue que `threadKey` normalise en `reddit.com/r/<nom>` crée un lieu `reddit` sans règle ; l'UI l'affiche `r/<nom>` ; le lien final porte `utm_medium=reddit` et `utm_source=reddit.com/r/<nom>`.
+- R-REDDITRATIO-41 : `moderation-removal` n'est accepté que sur un lieu `reddit`, avec une date de retrait au plus aujourd'hui et une raison non vide.
+- R-REDDITRATIO-42 : La date de reprise vaut par défaut la date du retrait plus 14 jours ; une date de reprise avant aujourd'hui est refusée, qu'elle soit saisie ou calculée.
+- R-REDDITRATIO-43 : Un lieu est en pause au jour J si un de ses retraits a une date de reprise après J. `Pause.until` est la plus lointaine de ces dates ; `reason` et `removedOn` sont ceux du retrait le plus récent.
+- R-REDDITRATIO-44 : La file exclut les tâches ouvertes d'un lieu en pause ; elles y reviennent le jour de la reprise. Passer une tâche reste possible pendant la pause, et une tâche passée ne revient pas.
+- R-REDDITRATIO-45 : `POST /api/tasks` sur un lieu en pause répond 409 avec la date de reprise.
+- R-REDDITRATIO-61 : Un seul compte Reddit. `POST /api/reddit/account` valide `username`, `ageDays` et karma ; il remplace nom, âge et karma, et un `shadowban` absent garde le contrôle précédent.
+- R-REDDITRATIO-62 : Trois états du contrôle shadowban : `null` jamais contrôlé, `visibleLoggedOut: true` réussi, `false` détecté. Un shadowban détecté ne change ni la file ni le verdict.
+- R-REDDITRATIO-63 : Le dépôt de l'en-tête suit une routine du README de Claude Code, sans type d'action nouveau : première tâche Reddit du jour, lecture de l'âge et du karma, contrôle du shadowban quand le dernier date de plus de 7 jours.
+- R-REDDITRATIO-81 : L'en-tête de l'onglet Reddit reprend le prototype : âge, karma, trois états du shadowban, compte inconnu (404) signalé.
+- R-REDDITRATIO-82 : La tâche d'un subreddit montre la jauge de `required` segments, le texte du prototype, l'étiquette « lien possible », « sans lien aujourd'hui » ou « sans lien », et une ligne par élément de `blocks`.
+- R-REDDITRATIO-83 : La section « En pause » liste chaque subreddit en pause : `r/<nom>`, raison, « reprise possible le <date> ».
+- R-REDDITRATIO-84 : Sous « En pause », un bouton « signaler un retrait » ouvre un formulaire (subreddit, date du retrait, raison, date de reprise préremplie à 14 jours) qui poste `moderation-removal` ; une erreur 400 s'affiche sur le champ en cause.
 
-- Le ratio d'un subreddit est le nombre de contributions publiées sans lien depuis le dernier lien posé dans ce subreddit, plafonné à 15. `required: 15` est une constante renvoyée par l'API.
-- Une contribution publiée sans lien ajoute 1 ; une publiée avec lien remet le ratio à 0, même sous 15. Le décompte se fait sur la confirmation « j'ai publié » de `forum-reply`, une seule fois par commentaire.
-- Le décompte ne compte que les publications confirmées dans Ninja : il sous-estime le réel, ce qui est le sens prudent. Un subreddit jamais visité démarre à 0 sur 15.
-- Le lien n'est possible qu'à 15 sur 15 et si les règles du subreddit le permettent (autopromotion non interdite, karma minimum atteint, comparé au karma de commentaires total de l'en-tête). Sous 15, le brouillon est sans lien et la tâche affiche « sans lien aujourd'hui », avec la jauge et le nombre de contributions restantes. Des règles non lues bloquent aussi le lien (« règles non lues »).
-- Le verdict de lien est calculé par le serveur. Le subreddit est un lieu de `forum-reply` : son verdict passe par la route des lieux, l'écran Reddit lit le même calcul.
-- La pause : Nicolas signale qu'un commentaire a été retiré par la modération. Le subreddit passe en pause jusqu'à une date de reprise, sans nouvelle tâche proposée ; la raison et la date restent visibles dans « En pause ».
-- Durée par défaut : 14 jours à compter du retrait, modifiable par Nicolas à la main. Une date de reprise dans le passé est refusée.
-- Un second retrait pendant la pause garde la date de reprise la plus lointaine et ajoute la raison la plus récente.
-- Les tâches ouvertes d'un subreddit en pause sont masquées, non supprimées : elles reviennent à la reprise, sauf celles que Nicolas a passées entre-temps.
-- Un retrait signalé ne change pas le ratio : la contribution a été comptée à sa publication.
-- En-tête du compte Reddit : âge du compte, karma (posts, commentaires), dernier contrôle du shadowban. Un shadowban détecté s'affiche en alerte mais ne coupe pas la file : Nicolas décide.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-REDDITRATIO-1 : Given un subreddit au ratio 9 sur 15, When Nicolas confirme un commentaire publié sans lien, Then le ratio passe à 10 sur 15 et le brouillon de la tâche suivante dans ce subreddit reste sans lien
 - AC-REDDITRATIO-2 : Given un subreddit à 15 sur 15 dont les règles permettent le lien, When Claude prépare un brouillon, Then la tâche annonce « lien possible » et le brouillon peut porter la page cible avec UTM
@@ -47,7 +59,7 @@ Le prototype (canvas « Ninja », planche Reddit) donne l'interface ; ses donné
 
 ## Contrôle manuel
 
-Pour Nicolas, hors de portée d'un agent automatisé : dans Claude in Chrome, Claude lit le karma et l'âge du compte, le flair et les règles d'un subreddit, contrôle le shadowban hors connexion, et repère un commentaire retiré. Le serveur et l'interface (ratio, pause, en-tête, effets sur la file et le brouillon) se testent sans navigateur piloté.
+Pour Nicolas, hors de portée d'un agent automatisé : dans Claude in Chrome, Claude lit le karma et l'âge du compte, le flair et les règles d'un subreddit, contrôle le shadowban hors connexion, et repère un commentaire retiré ; la correspondance visuelle avec la planche Reddit du canvas. Le serveur et l'interface se testent sans navigateur piloté (486 tests verts sur un Postgres de test).
 
 ## Boundaries
 
@@ -61,17 +73,21 @@ Pour Nicolas, hors de portée d'un agent automatisé : dans Claude in Chrome, Cl
 
 Routes ajoutées à celles de `forum-reply`, mêmes règles d'auth. Aucune API Reddit n'est appelée par le serveur.
 
-- `GET /api/places/{id}` (`forum-reply`) : pour un subreddit, le verdict de lien applique la règle 1/15 ; c'est la seule porte du verdict
-- `GET /api/reddit/account` : en-tête du compte, `{ ageDays, karma: { posts, comments }, shadowban: { checkedAt, visibleLoggedOut } | null }` ; `null` (absent) se distingue d'un contrôle positif
+- `GET /api/places/{id}` (`forum-reply`) : pour un subreddit, le verdict de lien applique la règle 1/15 ; seule porte du verdict
+- `GET /api/reddit/account` : en-tête du compte, `{ username, ageDays, karma: { posts, comments }, shadowban: { checkedAt, visibleLoggedOut } | null, updatedAt }` ; 404 `reddit-account-unknown` avant le premier dépôt
 - `POST /api/reddit/account` : Claude Code dépose l'âge, le karma et le résultat du contrôle shadowban
-- `GET /api/reddit/subreddits` : liste de l'écran Reddit, ratio `{ count, required: 15 }`, règles, pause `{ reason, until } | null` par subreddit, lue sur le même calcul que le verdict
-- `POST /api/actions` : nouveau type `moderation-removal` (subreddit, date du retrait, raison libre, date de reprise facultative, 14 jours par défaut) qui déclenche la pause ; le type `published` de `forum-reply` met à jour le ratio
+- `GET /api/reddit/subreddits` : liste de l'écran Reddit, ratio `{ count, required: 15 }`, règles, pause `{ until, reason, removedOn } | null`, lue sur le même calcul que le verdict
+- `POST /api/actions` : type `moderation-removal` (`placeId`, `removedOn`, `reason`, `until` facultatif, 14 jours par défaut) qui déclenche la pause ; le type `published` de `forum-reply` met à jour le ratio
+
+## Decisions
+
+- 2026-12-04 — Le contrat de `moderation-removal` désigne le subreddit par `placeId`, non par son nom. Why: le lieu est l'identifiant de `forum-reply`, et la route le résout par `PlaceBook.view`.
 
 ## Documentation updates
 
-- change la règle du ratio 1/15 et de la pause dans `apps/ninja/ninja.archi.md` — why: règle propre à Reddit, absente des règles de lien des forums
-- create la règle métier du ratio Reddit dans `business-rules.md` — why: règle durable à numéroter
-- change les routes Reddit dans `apps/ninja/README.md` — why: contrat HTTP pour Claude Code
+- changed la règle du ratio 1/15, de la pause, des routes Reddit, de la routine de Claude Code et du contrôle manuel in `apps/ninja/README.md`
+- created BR-NINJA-4, le ratio Reddit et la pause, in `business-rules.md`
+- change la règle du ratio 1/15 et de la pause dans `apps/ninja/ninja.archi.md` — why: règle propre à Reddit ; le fichier n'existe pas, docman n'écrit pas d'archi, reste dû
 
 ## Dependencies
 

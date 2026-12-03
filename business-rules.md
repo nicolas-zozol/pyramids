@@ -33,3 +33,4 @@ robusta.build est un des sites de la base Pyramids.
 - BR-NINJA-1 — Un message ne porte un lien que si le compte a atteint le seuil de messages du lieu. Sans seuil connu, le lien est interdit.
 - BR-NINJA-2 — Le verdict de lien conseille et alerte, il ne verrouille rien ; la version publiée fait foi pour les compteurs du compte.
 - BR-NINJA-3 — Nicolas publie lui-même ; Ninja ne publie jamais un message.
+- BR-NINJA-4 — Sur Reddit, un lien ne part qu'après 15 contributions sans lien dans le subreddit ; un retrait par la modération met le subreddit en pause jusqu'à sa date de reprise, 14 jours par défaut.

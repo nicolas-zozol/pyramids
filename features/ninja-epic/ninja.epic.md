@@ -90,6 +90,7 @@ Seule porte de l'app pour l'UI et pour Claude Code. Les routes se précisent dan
 - 2026-12-03 — `ninja-skeleton` : app `apps/ninja` avec packages `ui` et `server`, Postgres en docker-compose, Dockerfile, 127 tests verts, commit 3dbd69b. La QA manuelle AC-NINJASKELETON-1, AC-NINJASKELETON-4 et le cas Docker arrêté de AC-NINJASKELETON-7 reste à Nicolas (D27).
 - 2026-12-03 — `forum-reply` : répondre à un fil de forum avec verdict de lien, brouillon, diff de la version publiée et exemples de style, 330 tests verts sur un Postgres de test, commit 8d2621b. `server/seed.json` est livré vide.
 - 2026-12-04 — `source-visit` : visiter une source selon sa cadence, les fils repérés déposés par Claude Code (kind `spotted`) deviennent des tâches de réponse, 410 tests verts sur un Postgres de test, commit 80aa6b3. `server/seed.json` a `sources: []`.
+- 2026-12-04 — `reddit-ratio` : ratio Reddit 1/15, pause d'un subreddit après un retrait de modération et en-tête du compte Reddit, 486 tests verts sur un Postgres de test, commit 0217540.
 
 ## À faire
 
@@ -98,7 +99,7 @@ Seule porte de l'app pour l'UI et pour Claude Code. Les routes se précisent dan
 - QA manuelle de Nicolas : `forum-reply`, les parties Claude in Chrome (lire un fil, ⌃O, relire la version publiée), la copie dans le presse-papiers et les raccourcis Ctrl, le parcours de l'UI dans un vrai navigateur
 - QA manuelle de Nicolas : `source-visit`, Claude in Chrome (ouvrir les rubriques, lire les fils des 7 derniers jours d'un forum réel), réveil de Claude Code sur « lancer la visite », préchargement de la tâche suivante, UI dans un vrai navigateur
 - Nicolas écrit les sites de `server/seed.json`, livré vide par `forum-reply`, et ses sources (`sources: []` dans `source-visit`)
-- story à écrire : `reddit-ratio` — Reddit : ratio 1/15, pause après modération ; après `forum-reply`
+- QA manuelle de Nicolas : `reddit-ratio`, Claude in Chrome (karma, règles, contrôle du shadowban, repérage d'un retrait) et la conformité visuelle avec la planche Reddit du canvas
 - story à écrire : `ninja-deploy` — déploiement sur l'infra Robusta avec auth ; après `ninja-skeleton`
 - story à écrire : `x-queue` — file X, après sa conception dans Claude Design ; après `forum-reply`
 

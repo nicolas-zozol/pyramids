@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-03'
 feature: reddit-ratio
 infix: REDDITRATIO
-status: APPROVED
-statusDate: '2026-12-03'
+status: IMPLEMENTED
+statusDate: '2026-12-04'
+commit: '0217540'
 sources: '[story](reddit-ratio.story.md), [brainstorm](reddit-ratio.brainstorm.md), [epic](../ninja.epic.md), [design forum-reply](../forum-reply/forum-reply.design.md)'
 ---
 
