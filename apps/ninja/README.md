@@ -1,5 +1,7 @@
 # @robusta/ninja
 
+**Last updated:** 2026-12-03
+
 Serveur d'actions de Ninja : Claude Code attend les actions `open-url` par long-poll, l'UI les dépose, Claude Code y renvoie ses résultats. Fastify 5, stockage en mémoire, écoute sur `127.0.0.1` seulement, sans auth. Design : `features/ninja-epic/action-loop-spike/action-loop-spike.design.md`.
 
 ## Commandes
@@ -33,4 +35,12 @@ while :; do
 done
 ```
 
-Le délai de la QA se lit dans les données : `createdAt` du premier résultat moins `createdAt` de l'action.
+## Vérification manuelle (AC-ACTIONLOOP-7)
+
+Non automatisée : Claude Code se réveille sur une action déposée, et Chrome ouvre l'URL. Points à noter pendant le test :
+
+- réveil de Claude Code sur l'action, sans écrire dans sa session ;
+- autorisation par site demandée par Claude in Chrome, qui rendrait la boucle non surveillée ;
+- délai entre le dépôt de l'action et le premier résultat (`createdAt` des deux).
+
+Verdict : à consigner.

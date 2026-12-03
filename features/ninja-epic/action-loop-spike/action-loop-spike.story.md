@@ -2,7 +2,9 @@
 lastUpdate: '2026-12-03'
 feature: action-loop-spike
 infix: ACTIONLOOP
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-03'
+commit: 'b3d5e4b'
 reintegration: '2026-12-03'
 ---
 
@@ -14,11 +16,9 @@ En tant qu'éditeur qui veut qu'un site me conduise sur un fil avec Claude, je v
 
 ## Contexte & objectif
 
-Toute la valeur de Ninja repose sur Claude Code qui se réveille sur un `curl` en long-poll et pilote Chrome avec Claude in Chrome. Si cela échoue, le reste de l'epic change (décision structurante du 2026-12-03). Ce spike prouve la boucle seule : un serveur Fastify minimal, une action `open-url`, Claude Code qui se réveille et ouvre l'URL. C'est une expérience jetable, pas une première version du produit.
+Toute la valeur de Ninja repose sur Claude Code qui se réveille sur un `curl` en long-poll et pilote Chrome. Le spike prouve la boucle seule : un serveur Fastify minimal dans `apps/ninja`, des actions `open-url` en mémoire, sur `127.0.0.1`, sans UI, Postgres ni auth. C'est une expérience jetable, que `ninja-skeleton` déplace ensuite sous `server`.
 
-Le spike vit à plat dans `apps/ninja` (un `package.json` `@robusta/ninja` calqué sur `apps/api`, Fastify 5, vitest) ; `ninja-skeleton` le déplace ensuite sous `server`. Il reste minimal : pas d'UI, pas de Postgres (les actions vivent en mémoire), pas de Dockerfile, pas d'auth, usage local seulement. Le serveur écoute sur `127.0.0.1`, port et échéance du long-poll par configuration. Le squelette est la story `ninja-skeleton`, l'auth `ninja-deploy`.
-
-Ce qu'un agent automatisé ne peut pas tester (une vraie session Chrome, un vrai réveil de Claude Code) est la QA manuelle de Nicolas, ci-dessous. Le côté serveur et le contrat du long-poll se testent automatiquement, avec une échéance courte en test.
+Le côté serveur est livré et testé (53 tests verts). La QA manuelle de Nicolas (AC-ACTIONLOOP-7) reste à faire.
 
 ## QA manuelle (Nicolas)
 
@@ -28,9 +28,26 @@ Ce qu'un agent automatisé ne peut pas tester (une vraie session Chrome, un vrai
 - Boucle : après le réveil, Claude Code relance la boucle avec le dernier identifiant reçu ; une seconde action le réveille de la même façon, sans perte ni doublon. Une action déposée pendant que Claude Code agit dans Chrome est rendue aussitôt à la relance (AC-ACTIONLOOP-2).
 - Retour : Claude Code poste un résultat en REST et le serveur le garde ; Nicolas le relit par `GET /api/tasks/{id}/results`.
 
-## Acceptance Criteria
+## Delivered
 
-Testés automatiquement (serveur) :
+### Requirements
+
+- R-ACTIONLOOP-01 : `POST /api/actions` enregistre une action `open-url` dont l'`url` se lit par `new URL` avec le protocole `http:` ou `https:`, et répond 201 avec l'`Action` ; tout autre corps répond 400 et n'enregistre rien.
+- R-ACTIONLOOP-02 : chaque action reçoit un `id` entier à partir de 1, strictement croissant dans l'ordre d'enregistrement, et un `createdAt` ISO 8601 en UTC ; l'`url` est gardée telle que reçue, les champs en trop ignorés.
+- R-ACTIONLOOP-21 : `GET /api/actions` exige un `after` fait de chiffres décimaux, entier sûr ; sinon 400.
+- R-ACTIONLOOP-22 : s'il existe des actions d'`id` supérieur à `after`, la réponse est immédiate et les liste toutes, par `id` croissant.
+- R-ACTIONLOOP-23 : sinon la requête attend ; une publication réveille toutes les attentes ouvertes, chacune répond avec les actions au-delà de son `after`, et aucune publication n'est perdue entre la lecture et la mise en attente.
+- R-ACTIONLOOP-24 : à l'échéance, la réponse est 200 avec le corps exact `{"actions":[]}`.
+- R-ACTIONLOOP-25 : un client qui se déconnecte pendant l'attente libère son attente et son minuteur, sans perdre d'action pour le client suivant.
+- R-ACTIONLOOP-26 : la fermeture du serveur répond `{"actions":[]}` à chaque attente ouverte.
+- R-ACTIONLOOP-41 : `POST /api/tasks/{id}/results` garde toute valeur JSON rattachée à l'action `id` et répond 201 avec l'`ActionResult` ; 404 si `id` n'est l'identifiant d'aucune action.
+- R-ACTIONLOOP-42 : `GET /api/tasks/{id}/results` rend les résultats de l'action dans l'ordre de dépôt, `[]` s'il n'y en a aucun ; 404 si `id` n'est l'identifiant d'aucune action.
+- R-ACTIONLOOP-61 : le serveur écoute sur `127.0.0.1`, jamais sur une autre adresse ; le port et l'échéance se lisent dans `PORT` (8080) et `LONG_POLL_TIMEOUT_MS` (25000).
+- R-ACTIONLOOP-62 : une variable refusée arrête le démarrage avec le code 1 et une ligne sur stderr qui nomme la variable, sans sa valeur.
+- R-ACTIONLOOP-63 : une route `/api/*` inconnue répond 404 `{ "error": "not-found" }`.
+- R-ACTIONLOOP-64 : le stockage n'est atteint que par `ActionStore` ; `http` ne connaît que `ActionLoop`.
+
+### Acceptance Criteria
 
 - AC-ACTIONLOOP-1 : Given aucune action au-delà de `after`, When un client appelle `GET /api/actions?after=<id>`, Then la requête reste ouverte, et dès qu'une action est déposée par `POST /api/actions` elle répond avec cette action
 - AC-ACTIONLOOP-2 : Given des actions d'identifiant supérieur à `after` déjà déposées, When un client appelle `GET /api/actions?after=<id>`, Then la réponse est immédiate et liste, dans l'ordre, exactement ces actions, jamais celles d'identifiant inférieur ou égal ; `after=0` rend tout l'historique
@@ -38,9 +55,6 @@ Testés automatiquement (serveur) :
 - AC-ACTIONLOOP-4 : Given aucune action n'arrive avant l'échéance du long-poll (25 secondes par défaut, réglable par configuration), When l'échéance est atteinte, Then la requête se termine par une réponse vide valide, que le client relance avec le même `after`
 - AC-ACTIONLOOP-5 : Given Claude Code qui a déposé un ou plusieurs résultats par `POST /api/tasks/{id}/results`, When on les relit par `GET /api/tasks/{id}/results`, Then ils sont là, rattachés à leur action et rendus dans l'ordre de dépôt
 - AC-ACTIONLOOP-6 : Given les cas limites, When ils sont rejoués, Then deux clients en attente reçoivent la même action ; deux actions déposées dans le même instant reçoivent deux identifiants distincts et sortent dans l'ordre ; un client qui se déconnecte pendant l'attente ne perd aucune action et ne laisse aucune attente orpheline ; un `after` absent ou non numérique est refusé ; un `after` supérieur au dernier identifiant (serveur redémarré, identifiants repartis de 1) attend sans erreur, et le README dit de repartir de `after=0`
-
-Testé à la main :
-
 - AC-ACTIONLOOP-7 : Given Claude Code qui garde la boucle `curl` en arrière-plan, When Nicolas dépose une action `open-url`, Then Claude Code se réveille et ouvre l'URL dans Chrome, puis se remet en attente ; une échéance à vide ne le réveille pas (QA manuelle ci-dessus)
 
 ## Boundaries
@@ -68,11 +82,11 @@ type ActionResult = { actionId: number; body: unknown; createdAt: string }
 
 Dans l'app, une couture interne qui sert le squelette : le stockage en mémoire derrière une interface `ActionStore`, que `ninja-skeleton` remplace par Postgres. Elle est interne : seule l'API HTTP est publique.
 
+## Decisions
+
+- 2026-12-03 — AC-ACTIONLOOP-7 reste une QA manuelle de Nicolas, soumise sans verdict. Why: une vraie session Chrome et un vrai réveil de Claude Code ne se testent pas automatiquement.
+
 ## Documentation updates
 
-- create `apps/ninja/README.md` — why: expliquer comment lancer le spike, la boucle shell du `curl` de Claude Code, le départ à `after=0` après un redémarrage, et consigner le verdict de Nicolas avec les risques observés (réveil de Claude Code, autorisation par site de Claude in Chrome, délai)
-- create `apps/ninja/ninja.archi.md` — why: première description de l'app et de sa boucle d'actions
-
-## Dependencies
-
-Aucune dépendance. Le spike précède `ninja-skeleton`.
+- changed `apps/ninja/README.md` : commandes, variables, routes, boucle shell, départ à `after=0`, section de vérification manuelle d'AC-ACTIONLOOP-7 (verdict à consigner)
+- create `apps/ninja/ninja.archi.md` — why: première description de l'app et de sa boucle d'actions (docman n'écrit pas les archi)

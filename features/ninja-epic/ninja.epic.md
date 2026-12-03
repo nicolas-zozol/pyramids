@@ -86,11 +86,11 @@ Seule porte de l'app pour l'UI et pour Claude Code. Les routes se précisent dan
 
 ## Fait
 
-Rien de livré.
+- 2026-12-03 — `action-loop-spike` : serveur minimal avec la boucle d'actions en long-poll, côté serveur livré et testé (53 tests verts), commit b3d5e4b. Le réveil réel de Claude Code et Chrome (AC-ACTIONLOOP-7) reste une QA manuelle de Nicolas.
 
 ## À faire
 
-- story à écrire : `action-loop-spike` — spike avant toute interface : la boucle de long-poll entre un serveur minimal et Claude Code, Claude Code qui se réveille et ouvre une URL dans Chrome
+- QA manuelle de Nicolas : AC-ACTIONLOOP-7 de `action-loop-spike`, Claude Code se réveille sur le long-poll et ouvre une URL dans Chrome ; à passer avant `ninja-skeleton`, dont tout le reste dépend
 - story à écrire : `ninja-skeleton` — `apps/ninja`, packages `ui` et `server`, développement local avec Postgres en docker-compose, Dockerfile ; après `action-loop-spike`
 - story à écrire : `forum-reply` — répondre à un fil de forum : règles de lien, brouillon, confirmation de publication, diff, exemple de style ; après `ninja-skeleton`
 - story à écrire : `source-visit` — visiter une source, les fils trouvés deviennent des tâches ; après `forum-reply`

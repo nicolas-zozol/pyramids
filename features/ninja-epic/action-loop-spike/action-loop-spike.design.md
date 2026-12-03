@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-03'
 feature: action-loop-spike
 infix: ACTIONLOOP
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-03'
+commit: 'b3d5e4b'
 sources: './action-loop-spike.story.md, ./action-loop-spike.brainstorm.md, ../ninja.epic.md, ../ninja-skeleton/ninja-skeleton.story.md'
 ---
 
