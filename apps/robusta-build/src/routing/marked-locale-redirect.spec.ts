@@ -36,6 +36,13 @@ function pathRules(toml: string): Record<string, TomlValue>[] {
   );
 }
 
+const MATH_PROXY = '/math/*';
+
+/** The path rules of the Locales, the math proxy aside. */
+function localeRules(toml: string): Record<string, TomlValue>[] {
+  return pathRules(toml).filter((rule) => rule.from !== MATH_PROXY);
+}
+
 let toml: string;
 
 beforeAll(async () => {
@@ -47,14 +54,18 @@ beforeAll(async () => {
 describe('the redirect rules of netlify.toml', () => {
   const marker = `/${urlScheme.defaultLocale}`;
 
-  it('are exactly two path rules, from the marked default Locale and from everything under it', () => {
+  it('are exactly two path rules beside the math proxy, from the marked default Locale and from everything under it', () => {
     const rules = pathRules(toml);
 
-    expect(rules.map((rule) => rule.from)).toEqual([marker, `${marker}/*`]);
+    expect(rules.map((rule) => rule.from)).toEqual([
+      marker,
+      `${marker}/*`,
+      MATH_PROXY,
+    ]);
   });
 
   it('lead the marker alone to the landing page of the default Locale, as buildUrl writes it', () => {
-    const [landing] = pathRules(toml);
+    const [landing] = localeRules(toml);
 
     expect(landing.to).toBe(
       buildUrl(urlScheme, { kind: 'landing', locale: urlScheme.defaultLocale }),
@@ -62,13 +73,13 @@ describe('the redirect rules of netlify.toml', () => {
   });
 
   it('lead everything under the marker to the same path unmarked', () => {
-    const [, underMarker] = pathRules(toml);
+    const [, underMarker] = localeRules(toml);
 
     expect(underMarker.to).toBe('/:splat');
   });
 
   it('are permanent and not forced', () => {
-    for (const rule of pathRules(toml)) {
+    for (const rule of localeRules(toml)) {
       expect(rule.status).toBe(301);
       expect(rule.force ?? false).toBe(false);
     }
@@ -102,5 +113,20 @@ describe('the host rule of netlify.toml', () => {
       'https://robusta-build.netlify.app/*',
     ]);
     expect(toml).not.toMatch(/from\s*=\s*"https?:\/\/(www\.)?robusta\.build/);
+  });
+});
+
+// The math site (repository nicolas-zozol/symetries) is served by the Caddy of
+// the Robusta machine; Netlify proxies it so its pages stay on www.robusta.build.
+describe('the math proxy rule of netlify.toml', () => {
+  it('proxies /math and everything under it to the same path on machine.robusta.build, forced', () => {
+    const rule = pathRules(toml).find((r) => r.from === MATH_PROXY);
+
+    expect(rule).toEqual({
+      from: MATH_PROXY,
+      to: 'https://machine.robusta.build/math/:splat',
+      status: 200,
+      force: true,
+    });
   });
 });
