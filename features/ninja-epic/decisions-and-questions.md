@@ -35,3 +35,13 @@ Ce fichier journalise les décisions prises seul par boss. À relire après coup
 - D25 — atw — forum-reply.design.md — decided: forum-reply's design takes, before its code, the `createTaskQueue(db)` factory whose functions never open a transaction, besides D23 and D24; the visit additions to `tasks` (type `visit`, state `done`, visit skip reasons, `openVisit`, `finish`, `logResult`) stay in source-visit's design and code. Why: the shape of `tasks` is forum-reply's, the visit content is source-visit's story. Cost-if-wrong: reversible-in-epic. Confidence: medium.
 - D26 — atw — action-loop-spike.story.md — decided: the spike is submitted with AC-ACTIONLOOP-7 (real Claude Code wake-up, Chrome opening the URL) left to Nicolas as manual QA, and `apps/ninja/ninja.archi.md` left to ninja-skeleton, whose plan creates it. Why: an agent cannot drive a real Chrome nor a real Claude Code wake-up; the request names it QA; docman writes no archi file. Cost-if-wrong: reversible-in-epic. Confidence: medium.
 - D27 — atw — ninja-skeleton.story.md — decided: ninja-skeleton is submitted with AC-NINJASKELETON-1 and AC-NINJASKELETON-4 and the Docker-daemon-stopped case of AC-NINJASKELETON-7 left to Nicolas as QA (`yarn dev:ninja` with the docker-compose Postgres, `docker build` and run of the image); the 127 tests ran on a scratch Homebrew Postgres on port 5499. Why: Docker Desktop did not answer `docker info` during the run, and boss never restarts it; the code paths are covered by the tests and the Dockerfile build stage was emulated with yarn. Cost-if-wrong: reversible-in-story. Confidence: medium.
+
+## Issue du run
+
+- action-loop-spike SUBMITTED : design `ff5d795`, code `b3d5e4b`, submit `79d5aca`.
+- ninja-skeleton SUBMITTED : design `5d77782`, code `3dbd69b`, submit `5c0b1a9`.
+- forum-reply SUBMITTED : design `13be58c`, code `8d2621b`, submit `a95efce`.
+- source-visit SUBMITTED : design `839069a`, code `80aa6b3`, submit `8ed0199`.
+- reddit-ratio SUBMITTED : code `0217540`, submit `92b9c2c`.
+- ninja-deploy SUBMITTED : design `5d77782`, code `1ac9d25`, submit `1852fd8`. Aucun déploiement réel.
+- x-queue non écrite : attend son écran X dans Claude Design (D1).
