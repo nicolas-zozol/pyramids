@@ -6,6 +6,7 @@ import {
   type AccountCounters,
   type ActiveView,
   type Place,
+  type PlatformKind,
   type ReplyActionType,
   type Site,
   type SkipReason,
@@ -21,11 +22,15 @@ interface Awaiting {
 
 const POLL_MS = 2000;
 
+const mineOf = (queue: Task[], places: Place[]): Task[] =>
+  queue.filter((task) => places.some((place) => place.id === task.placeId));
+
 /** The state and the commands of the Forums tab: queue, active task, polling while Claude works, shortcuts. */
-export function useForums(api: Api) {
-  const [tasks, setTasks] = useState<Task[]>([]);
+export function useForums(api: Api, platform: PlatformKind = 'forum', refreshKey = 0) {
+  const [allTasks, setTasks] = useState<Task[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
+  const tasks = mineOf(allTasks, places);
   const [view, setView] = useState<ActiveView | undefined>();
   const [mode, setMode] = useState<Mode>('edit');
   const [awaiting, setAwaiting] = useState<Awaiting | undefined>();
@@ -40,7 +45,7 @@ export function useForums(api: Api) {
       setMessage(undefined);
       await work();
     } catch (error) {
-      setMessage(errorText(error instanceof ApiError ? error.code : 'unavailable'));
+      setMessage(error instanceof ApiError ? errorText(error.code, error.until) : errorText('unavailable'));
     }
   }, []);
 
@@ -62,15 +67,30 @@ export function useForums(api: Api) {
 
   useEffect(() => {
     void guard(async () => {
-      const [queue, siteList, placeList] = await Promise.all([api.queue(), api.sites(), api.places()]);
+      const [queue, siteList, placeList] = await Promise.all([api.queue(), api.sites(), api.places(platform)]);
       setTasks(queue);
       setSites(siteList);
       setPlaces(placeList);
-      if (queue.length > 0) {
-        await select(queue[0].id);
+      const mine = mineOf(queue, placeList);
+      if (mine.length > 0) {
+        await select(mine[0].id);
       }
     });
-  }, [api, guard, select]);
+  }, [api, guard, select, platform]);
+
+  const reload = async () => {
+    const queue = mineOf(await refreshQueue(), places);
+    if (activeId !== undefined && !queue.some((task) => task.id === activeId)) {
+      await select(queue[0]?.id);
+    }
+  };
+  const latestReload = useRef(reload);
+  latestReload.current = reload;
+  useEffect(() => {
+    if (refreshKey > 0) {
+      void guard(() => latestReload.current());
+    }
+  }, [refreshKey, guard]);
 
   useEffect(() => {
     if (awaiting === undefined || activeId === undefined) {
@@ -101,10 +121,10 @@ export function useForums(api: Api) {
 
   const leave = useCallback(
     async (taskId: number) => {
-      const queue = await refreshQueue();
+      const queue = mineOf(await refreshQueue(), places);
       await select(queue.find((task) => task.id !== taskId)?.id);
     },
-    [refreshQueue, select],
+    [refreshQueue, select, places],
   );
 
   const commands = {
@@ -114,7 +134,7 @@ export function useForums(api: Api) {
         try {
           const created = await api.createTask(input);
           await refreshQueue();
-          setPlaces(await api.places());
+          setPlaces(await api.places(platform));
           await select(created.task.id);
           setView(created);
           await ask('task-open', created.task.id);

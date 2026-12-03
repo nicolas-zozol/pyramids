@@ -6,5 +6,11 @@
  *
  * Design: features/ninja-epic/source-visit/source-visit.design.md
  * Requirements: R-SOURCEVISIT-101
+ *
+ * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
+ * Requirements: R-REDDITRATIO-82
  */
-export { ForumsTab } from './ForumsTab.tsx';
+export { ForumsTab, TaskBoard } from './ForumsTab.tsx';
+export type { TaskBoardProps } from './ForumsTab.tsx';
+export { placeLabel } from './logic.ts';
+export type { LinkVerdict, PlaceRules, PlaceView, RedditBlock, TaskView } from './types.ts';

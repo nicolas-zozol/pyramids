@@ -1,6 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { Pool } from 'pg';
 import { parseNewAction, type ActionLoop } from '../actions/index.ts';
+import type { PlaceBook } from '../places/index.ts';
+import type { Reddit } from '../reddit/index.ts';
 import type { Tasks } from '../tasks/index.ts';
 import { replyRefusal } from './errors.ts';
 import { parseCursor } from './ids.ts';
@@ -15,12 +17,14 @@ interface ActionRoutesOptions {
   pool: Pool;
   visits: { schedule: VisitSchedule; threads: VisitThreads };
   clock: Clock;
+  places: PlaceBook;
+  reddit: Reddit;
 }
 
 /** The routes of the action loop: the long-poll and the publication of an action. */
 export const actionRoutes: FastifyPluginAsync<ActionRoutesOptions> = async (
   app,
-  { loop, longPollTimeoutMs, tasks, pool, visits, clock },
+  { loop, longPollTimeoutMs, tasks, pool, visits, clock, places, reddit },
 ) => {
   app.get('/api/actions', async (request, reply) => {
     const after = parseCursor((request.query as Record<string, unknown>).after);
@@ -45,9 +49,18 @@ export const actionRoutes: FastifyPluginAsync<ActionRoutesOptions> = async (
   app.post('/api/actions', async (request, reply) => {
     const action = parseNewAction(request.body);
     if (action === undefined) {
-      return reply.code(400).send({ error: 'bad-request' });
+      const invalid = (request.body as { type?: unknown } | null)?.type === 'moderation-removal';
+      return reply.code(400).send({ error: invalid ? 'invalid-action' : 'bad-request' });
     }
     try {
+      if (action.type === 'moderation-removal') {
+        const view = await places.view(action.placeId);
+        if (view === undefined) {
+          return reply.code(404).send({ error: 'place-not-found' });
+        }
+        await reddit.pauses.report(view.place, action);
+        return reply.code(201).send(await loop.publish(action));
+      }
       if (action.type === 'task-skip') {
         const view = await tasks.createTaskQueue(pool).view(action.taskId);
         if (view === undefined) {

@@ -7,6 +7,8 @@
  * Requirements: R-NINJASKELETON-22, R-NINJASKELETON-44, R-NINJASKELETON-45, R-NINJASKELETON-46
  * Design: features/ninja-epic/forum-reply/forum-reply.design.md
  * Requirements: R-FORUMREPLY-21
+ * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
+ * Requirements: R-REDDITRATIO-24, R-REDDITRATIO-44
  */
 import { fileURLToPath } from 'node:url';
 import { start, startupMessage } from './start.ts';

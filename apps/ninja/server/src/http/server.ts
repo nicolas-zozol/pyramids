@@ -3,6 +3,7 @@ import type { Writable } from 'node:stream';
 import type { Pool } from 'pg';
 import type { ActionLoop } from '../actions/index.ts';
 import type { PlaceBook } from '../places/index.ts';
+import type { Reddit } from '../reddit/index.ts';
 import type { SiteBook } from '../sites/index.ts';
 import type { StyleExamples } from '../style-examples/index.ts';
 import type { Tasks } from '../tasks/index.ts';
@@ -10,6 +11,7 @@ import { createClock, type Clock, type VisitSchedule, type VisitThreads } from '
 import { actionRoutes } from './action-routes.ts';
 import { healthRoute } from './health-route.ts';
 import { placeRoutes } from './place-routes.ts';
+import { redditRoutes } from './reddit-routes.ts';
 import { sourceRoutes } from './source-routes.ts';
 import { styleRoutes } from './style-routes.ts';
 import { taskRoutes } from './task-routes.ts';
@@ -21,6 +23,7 @@ export interface ServerConfig {
   /** Today in Europe/Paris; the system clock by default. */
   clock?: Clock;
   places: PlaceBook;
+  reddit: Reddit;
   sites: SiteBook;
   styleExamples: StyleExamples;
   loop: ActionLoop;
@@ -39,6 +42,7 @@ export function buildServer({
   visits,
   clock = createClock(),
   places,
+  reddit,
   sites,
   styleExamples,
   loop,
@@ -93,9 +97,10 @@ export function buildServer({
   );
 
   app.register(healthRoute, { pool });
-  app.register(actionRoutes, { loop, longPollTimeoutMs, tasks, pool, visits, clock });
+  app.register(actionRoutes, { loop, longPollTimeoutMs, tasks, pool, visits, clock, places, reddit });
   app.register(taskRoutes, { tasks, sites, pool, visits, clock });
   app.register(placeRoutes, { places, sites });
+  app.register(redditRoutes, { reddit, places });
   app.register(sourceRoutes, { schedule: visits.schedule });
   app.register(styleRoutes, { styleExamples });
   if (uiDirectory !== undefined) {

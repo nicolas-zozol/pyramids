@@ -85,7 +85,21 @@ function rulesOf(value: unknown): PlaceRules | undefined {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return undefined;
   }
-  const { linkAfterMessages, dofollowCheckedOn, charter } = value as Body;
+  const { linkAfterMessages, dofollowCheckedOn, charter, selfPromotion, minCommentKarma } = value as Body;
+  if (
+    selfPromotion !== undefined &&
+    selfPromotion !== 'allowed' &&
+    selfPromotion !== 'conditional' &&
+    selfPromotion !== 'forbidden'
+  ) {
+    return undefined;
+  }
+  if (
+    minCommentKarma !== undefined &&
+    (typeof minCommentKarma !== 'number' || !Number.isInteger(minCommentKarma) || minCommentKarma < 0)
+  ) {
+    return undefined;
+  }
   if (
     linkAfterMessages !== undefined &&
     (typeof linkAfterMessages !== 'number' ||
@@ -104,6 +118,8 @@ function rulesOf(value: unknown): PlaceRules | undefined {
     ...(linkAfterMessages === undefined ? {} : { linkAfterMessages }),
     ...(dofollowCheckedOn === undefined ? {} : { dofollowCheckedOn }),
     ...(charter === undefined ? {} : { charter }),
+    ...(selfPromotion === undefined ? {} : { selfPromotion }),
+    ...(minCommentKarma === undefined ? {} : { minCommentKarma }),
   };
 }
 

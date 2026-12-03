@@ -12,6 +12,9 @@
  *
  * Design: features/ninja-epic/source-visit/source-visit.design.md
  * Requirements: R-SOURCEVISIT-41, R-SOURCEVISIT-42, R-SOURCEVISIT-61, R-SOURCEVISIT-62
+ *
+ * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
+ * Requirements: R-REDDITRATIO-41, R-REDDITRATIO-42
  */
 export { createActionLoop } from './loop.ts';
 export { createPostgresActionStore } from './postgres-store.ts';
@@ -21,6 +24,7 @@ export type {
   Action,
   ActionLoop,
   ActionStore,
+  ModerationRemovalAction,
   NewAction,
   ReplyAction,
   SkipReason,

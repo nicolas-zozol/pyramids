@@ -21,12 +21,23 @@ export interface PlaceRules {
   linkAfterMessages?: number;
   dofollowCheckedOn?: string;
   charter?: string;
+  selfPromotion?: 'allowed' | 'conditional' | 'forbidden';
+  minCommentKarma?: number;
 }
+
+export type PlatformKind = 'forum' | 'reddit';
+
+export type RedditBlock =
+  | 'ratio-below-required'
+  | 'rules-unread'
+  | 'self-promotion-forbidden'
+  | 'karma-below-minimum'
+  | 'karma-unknown';
 
 export interface Place {
   id: number;
   key: string;
-  platform: 'forum';
+  platform: PlatformKind;
   rules?: PlaceRules;
   rulesReadAt?: string;
 }
@@ -40,6 +51,8 @@ export interface AccountCounters {
 export interface LinkVerdict {
   allowed: boolean;
   reason?: string;
+  ratio?: { count: number; required: number };
+  blocks?: RedditBlock[];
 }
 
 export interface PlaceView {

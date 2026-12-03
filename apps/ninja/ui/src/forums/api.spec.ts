@@ -70,3 +70,20 @@ describe('createApi', () => {
     expect(JSON.parse(String(calls[4].init?.body))).toEqual({ cadenceDays: 3 });
   });
 });
+
+// R-REDDITRATIO-26, 45
+describe('createApi for reddit', () => {
+  it('reads the places of the platform asked', async () => {
+    const { api, calls } = fake(200, { places: [] });
+    await api.places('reddit');
+    expect(calls[0].path).toBe('/api/places?platform=reddit');
+  });
+
+  it('keeps the resume day of a paused place on the error', async () => {
+    const { api } = fake(409, { error: 'place-paused', until: '2026-12-18' });
+    await expect(api.createTask({ threadUrl: 'x', siteId: 's', placeKey: 'k' })).rejects.toMatchObject({
+      code: 'place-paused',
+      until: '2026-12-18',
+    });
+  });
+});

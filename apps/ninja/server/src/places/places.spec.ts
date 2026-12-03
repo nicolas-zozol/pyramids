@@ -2,6 +2,7 @@ import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { freshPool, resetDatabase } from '../test-support/database.ts';
 import { createPlaceBook, type VerdictRule } from './index.ts';
+import { noRules } from '../test-support/wiring.ts';
 
 let pool: Pool;
 
@@ -15,7 +16,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-const book = () => createPlaceBook({ db: pool, rules: {} });
+const book = () => createPlaceBook({ db: pool, rules: noRules });
 const counters = (messages: number, messagesWithLink = 0) => ({ messages, messagesWithLink });
 
 // R-FORUMREPLY-03 (place side)

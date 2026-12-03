@@ -6,7 +6,11 @@
  *
  * Design: features/ninja-epic/source-visit/source-visit.design.md
  * Requirements: R-SOURCEVISIT-02, R-SOURCEVISIT-21, R-SOURCEVISIT-24, R-SOURCEVISIT-61, R-SOURCEVISIT-62, R-SOURCEVISIT-63
+ *
+ * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
+ * Requirements: R-REDDITRATIO-01, R-REDDITRATIO-03, R-REDDITRATIO-04, R-REDDITRATIO-44, R-REDDITRATIO-45, R-REDDITRATIO-26
  */
+export { createPublicationLog } from './publication-log.ts';
 export { createTasks } from './tasks.ts';
 export { parseTaskResult } from './parse-result.ts';
 export { cleanThreadUrl, isInsidePlace, threadKey } from './thread-key.ts';
@@ -16,7 +20,10 @@ export type {
   DraftView,
   NewReplyTask,
   NewVisitTask,
+  PlacePauses,
+  PlacePublication,
   Publication,
+  PublicationLog,
   PublishedRead,
   ReplyResult,
   ReplyResults,

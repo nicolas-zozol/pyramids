@@ -316,3 +316,67 @@
   color: var(--fg-1);
   overflow-wrap: anywhere;
 }
+
+.rd-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--stroke) solid var(--border);
+  background: var(--bg-2);
+  font-size: var(--t-small);
+}
+
+.rd-identity {
+  font-weight: 600;
+  color: var(--fg-1);
+}
+
+.rd-ok .rd-check {
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.rd-never {
+  color: var(--fg-3);
+}
+
+.rd-alert {
+  padding: 0 var(--sp-2);
+  border: var(--stroke) solid var(--brand-error);
+  background: var(--brand-error-soft);
+  color: var(--brand-error-deep);
+}
+
+.rd-ratio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.rd-gauge {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.rd-seg {
+  flex: 1 1 0;
+  height: var(--sp-3);
+  border: var(--stroke) solid var(--border);
+  background: var(--paper);
+}
+
+.rd-seg--on {
+  background: var(--brand-primary);
+}
+
+.rd-block {
+  color: var(--brand-error-deep);
+}
+
+.rd-paused {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) 0;
+}

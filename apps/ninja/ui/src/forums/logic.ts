@@ -156,5 +156,13 @@ const ERROR_TEXT: Record<string, string> = {
   'invalid-counters': 'Compteurs invalides : des entiers, avec lien au plus égal aux messages.',
 };
 
-/** The French sentence for a code of the API. */
-export const errorText = (code: string): string => ERROR_TEXT[code] ?? 'Le serveur n\'a pas répondu.';
+/** The French sentence for a code of the API; `until` is the resume day of a paused place. */
+export function errorText(code: string, until?: string): string {
+  if (code === 'place-paused') {
+    return until === undefined ? 'Ce subreddit est en pause.' : `Ce subreddit est en pause jusqu'au ${until}.`;
+  }
+  return ERROR_TEXT[code] ?? 'Le serveur n\'a pas répondu.';
+}
+
+/** « r/saas » for the key of a subreddit, the key itself for any other place. */
+export const placeLabel = (key: string): string => key.replace(/^reddit\.com\/r\//, 'r/');

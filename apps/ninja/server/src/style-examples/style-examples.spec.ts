@@ -5,6 +5,7 @@ import { createPlaceBook } from '../places/index.ts';
 import { freshPool, resetDatabase } from '../test-support/database.ts';
 import { createTasks, type Tasks } from '../tasks/index.ts';
 import { createStyleExamples, type StyleExamples } from './index.ts';
+import { noPauses, noRules } from '../test-support/wiring.ts';
 
 let pool: Pool;
 let tasks: Tasks;
@@ -18,7 +19,7 @@ beforeEach(async () => {
   await pool.query(
     `INSERT INTO site (id, name, profile, sitemap_url, utm_campaign) VALUES ('s', 'S', 'p', 'http://127.0.0.1:1/x', 'c')`,
   );
-  tasks = createTasks({ pool, places: (db) => createPlaceBook({ db, rules: {} }) });
+  tasks = createTasks({ pool, places: (db) => createPlaceBook({ db, rules: noRules }), pauses: noPauses });
   examples = createStyleExamples({ pool, tasks });
 });
 afterAll(async () => {

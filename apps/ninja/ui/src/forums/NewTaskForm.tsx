@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SkButton, SkInput } from '@robusta/pyramids-design-system';
+import { placeLabel } from './logic.ts';
 import type { Place, Site } from './types.ts';
 
 export interface NewTaskFormProps {
@@ -7,12 +8,21 @@ export interface NewTaskFormProps {
   places: Place[];
   busy: boolean;
   onCreate: (input: { threadUrl: string; siteId: string; placeKey: string }) => void;
+  threadPlaceholder?: string;
+  placePlaceholder?: string;
 }
 
 const NEW_PLACE = '';
 
 /** The form of a new reply task: the thread URL pasted, a site, an existing place or a new place key. */
-export function NewTaskForm({ sites, places, busy, onCreate }: NewTaskFormProps) {
+export function NewTaskForm({
+  sites,
+  places,
+  busy,
+  onCreate,
+  threadPlaceholder = 'https://forum.example/forum/t/12',
+  placePlaceholder = 'forum.example/forum',
+}: NewTaskFormProps) {
   const [threadUrl, setThreadUrl] = useState('');
   const [siteId, setSiteId] = useState('');
   const [placeChoice, setPlaceChoice] = useState(NEW_PLACE);
@@ -36,7 +46,7 @@ export function NewTaskForm({ sites, places, busy, onCreate }: NewTaskFormProps)
         <SkInput
           type="text"
           value={threadUrl}
-          placeholder="https://forum.example/forum/t/12"
+          placeholder={threadPlaceholder}
           onChange={(event) => setThreadUrl(event.target.value)}
         />
       </label>
@@ -64,7 +74,7 @@ export function NewTaskForm({ sites, places, busy, onCreate }: NewTaskFormProps)
           <option value={NEW_PLACE}>nouveau lieu…</option>
           {places.map((place) => (
             <option key={place.id} value={place.key}>
-              {place.key}
+              {placeLabel(place.key)}
             </option>
           ))}
         </select>
@@ -75,7 +85,7 @@ export function NewTaskForm({ sites, places, busy, onCreate }: NewTaskFormProps)
           <SkInput
             type="text"
             value={newKey}
-            placeholder="forum.example/forum"
+            placeholder={placePlaceholder}
             onChange={(event) => setNewKey(event.target.value)}
           />
         </label>

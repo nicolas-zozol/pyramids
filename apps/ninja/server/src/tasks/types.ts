@@ -131,8 +131,26 @@ export interface ReplyResults {
   markDraftCopied(taskId: number): Promise<void>;
 }
 
+export interface PlacePublication {
+  taskId: number;
+  publishedAt: string;
+  hasLink: boolean;
+}
+
+export interface PublicationLog {
+  /** One entry per published task of the place, its last found version, publishedAt ascending. */
+  byPlace(placeId: number): Promise<PlacePublication[]>;
+}
+
+export interface PlacePauses {
+  pausedPlaceIds(): Promise<number[]>;
+  /** undefined when the place is not paused today. */
+  of(placeId: number): Promise<{ until: string } | undefined>;
+}
+
 export interface TasksDeps {
   pool: Pool;
+  pauses: PlacePauses;
   /** The place book on the db a queue runs on: a place created with its task joins that transaction. */
   places(db: Queryable): PlaceBook;
 }
@@ -153,14 +171,15 @@ export type TaskErrorCode =
   | 'task-not-open'
   | 'action-not-of-task'
   | 'no-draft'
-  | 'link-forbidden';
+  | 'link-forbidden'
+  | 'place-paused';
 
 /** A refusal of the tasks; `code` is the code of the HTTP answer, `details` its extra fields. */
 export class TaskError extends Error {
   code: TaskErrorCode;
-  details: { taskId?: number };
+  details: { taskId?: number; until?: string };
 
-  constructor(code: TaskErrorCode, details: { taskId?: number } = {}) {
+  constructor(code: TaskErrorCode, details: { taskId?: number; until?: string } = {}) {
     super(code);
     this.code = code;
     this.details = details;

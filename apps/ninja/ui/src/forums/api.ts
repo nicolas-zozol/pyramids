@@ -2,6 +2,7 @@ import type {
   AccountCounters,
   Place,
   PlaceView,
+  PlatformKind,
   ReplyActionType,
   Site,
   SkipReason,
@@ -17,19 +18,21 @@ export class ApiError extends Error {
   status: number;
   code: string;
   taskId?: number;
+  until?: string;
 
-  constructor(status: number, code: string, taskId?: number) {
+  constructor(status: number, code: string, taskId?: number, until?: string) {
     super(code);
     this.status = status;
     this.code = code;
     this.taskId = taskId;
+    this.until = until;
   }
 }
 
 export interface Api {
   queue(): Promise<Task[]>;
   sites(): Promise<Site[]>;
-  places(): Promise<Place[]>;
+  places(platform?: PlatformKind): Promise<Place[]>;
   view(taskId: number): Promise<ActiveView>;
   results(taskId: number): Promise<TaskResult[]>;
   createTask(input: { threadUrl: string; siteId: string; placeKey: string }): Promise<TaskView>;
@@ -62,16 +65,16 @@ export function createApi(fetchFn: typeof fetch): Api {
     }
     const json: unknown = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const { error, taskId } = json as { error?: string; taskId?: number };
-      throw new ApiError(response.status, error ?? 'unavailable', taskId);
+      const { error, taskId, until } = json as { error?: string; taskId?: number; until?: string };
+      throw new ApiError(response.status, error ?? 'unavailable', taskId, until);
     }
     return json;
   }
   return {
     queue: async () => ((await call('GET', '/api/tasks')) as { tasks: Task[] }).tasks,
     sites: async () => ((await call('GET', '/api/sites')) as { sites: Site[] }).sites,
-    places: async () =>
-      ((await call('GET', '/api/places?platform=forum')) as { places: Place[] }).places,
+    places: async (platform = 'forum') =>
+      ((await call('GET', `/api/places?platform=${platform}`)) as { places: Place[] }).places,
     view: async (taskId) => (await call('GET', `/api/tasks/${taskId}`)) as ActiveView,
     results: async (taskId) =>
       ((await call('GET', `/api/tasks/${taskId}/results`)) as { results: TaskResult[] }).results,

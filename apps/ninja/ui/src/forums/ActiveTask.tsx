@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SkButton, SkCallout, SkInput, SkTag } from '@robusta/pyramids-design-system';
-import { verdictText } from './logic.ts';
+import { placeLabel, verdictText } from './logic.ts';
 import type { AccountCounters, TaskView } from './types.ts';
 
 export interface ActiveTaskProps {
@@ -14,6 +14,8 @@ export interface ActiveTaskProps {
   onSkip: () => void;
   onReopen: () => void;
   onSaveCounters: (counters: AccountCounters) => void;
+  /** Replaces the rules and counters block, for a platform with its own verdict. */
+  rulesSlot?: ReactNode;
 }
 
 interface CounterFormProps {
@@ -62,6 +64,7 @@ export function ActiveTask({
   onSkip,
   onReopen,
   onSaveCounters,
+  rulesSlot,
 }: ActiveTaskProps) {
   const { task, site, place, reply } = view;
   const { thread, draft } = reply;
@@ -72,7 +75,7 @@ export function ActiveTask({
       <div className="fr-tags">
         <SkTag tone="green">répondre à un fil</SkTag>
         <SkTag>{site.name}</SkTag>
-        <span className="fr-mono">{place.place.key}</span>
+        <span className="fr-mono">{placeLabel(place.place.key)}</span>
       </div>
       <h3 id="fr-task-title" className="fr-task-title">
         {task.threadUrl}
@@ -91,28 +94,30 @@ export function ActiveTask({
         </div>
       ) : null}
 
-      <div className="fr-block">
-        <div className="fr-line">
-          <h4 className="fr-subtitle">Règles du lieu</h4>
-          <SkTag tone={verdict.allowed ? 'green' : 'pink'}>
-            {verdictText(verdict, rules, place.counters.messages)}
-          </SkTag>
+      {rulesSlot ?? (
+        <div className="fr-block">
+          <div className="fr-line">
+            <h4 className="fr-subtitle">Règles du lieu</h4>
+            <SkTag tone={verdict.allowed ? 'green' : 'pink'}>
+              {verdictText(verdict, rules, place.counters.messages)}
+            </SkTag>
+          </div>
+          <ul className="fr-rules">
+            <li>
+              {rules?.linkAfterMessages === undefined
+                ? 'Seuil de liens : inconnu'
+                : `Lien permis après ${rules.linkAfterMessages} messages`}
+            </li>
+            {rules?.dofollowCheckedOn === undefined ? null : <li>Dofollow vérifié le {rules.dofollowCheckedOn}</li>}
+            {rules?.charter === undefined ? null : <li>{rules.charter}</li>}
+          </ul>
+          <CounterForm
+            key={`${place.place.id}-${place.counters.messages}-${place.counters.messagesWithLink}`}
+            counters={place.counters}
+            onSave={onSaveCounters}
+          />
         </div>
-        <ul className="fr-rules">
-          <li>
-            {rules?.linkAfterMessages === undefined
-              ? 'Seuil de liens : inconnu'
-              : `Lien permis après ${rules.linkAfterMessages} messages`}
-          </li>
-          {rules?.dofollowCheckedOn === undefined ? null : <li>Dofollow vérifié le {rules.dofollowCheckedOn}</li>}
-          {rules?.charter === undefined ? null : <li>{rules.charter}</li>}
-        </ul>
-        <CounterForm
-          key={`${place.place.id}-${place.counters.messages}-${place.counters.messagesWithLink}`}
-          counters={place.counters}
-          onSave={onSaveCounters}
-        />
-      </div>
+      )}
 
       {draft?.targetUrl === undefined ? null : (
         <div className="fr-block">

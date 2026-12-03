@@ -7,6 +7,7 @@ import { loadView, TASK_COLUMNS, toTask, type TaskRow } from './task-view.ts';
 import {
   TaskError,
   type NewReplyTask,
+  type PlacePauses,
   type NewVisitTask,
   type SkipReason,
   type TaskQueue,
@@ -19,7 +20,12 @@ const PARIS_TOMORROW =
   "((date_trunc('day', now() AT TIME ZONE 'Europe/Paris') + interval '1 day') AT TIME ZONE 'Europe/Paris')";
 
 /** A TaskQueue on the db given: the pool, or the client of the caller's transaction. */
-export function createQueue(db: Queryable, places: PlaceBook, differ: WordDiffer): TaskQueue {
+export function createQueue(
+  db: Queryable,
+  places: PlaceBook,
+  differ: WordDiffer,
+  pauses: PlacePauses,
+): TaskQueue {
   const view = (taskId: number) => loadView(db, places, differ, taskId);
   return {
     async create(input: NewReplyTask) {
@@ -48,6 +54,10 @@ export function createQueue(db: Queryable, places: PlaceBook, differ: WordDiffer
         throw new TaskError('task-exists', { taskId: existing.rows[0].id });
       }
       const place = await places.ensure(placeKey);
+      const pause = await pauses.of(place.id);
+      if (pause !== undefined) {
+        throw new TaskError('place-paused', { until: pause.until });
+      }
       try {
         const { rows } = await db.query<{ id: number }>(
           `INSERT INTO task (thread_url, thread_key, site_id, place_id) VALUES ($1, $2, $3, $4) RETURNING id`,
@@ -65,7 +75,9 @@ export function createQueue(db: Queryable, places: PlaceBook, differ: WordDiffer
       const { rows } = await db.query<TaskRow>(
         `SELECT ${TASK_COLUMNS} FROM task
          WHERE state = 'open' AND (snoozed_until IS NULL OR snoozed_until <= now())
+           AND place_id <> ALL($1::int[])
          ORDER BY created_at, id`,
+        [await pauses.pausedPlaceIds()],
       );
       return rows.map(toTask);
     },

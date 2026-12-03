@@ -175,3 +175,14 @@ describe('parisDay', () => {
     expect(parisDay(new Date('2026-12-03T12:00:00Z'))).toBe('2026-12-03');
   });
 });
+
+// R-REDDITRATIO-26, 45
+describe('reddit places', () => {
+  it('shows a subreddit as r/<name> and any other place as its key', async () => {
+    const { placeLabel, errorText } = await import('./logic.ts');
+    expect(placeLabel('reddit.com/r/saas')).toBe('r/saas');
+    expect(placeLabel('forum.example/forum')).toBe('forum.example/forum');
+    expect(errorText('place-paused', '2026-12-18')).toContain('2026-12-18');
+    expect(errorText('place-paused')).toContain('en pause');
+  });
+});

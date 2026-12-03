@@ -1,5 +1,5 @@
 /**
- * Package http — the Fastify instance of Ninja: routes of the action loop, the reply tasks, the visits and their results, the places, sites and style examples, health, the built UI in production, error bodies, request logs.
+ * Package http — the Fastify instance of Ninja: routes of the action loop, the reply tasks, the visits and their results, the places, Reddit (account, subreddits, moderation removals), sites and style examples, health, the built UI in production, error bodies, request logs.
  *
  * Design: features/ninja-epic/action-loop-spike/action-loop-spike.design.md
  * Requirements: R-ACTIONLOOP-01, R-ACTIONLOOP-21, R-ACTIONLOOP-22, R-ACTIONLOOP-23, R-ACTIONLOOP-24, R-ACTIONLOOP-25, R-ACTIONLOOP-26
@@ -12,6 +12,9 @@
  *
  * Design: features/ninja-epic/source-visit/source-visit.design.md
  * Requirements: R-SOURCEVISIT-02, R-SOURCEVISIT-03, R-SOURCEVISIT-05, R-SOURCEVISIT-21, R-SOURCEVISIT-41, R-SOURCEVISIT-42, R-SOURCEVISIT-43, R-SOURCEVISIT-61, R-SOURCEVISIT-62, R-SOURCEVISIT-63
+ *
+ * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
+ * Requirements: R-REDDITRATIO-24, R-REDDITRATIO-41, R-REDDITRATIO-45, R-REDDITRATIO-61
  */
 export { buildServer } from './server.ts';
 export type { ServerConfig } from './server.ts';

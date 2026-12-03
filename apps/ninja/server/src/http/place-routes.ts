@@ -15,7 +15,7 @@ export const placeRoutes: FastifyPluginAsync<PlaceRoutesOptions> = async (app, {
 
   app.get('/api/places', async (request, reply) => {
     const { platform } = request.query as Record<string, unknown>;
-    if (platform !== 'forum') {
+    if (platform !== 'forum' && platform !== 'reddit') {
       return reply.code(400).send({ error: 'invalid-platform' });
     }
     return reply.code(200).send({ places: await places.list(platform) });

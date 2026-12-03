@@ -4,6 +4,7 @@ import { createPostgresActionStore } from '../actions/index.ts';
 import { createPlaceBook, type PlaceBook } from '../places/index.ts';
 import { freshPool, resetDatabase } from '../test-support/database.ts';
 import { createTasks, type ReplyResult, type Tasks, type TaskView } from './index.ts';
+import { noPauses, noRules } from '../test-support/wiring.ts';
 
 let pool: Pool;
 let tasks: Tasks;
@@ -17,13 +18,13 @@ beforeEach(async () => {
     `INSERT INTO site (id, name, profile, sitemap_url, utm_campaign)
      VALUES ('robusta', 'Robusta', 'p', 'http://127.0.0.1:1/s.xml', 'ninja')`,
   );
-  tasks = createTasks({ pool, places: (db) => createPlaceBook({ db, rules: {} }) });
+  tasks = createTasks({ pool, places: (db) => createPlaceBook({ db, rules: noRules }), pauses: noPauses });
 });
 afterAll(async () => {
   await pool.end();
 });
 
-const placeBook = (): PlaceBook => createPlaceBook({ db: pool, rules: {} });
+const placeBook = (): PlaceBook => createPlaceBook({ db: pool, rules: noRules });
 const queue = () => tasks.createTaskQueue(pool);
 const URL1 = 'https://forum.example/forum/t/1';
 const newTask = (over: Record<string, string> = {}) => ({

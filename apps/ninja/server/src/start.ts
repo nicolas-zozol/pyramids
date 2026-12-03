@@ -14,8 +14,9 @@ import { buildServer } from './http/index.ts';
 import { createPlaceBook } from './places/index.ts';
 import { createSiteBook, SeedError } from './sites/index.ts';
 import { createStyleExamples } from './style-examples/index.ts';
-import { createTasks } from './tasks/index.ts';
-import { createVisits } from './visits/index.ts';
+import { createReddit } from './reddit/index.ts';
+import { createPublicationLog, createTasks } from './tasks/index.ts';
+import { createClock, createVisits } from './visits/index.ts';
 
 /** A startup failure whose message is safe to print: it names the cause, never a secret. */
 export class StartError extends Error {}
@@ -48,9 +49,14 @@ export async function start(
         );
       });
     }
-    const placesOn = (db: Pool | PoolClient) => createPlaceBook({ db, rules: {} });
+    const reddit = createReddit({
+      pool,
+      publications: createPublicationLog(pool),
+      today: createClock().today,
+    });
+    const placesOn = (db: Pool | PoolClient) => createPlaceBook({ db, rules: { reddit: reddit.verdictRule } });
     const places = placesOn(pool);
-    const tasks = createTasks({ pool, places: placesOn });
+    const tasks = createTasks({ pool, places: placesOn, pauses: reddit.pauses });
     const sites = createSiteBook({ db: pool, places });
     const visits = createVisits({ pool, tasks, places: placesOn });
     await sites.loadSeed(directories.seed);
@@ -60,6 +66,7 @@ export async function start(
       tasks,
       visits,
       places,
+      reddit,
       sites,
       styleExamples: createStyleExamples({ pool, tasks }),
       loop,

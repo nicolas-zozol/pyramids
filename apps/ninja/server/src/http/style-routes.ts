@@ -25,7 +25,7 @@ export const styleRoutes: FastifyPluginAsync<StyleRoutesOptions> = async (app, {
 
   app.get('/api/style-examples', async (request, reply) => {
     const { platform } = request.query as Record<string, unknown>;
-    if (platform !== 'forum') {
+    if (platform !== 'forum' && platform !== 'reddit') {
       return reply.code(400).send({ error: 'invalid-platform' });
     }
     return reply.code(200).send({ examples: await styleExamples.latest(platform) });

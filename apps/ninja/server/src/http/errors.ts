@@ -23,6 +23,11 @@ const STATUS: Record<string, number> = {
   'no-draft': 409,
   'no-publication': 409,
   'sitemap-unreachable': 503,
+  'place-paused': 409,
+  'not-a-subreddit': 400,
+  'resume-date-in-past': 400,
+  'removal-date-in-future': 400,
+  'invalid-action': 400,
 };
 
 /** A refusal of a package, `code` and extra `details` apart, or undefined for any other error. */

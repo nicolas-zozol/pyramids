@@ -53,7 +53,7 @@ export async function freshPool(): Promise<Pool> {
 /** Empties every table of the app and restarts the identities; migrations stay applied. */
 export async function resetDatabase(pool: Pool): Promise<void> {
   await pool.query(
-    'TRUNCATE visit_thread, visit, source_thread, source, style_example, action_result, action, task, place, site RESTART IDENTITY CASCADE',
+    'TRUNCATE reddit_removal, reddit_account, visit_thread, visit, source_thread, source, style_example, action_result, action, task, place, site RESTART IDENTITY CASCADE',
   );
 }
 
@@ -77,6 +77,47 @@ export async function insertTask(
     [threadUrl, threadUrl.replace(/^https?:\/\//, '')],
   );
   return rows[0].id;
+}
+
+let publicationCount = 0;
+
+/** A published task of a place, its first found version inserted by SQL; returns the task id. */
+export async function insertPublication(pool: Pool, placeKey: string, text: string): Promise<number> {
+  await pool.query(
+    `INSERT INTO site (id, name, profile, sitemap_url, utm_campaign)
+     VALUES ('robusta', 'Robusta', 'profile', 'http://127.0.0.1:1/sitemap.xml', 'ninja')
+     ON CONFLICT (id) DO NOTHING`,
+  );
+  await pool.query('INSERT INTO place (key, platform) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING', [
+    placeKey,
+    placeKey.startsWith('reddit.com/r/') ? 'reddit' : 'forum',
+  ]);
+  publicationCount += 1;
+  const threadUrl = `https://${placeKey}/t/${publicationCount}`;
+  const { rows } = await pool.query<{ id: number }>(
+    `INSERT INTO task (thread_url, thread_key, site_id, place_id, state)
+     VALUES ($1, $2, 'robusta', (SELECT id FROM place WHERE key = $3), 'published') RETURNING id`,
+    [threadUrl, `${placeKey}/t/${publicationCount}`, placeKey],
+  );
+  await insertPublishedRead(pool, rows[0].id, text, true);
+  return rows[0].id;
+}
+
+/** Another published read of a task, a version found or not. */
+export async function insertPublishedRead(
+  pool: Pool,
+  taskId: number,
+  text: string,
+  found: boolean,
+): Promise<void> {
+  const { rows } = await pool.query<{ id: number }>(
+    "INSERT INTO action (type, task_id) VALUES ('published', $1) RETURNING id",
+    [taskId],
+  );
+  await pool.query(
+    'INSERT INTO action_result (action_id, task_id, body) VALUES ($1, $2, $3::jsonb)',
+    [rows[0].id, taskId, JSON.stringify({ kind: 'published', found, text })],
+  );
 }
 
 /** A pool on an empty database of that name, dropped and created again: for specs that replay migrations. */

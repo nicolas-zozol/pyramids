@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { createPlaceBook } from '../places/index.ts';
 import { freshPool, resetDatabase } from '../test-support/database.ts';
 import { createSiteBook, finalUrlOf, SeedError, type Site } from './index.ts';
+import { noRules } from '../test-support/wiring.ts';
 
 let pool: Pool;
 const servers: Server[] = [];
@@ -25,7 +26,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-const places = () => createPlaceBook({ db: pool, rules: {} });
+const places = () => createPlaceBook({ db: pool, rules: noRules });
 const books = (sitemapTimeoutMs = 5000) =>
   createSiteBook({ db: pool, places: places(), sitemapTimeoutMs });
 

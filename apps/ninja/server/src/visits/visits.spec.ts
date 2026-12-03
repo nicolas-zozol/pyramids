@@ -16,6 +16,7 @@ import {
   type VisitThreads,
   type VisitView,
 } from './index.ts';
+import { noPauses, noRules } from '../test-support/wiring.ts';
 
 let pool: Pool;
 let tasks: Tasks;
@@ -23,7 +24,7 @@ let schedule: VisitSchedule;
 let threads: VisitThreads;
 
 const PLACE = 'forum.example/forum';
-const placesOn = (db: Parameters<typeof createPlaceBook>[0]['db']) => createPlaceBook({ db, rules: {} });
+const placesOn = (db: Parameters<typeof createPlaceBook>[0]['db']) => createPlaceBook({ db, rules: noRules });
 
 beforeAll(async () => {
   pool = await freshPool();
@@ -34,7 +35,7 @@ beforeEach(async () => {
     `INSERT INTO site (id, name, profile, sitemap_url, utm_campaign)
      VALUES ('robusta', 'Robusta', 'p', 'http://127.0.0.1:1/s.xml', 'ninja')`,
   );
-  tasks = createTasks({ pool, places: placesOn });
+  tasks = createTasks({ pool, places: placesOn, pauses: noPauses });
   ({ schedule, threads } = createVisits({ pool, tasks, places: placesOn }));
 });
 afterAll(async () => {

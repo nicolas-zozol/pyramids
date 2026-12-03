@@ -64,6 +64,10 @@ function validCounters(counters: AccountCounters): boolean {
   );
 }
 
+const SUBREDDIT_KEY = /^reddit\.com\/r\/[^/]+$/;
+
+const platformOfKey = (key: string): Platform => (SUBREDDIT_KEY.test(key) ? 'reddit' : 'forum');
+
 /** A PlaceBook on the db it is given: the pool, or the client of the caller's transaction. */
 export function createPlaceBook({ db, rules }: PlaceBookDeps): PlaceBook {
   async function row(placeId: number, queryable: Queryable): Promise<PlaceRow | undefined> {
@@ -87,7 +91,10 @@ export function createPlaceBook({ db, rules }: PlaceBookDeps): PlaceBook {
 
   return {
     async ensure(key) {
-      await db.query('INSERT INTO place (key) VALUES ($1) ON CONFLICT (key) DO NOTHING', [key]);
+      await db.query('INSERT INTO place (key, platform) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING', [
+        key,
+        platformOfKey(key),
+      ]);
       const { rows } = await db.query<PlaceRow>(`SELECT ${COLUMNS} FROM place WHERE key = $1`, [key]);
       return toPlace(rows[0]);
     },
@@ -117,6 +124,10 @@ export function createPlaceBook({ db, rules }: PlaceBookDeps): PlaceBook {
       return viewOf(rows[0]);
     },
     async recordRules(placeId, newRules) {
+      const found = await row(placeId, db);
+      if (found?.platform === 'reddit' && newRules.selfPromotion === undefined) {
+        throw new PlaceError('invalid-result');
+      }
       await db.query('UPDATE place SET rules = $2::jsonb, rules_read_at = now() WHERE id = $1', [
         placeId,
         JSON.stringify(newRules),

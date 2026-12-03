@@ -27,7 +27,15 @@ export type ReplyAction =
   | { type: 'published'; taskId: number }
   | { type: 'task-skip'; taskId: number; reason: SkipReason };
 
-export type NewAction = { type: 'open-url'; url: string } | ReplyAction;
+export interface ModerationRemovalAction {
+  type: 'moderation-removal';
+  placeId: number;
+  removedOn: string;
+  reason: string;
+  until?: string;
+}
+
+export type NewAction = { type: 'open-url'; url: string } | ReplyAction | ModerationRemovalAction;
 
 export type Action = NewAction & { id: number; createdAt: string };
 

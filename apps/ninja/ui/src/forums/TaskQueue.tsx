@@ -1,7 +1,8 @@
+import { placeLabel } from './logic.ts';
 import type { Place, Site, Task } from './types.ts';
 
 const placeOf = (placeId: number, places: Place[] = []): string =>
-  places.find((place) => place.id === placeId)?.key ?? `lieu ${placeId}`;
+  placeLabel(places.find((place) => place.id === placeId)?.key ?? `lieu ${placeId}`);
 
 export interface TaskQueueProps {
   tasks: Task[];

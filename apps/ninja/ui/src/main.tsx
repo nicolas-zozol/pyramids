@@ -6,10 +6,14 @@
  *
  * Design: features/ninja-epic/forum-reply/forum-reply.design.md
  * Requirements: R-FORUMREPLY-121
+ *
+ * Design: features/ninja-epic/reddit-ratio/reddit-ratio.design.md
+ * Requirements: R-REDDITRATIO-81
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ForumsTab } from './forums/index.ts';
+import { RedditTab } from './reddit/index.ts';
 import { platformOfPath, Shell, type Platform } from './shell/index.ts';
 import './styles/ninja.css';
 
@@ -23,7 +27,7 @@ function render(platform: Platform): void {
   root.render(
     <StrictMode>
       <Shell platform={platform} today={new Date()} onSelect={select}>
-        {platform === 'forums' ? <ForumsTab /> : null}
+        {platform === 'forums' ? <ForumsTab /> : platform === 'reddit' ? <RedditTab /> : null}
       </Shell>
     </StrictMode>,
   );
