@@ -14,18 +14,25 @@
  * Requirements: R-BLOGROLLS-26, R-BLOGROLLS-61
  * Design: features/__done/pyramid-v2-epic/__done/seo-excellence/seo-excellence.design.md
  * Requirements: R-SEOEXCELLENCE-01, R-SEOEXCELLENCE-24
+ * Design: features/micro-intro-visits/micro-intro-visits.design.md
+ * Requirements: R-HELLOVISITS-42, R-HELLOVISITS-62
  */
 import { createRouter } from '@tanstack/react-router';
 import { NavigationFailure } from './components/NavigationFailure.tsx';
 import { NotFoundPage } from './components/NotFoundPage.tsx';
+import { rewriteIn, rewriteOut } from './hello-visits/index.ts';
 import { routeTree } from './routeTree.gen.ts';
 
-/** The router over the generated route tree, with the site's not-found and failure states. */
+/** The router over the generated route tree, with the site's not-found and failure states and the rewrite pair that maps each internal address to its landing page and back. */
 export function getRouter() {
   return createRouter({
     routeTree,
     defaultNotFoundComponent: NotFoundPage,
     defaultErrorComponent: NavigationFailure,
     scrollRestoration: true,
+    rewrite: {
+      input: ({ url }) => rewriteIn(url),
+      output: ({ url }) => rewriteOut(url),
+    },
   });
 }

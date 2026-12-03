@@ -53,7 +53,8 @@ set -f
 IFS=',' read -r -a origins <<< "$CORS_ORIGINS"
 set +f
 for origin in "${origins[@]}"; do
-  matches "^https://$host_re\$" "$origin" || usage_error "$env_file: CORS_ORIGINS holds '$origin', not an exact https origin"
+  matches "^https://$host_re\$" "$origin" || matches '^http://localhost:[0-9]{1,5}$' "$origin" \
+    || usage_error "$env_file: CORS_ORIGINS holds '$origin', neither an exact https origin nor http://localhost:<port>"
 done
 if [ -n "$branch_declared" ]; then
   matches '^[A-Za-z0-9._/-]+$' "$REQUIRED_BRANCH" || usage_error "$env_file: invalid REQUIRED_BRANCH"

@@ -3,6 +3,8 @@
  *
  * Design: features/leavelist/leavelist.design.md
  * Requirements: R-LEAVELIST-24, R-LEAVELIST-25, R-LEAVELIST-26, R-LEAVELIST-27, R-LEAVELIST-28, R-LEAVELIST-29, R-LEAVELIST-30
+ * Design: features/micro-intro-visits/micro-intro-visits.design.md
+ * Requirements: R-HELLOVISITS-101
  */
 export { LeavePage, type LeavePageProps } from './LeavePage.tsx';
 export { LeaveView, type LeaveViewProps } from './LeaveView.tsx';

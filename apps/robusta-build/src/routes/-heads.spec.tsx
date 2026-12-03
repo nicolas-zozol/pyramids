@@ -111,6 +111,7 @@ describe('the root route', () => {
         { kind: 'landing', locale: 'es' },
       ],
       rolls: await rollsOf('en'),
+      page: { kind: 'landing', locale: 'en' },
     });
     expect(await loadedAt('/articles/c/web')).toMatchObject({ locale: 'en' });
   });
@@ -127,6 +128,12 @@ describe('the root route', () => {
         },
       ],
       rolls: await rollsOf('en'),
+      page: {
+        kind: 'article',
+        locale: 'en',
+        category: 'privacy',
+        slug: 'leaving-gmail',
+      },
     });
     expect(getCounterparts).toHaveBeenCalledWith({
       data: {
@@ -140,6 +147,7 @@ describe('the root route', () => {
       locale: 'fr',
       counterparts: [],
       rolls: await rollsOf('fr'),
+      page: { kind: 'category', locale: 'fr', category: 'theory', page: 1 },
     });
   });
 
@@ -152,6 +160,15 @@ describe('the root route', () => {
     expect(
       ((await loadedAt('/articles/p/2')) as { rolls: unknown[] }).rolls,
     ).toHaveLength(6);
+  });
+
+  it('hands the page the address parses to on to the header, none where it names no page', async () => {
+    expect(await loadedAt('/fr/articles')).toMatchObject({
+      page: { kind: 'blog-home', locale: 'fr', page: 1 },
+    });
+    expect(
+      ((await loadedAt('/de')) as { page?: unknown }).page,
+    ).toBeUndefined();
   });
 
   it('falls back to the default Locale and asks for no counterpart where the address names no page, the 404 page included', async () => {
@@ -182,6 +199,7 @@ describe('the root route', () => {
       locale: 'fr',
       counterparts: [],
       rolls: await rollsOf('fr'),
+      page: { kind: 'category', locale: 'fr', category: 'theory', page: 1 },
     });
   });
 
@@ -198,6 +216,7 @@ describe('the root route', () => {
         { kind: 'landing', locale: 'es' },
       ],
       rolls: await rollsOf('en'),
+      page: { kind: 'landing', locale: 'en' },
     });
   });
 
@@ -467,6 +486,7 @@ describe('the four listing routes', () => {
         indexable: true,
         versions: [],
         posts: [],
+        rolls: [],
         ...(url.kind === 'category' ? { category: url.category } : {}),
       };
 

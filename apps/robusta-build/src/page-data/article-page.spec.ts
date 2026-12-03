@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getExcerptText } from '../content/article-index.ts';
-import { articlePage } from './article-page.ts';
+import { articlePage, descriptionOf } from './article-page.ts';
+import { readingMinutes } from './reading-minutes.ts';
 
 const YIELD_EN = 'the-source-of-yield-farming-profits';
 const YIELD_FR =
@@ -98,15 +99,57 @@ describe('articlePage', () => {
     expect(page).not.toHaveProperty('writtenUpdated');
   });
 
-  it('carries three related articles at most, of its own Locale, each a title and a canonical URL', async () => {
+  it('carries two related articles at most, of its own Locale, each a card with its canonical URL', async () => {
     const page = await articlePage({ locale: 'fr', slug: YIELD_FR });
 
     expect(page.related.length).toBeGreaterThan(0);
-    expect(page.related.length).toBeLessThanOrEqual(3);
+    expect(page.related.length).toBeLessThanOrEqual(2);
     for (const related of page.related) {
-      expect(Object.keys(related).sort()).toEqual(['title', 'url']);
       expect(related.url).toMatch(/^\/fr\/articles\//);
+      expect(related.date.year).toMatch(/^\d{4}$/);
     }
     expect(page.related[0].url).toMatch(/^\/fr\/articles\/c\/blockchain\//);
+    expect(page.related[0].category).toBe('blockchain');
+  });
+
+  it('counts its reading minutes from its text', async () => {
+    const page = await articlePage({ locale: 'en', slug: YIELD_EN });
+
+    expect(page.readingMinutes).toBeGreaterThan(1);
+    expect(page.readingMinutes).toBe(readingMinutes(page.html));
+  });
+
+  it('carries the alt text of its cover, empty while the article declares none', async () => {
+    const page = await articlePage({ locale: 'en', slug: YIELD_EN });
+
+    expect(page.coverAlt).toBe(page.article.imageAlt ?? '');
+  });
+
+  it('renders its text without its summary', async () => {
+    const page = await articlePage({ locale: 'en', slug: YIELD_EN });
+
+    expect(page.html).not.toContain('is not just a Ponzi scheme');
+  });
+});
+
+describe('descriptionOf', () => {
+  const entry = {
+    path: 'a.md',
+    slug: 'a',
+    locale: 'en',
+    title: 'A title',
+    date: '2024-03-05',
+    author: 'Nina',
+    tags: [],
+  };
+
+  it('is the excerpt as plain text', () => {
+    expect(descriptionOf({ ...entry, excerpt: 'A *fun* lede.' })).toBe(
+      'A fun lede.',
+    );
+  });
+
+  it('is the title of an article with no excerpt', () => {
+    expect(descriptionOf(entry)).toBe('A title');
   });
 });

@@ -1,5 +1,5 @@
-import type { NotePost } from '@robusta/pyramids-design-system';
-import { useContactEmail } from '../components/use-contact-email.ts';
+import { useContactEmail, WorkshopSection } from '../components/index.ts';
+import type { PostCardData } from '../page-data/index.ts';
 import { rbCompoundUrl } from '../rb-compound/index.ts';
 import { urlScheme } from '../routing/scheme.ts';
 import { buildUrl } from '../routing/url-scheme/index.ts';
@@ -9,13 +9,12 @@ import { HomeTop } from './HomeTop.tsx';
 import { MasalaSection } from './MasalaSection.tsx';
 import { NotesSection } from './NotesSection.tsx';
 import { WaitlistPopup, WAITLIST_ANCHOR } from './WaitlistPopup.tsx';
-import { WorkshopSection } from './WorkshopSection.tsx';
 
 export interface LandingPageProps {
   /** The page's Locale, whose page copy and blog home the page reads. */
   locale: string;
   /** The notes feed of that Locale, newest first; empty: no notes section. */
-  posts: NotePost[];
+  posts: PostCardData[];
 }
 
 /** The id of the Rooftop door, which every link to Rooftop leads to until it has a page of its own. */
@@ -32,9 +31,7 @@ export function LandingPage({ locale, posts }: LandingPageProps) {
 
   return (
     <>
-      <div className="rb-sec">
-        <HelloBand locale={locale} />
-      </div>
+      <HelloBand locale={locale} />
       <main>
         <div className="rb-sec">
           <HomeTop

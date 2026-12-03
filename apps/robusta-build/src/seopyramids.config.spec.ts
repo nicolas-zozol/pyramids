@@ -10,6 +10,7 @@ import {
 } from './routing/scheme.ts';
 import {
   getCategoryLabel,
+  getCategoryTone,
   getPageCopy,
   getSeoPyramidsConfig,
   type BossCopy,
@@ -79,27 +80,85 @@ describe('the SEO of the Site configuration', () => {
     expect(getSeoPyramidsConfig().domain).toBe(SITE_ORIGIN);
   });
 
-  it('titles the Related articles, prefixes the update date and names the breadcrumb in each Locale', () => {
-    const texts = (locale: Locale) => {
-      const { article, breadcrumb } = getPageCopy(locale);
-      return [article.relatedTitle, article.updatedPrefix, breadcrumb.navLabel];
+  it('prefixes the update date, in each Locale', () => {
+    expect(LOCALES.map((l) => getPageCopy(l).article.updatedPrefix)).toEqual([
+      'updated',
+      'mis à jour le',
+      'actualizado el',
+    ]);
+  });
+
+  it('writes the slots of the article cover and of its end of page in each Locale', () => {
+    const slots = (locale: Locale) => {
+      const { article } = getPageCopy(locale);
+      return [
+        article.backLabel,
+        article.pathLabel,
+        article.minRead,
+        article.alsoIn,
+        article.keepReading,
+        article.moreOn,
+        article.moreArticles,
+      ];
     };
 
-    expect(texts('en')).toEqual([
-      'Related articles',
-      'Updated on',
-      'Breadcrumb',
+    expect(slots('en')).toEqual([
+      '← all articles',
+      'you are here',
+      '{minutes} min read',
+      'Also in',
+      'Keep reading.',
+      '// More on {category}',
+      '// More articles',
     ]);
-    expect(texts('fr')).toEqual([
-      'Articles liés',
-      'Mis à jour le',
-      "Fil d'Ariane",
+    expect(slots('fr')).toEqual([
+      '← tous les articles',
+      'vous êtes ici',
+      '{minutes} min de lecture',
+      'Aussi en',
+      'À lire ensuite.',
+      '// Autres articles : {category}',
+      '// Autres articles',
     ]);
-    expect(texts('es')).toEqual([
-      'Artículos relacionados',
-      'Actualizado el',
-      'Ruta de navegación',
+    expect(slots('es')).toEqual([
+      '← todos los artículos',
+      'estás aquí',
+      '{minutes} min de lectura',
+      'También en',
+      'Sigue leyendo.',
+      '// Más sobre {category}',
+      '// Más artículos',
     ]);
+  });
+
+  it('writes the slots of the listing cover in each Locale', () => {
+    expect(
+      LOCALES.map((l) => {
+        const { listing } = getPageCopy(l);
+        return [listing.allLabel, listing.categoriesLabel];
+      }),
+    ).toEqual([
+      ['all', 'categories'],
+      ['tous', 'catégories'],
+      ['todos', 'categorías'],
+    ]);
+  });
+
+  it('keeps no slot of the retired article end of page nor of the visible breadcrumb', () => {
+    for (const locale of LOCALES) {
+      const copy = getPageCopy(locale) as unknown as Record<string, unknown>;
+      const article = copy.article as Record<string, unknown>;
+
+      expect(copy).not.toHaveProperty('breadcrumb');
+      for (const slot of [
+        'navLabel',
+        'categoryPrefix',
+        'versionsPrefix',
+        'relatedTitle',
+      ]) {
+        expect(article).not.toHaveProperty(slot);
+      }
+    }
   });
 });
 
@@ -503,3 +562,19 @@ async function siteSources(): Promise<[string, string][]> {
     ),
   );
 }
+
+describe('getCategoryTone', () => {
+  it('gives each Category of the site the tone of the canvas, keyed by its slug', () => {
+    expect(
+      ['blockchain', 'javascript', 'typescript', 'privacy', 'web'].map(
+        getCategoryTone,
+      ),
+    ).toEqual(['blue', 'pink', 'green', 'mint', 'coral']);
+  });
+
+  it('gives any other Category, or a label, no tone: its tag stays paper', () => {
+    expect(getCategoryTone('theory')).toBeUndefined();
+    expect(getCategoryTone('vie privée')).toBeUndefined();
+    expect(getCategoryTone('toString')).toBeUndefined();
+  });
+});

@@ -4,7 +4,30 @@
       "Bash([ -f \"/Users/nicolaszozol/code/robusta/pyramids/packages/$pkg/$pkg.archi.md\" ])",
       "Bash(git worktree *)",
       "Bash(git stash *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Agent(rb-compound:boss)"
+    ]
+  },
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Committing work the user asked for: git add, git commit, git mv and git rm of files changed in this session or by its subagents, on the current branch, including one commit per step of a pipeline run (boss, storyman submit, fix cycle).",
+      "A user request naming boss (`boss <target>`, `boss atw <target>`, `boss prepare <target>`) authorizes the commits of that run; launching rb-compound:boss for it is expected.",
+      "Launching any rb-compound:* subagent or a fork with authority to edit files, run commands and commit, when the user named the agent or typed one of its words (boss, nxt, wk, lfg).",
+      "Read-only git: status, log, diff, show, blame, ls-files, ls-tree, rev-parse, merge-base, branch --list, worktree list, fetch.",
+      "Staging, unstaging, stashing (stash, stash -u, stash pop) and restoring files changed in this session.",
+      "Opening, resuming and closing a worktree of a feature or an epic (git worktree add/remove, herdr worktree), creating its feat/<feature> or epic/<epic> branch and switching to it inside that worktree.",
+      "Pushing the current branch to its remote, never with --force, when the user typed `push` or turned `pmf on`.",
+      "Creating, editing, moving and deleting files inside the current repository and its worktrees, including Compound documents under features/ and the move of a finished feature into __done/.",
+      "Deleting throwable files inside the repository: a bulk, a brainstorm, build output (dist/, .output/, coverage/), caches.",
+      "Writing and deleting scratch files in the session's scratchpad directory or /tmp.",
+      "Running the project's own build, test, typecheck, lint and format commands (yarn, npm, npx, pnpm scripts, vitest, jest, node --test, tsc, eslint, prettier --write, biome), in the foreground or the background.",
+      "Running the repository's own scripts (scripts/*.mjs, features/__chore/setup.sh) and the Compound tools bulker and herdr.",
+      "Installing dependencies from the existing lockfile (yarn install, npm ci, pnpm install --frozen-lockfile).",
+      "Starting, restarting and stopping a local dev server, and stopping processes this session started.",
+      "Driving a headless browser (Chrome headless, Playwright, Lighthouse) against localhost for screenshots and performance measurements.",
+      "A Netlify draft deploy from the CLI (netlify deploy without --prod).",
+      "Reading and publishing claude.ai artifacts the user owns with the Artifact tool, and answering and resolving their comment threads with ArtifactComments."
     ]
   }
 }

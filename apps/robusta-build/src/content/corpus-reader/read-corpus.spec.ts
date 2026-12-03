@@ -200,6 +200,50 @@ describe('readCorpus — what makes a file an article', () => {
   });
 });
 
+describe('readCorpus — the opening block and the cover text', () => {
+  const FRONT = `title: 'A'\nlocale: 'en'\ndate: '2021-01-01'\nauthor: 'Nina'\npublished: true`;
+
+  it('indexes an article with no separator, without an excerpt and without a violation', async () => {
+    const root = await writeCorpus({
+      'a.md': article(FRONT, { excerpt: null }),
+    });
+
+    const read = await readCorpus(spec(root));
+
+    expect(read.violations).toEqual([]);
+    expect(read.articles).toHaveLength(1);
+    expect('excerpt' in read.articles[0]).toBe(false);
+  });
+
+  it('reads an empty opening block as no excerpt', async () => {
+    const root = await writeCorpus({
+      'a.md': article(FRONT, { excerpt: '   ' }),
+    });
+
+    const { articles } = await readCorpus(spec(root));
+
+    expect('excerpt' in articles[0]).toBe(false);
+  });
+
+  it('reads imageAlt from the frontmatter, an empty one reading absent', async () => {
+    const root = await writeCorpus({
+      'with.md': article(`${FRONT}\nimageAlt: 'A vault door'`),
+      'empty.md': article(
+        `title: 'E'\nlocale: 'en'\ndate: '2021-01-02'\nauthor: 'Nina'\npublished: true\nimageAlt: ''`,
+      ),
+    });
+
+    const { articles } = await readCorpus(spec(root));
+
+    expect(articles.find((a) => a.path === 'with.md')?.imageAlt).toBe(
+      'A vault door',
+    );
+    expect(
+      'imageAlt' in (articles.find((a) => a.path === 'empty.md') ?? {}),
+    ).toBe(false);
+  });
+});
+
 describe('readCorpus — published', () => {
   it('carries an article only when it declares itself published', async () => {
     const root = await writeCorpus({
@@ -249,10 +293,6 @@ describe('readCorpus — the schema', () => {
       'no-locale.md': article(
         `title: 'No locale'\ndate: '2021-01-01'\nauthor: 'Nina'\npublished: true`,
       ),
-      'no-excerpt.md': article(
-        `title: 'No excerpt'\nlocale: 'en'\ndate: '2021-01-01'\nauthor: 'Nina'\npublished: true`,
-        { excerpt: null },
-      ),
       'no-author.md': article(
         `title: 'No author'\nlocale: 'en'\ndate: '2021-01-01'\npublished: true`,
       ),
@@ -266,7 +306,6 @@ describe('readCorpus — the schema', () => {
         { code: 'missing-field', path: 'no-title.md', field: 'title' },
         { code: 'missing-field', path: 'no-date.md', field: 'date' },
         { code: 'missing-field', path: 'no-locale.md', field: 'locale' },
-        { code: 'missing-field', path: 'no-excerpt.md', field: 'excerpt' },
         { code: 'missing-field', path: 'no-author.md', field: 'author' },
       ]),
     );

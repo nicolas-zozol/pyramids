@@ -13,16 +13,19 @@
  * Requirements: R-SEOEXCELLENCE-02, R-SEOEXCELLENCE-81, R-SEOEXCELLENCE-101
  * Design: features/__done/pyramid-v2-epic/__done/retire-robusta-v1/retire-robusta-v1.design.md
  * Requirements: R-RETIREV1-41, R-RETIREV1-61
+ * Design: features/article-pages/article-pages.design.md
+ * Requirements: R-ARTICLECOVER-01, R-ARTICLECOVER-05, R-ARTICLECOVER-24
  */
-import type { Nodes } from 'mdast';
-import { remark } from 'remark';
 import {
+  adviseOn,
   describeViolation,
+  excerptText,
   readArticleBody,
   readCorpus,
   resolveAssetUrl,
   type ArticleBody,
   type ArticleEntry,
+  type CorpusAdvice,
   type TranslationNotice,
 } from './corpus-reader/index.ts';
 import { corpus } from './corpus.ts';
@@ -92,24 +95,12 @@ export function getAssetUrl(
   return resolveAssetUrl(corpus, entry, reference);
 }
 
-/** The excerpt as plain text, whole: markdown marks dropped, their text kept, lines and paragraphs joined by one space. */
-export function getExcerptText(entry: ArticleIndexEntry): string {
-  return plainText(remark().parse(entry.excerpt)).replace(/\s+/g, ' ').trim();
+/** The excerpt as plain text, whole; undefined when the article has none. */
+export function getExcerptText(entry: ArticleIndexEntry): string | undefined {
+  return entry.excerpt === undefined ? undefined : excerptText(entry.excerpt);
 }
 
-function plainText(node: Nodes): string {
-  if (node.type === 'text' || node.type === 'inlineCode') {
-    return node.value;
-  }
-  if (node.type === 'break') {
-    return ' ';
-  }
-  if (!('children' in node)) {
-    return '';
-  }
-  // Blocks are joined by a space, the inline nodes of one block by nothing.
-  const separator = BLOCK_CONTAINERS.has(node.type) ? ' ' : '';
-  return node.children.map((child) => plainText(child)).join(separator);
+/** What the build advises on the published articles: never fatal, a corpus violation excepted, thrown as `getArticleIndex` does. */
+export async function getCorpusAdvice(): Promise<readonly CorpusAdvice[]> {
+  return adviseOn(corpus, await getArticleIndex());
 }
-
-const BLOCK_CONTAINERS = new Set(['root', 'blockquote', 'list', 'listItem']);

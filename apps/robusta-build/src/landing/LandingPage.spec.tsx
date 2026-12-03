@@ -1,4 +1,4 @@
-import type { NotePost, TextRun } from '@robusta/pyramids-design-system';
+import type { TextRun } from '@robusta/pyramids-design-system';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Footer, Header, MATH_URL } from '../chrome/index.ts';
 import {
@@ -9,6 +9,7 @@ import {
   workingHardMascotSrc,
 } from '../design-system/assets.ts';
 import { localeRolls } from '../page-data/locale-rolls.ts';
+import type { PostCardData } from '../page-data/index.ts';
 import { notesFeed } from '../page-data/notes-feed.ts';
 import { pageCounterparts } from '../page-data/page-counterparts.ts';
 import { rbCompoundUrl } from '../rb-compound/index.ts';
@@ -21,6 +22,7 @@ import {
 } from '../routing/url-scheme/index.ts';
 import {
   getCategoryLabel,
+  getCategoryTone,
   getPageCopy,
   getSeoPyramidsConfig,
 } from '../seopyramids.config.ts';
@@ -59,7 +61,7 @@ const privacyOf = (locale: Locale) =>
 /** A landing page as the prerender writes it: the chrome around it, on the real feed of its Locale. */
 async function landingPage(
   locale: Locale,
-  posts?: NotePost[],
+  posts?: PostCardData[],
 ): Promise<string> {
   const page = { kind: 'landing', locale } as const;
   const rolls = await localeRolls({ locale });
@@ -93,8 +95,8 @@ async function suppliedTexts(locale: Locale): Promise<Set<string>> {
       ...stringsOf(copy),
       ...otherLocaleNames,
       contact.decoyEmail,
-      ...feed.flatMap((post) => [post.title, post.date]),
-      ...stringsOf(feed.map((post) => [post.dateParts, post.summary])),
+      ...feed.map((post) => post.title),
+      ...stringsOf(feed.map((post) => [post.date, post.summary])),
       ...MINI_STEPS,
       ...stringsOf(MASALA_RECIPES),
       ...MASALA_WORDS.map((word) => word.term),
@@ -551,11 +553,12 @@ describe('every link of the three landing pages', () => {
       const notes = notesOf(pages[locale]);
 
       for (const post of feed) {
-        expect(anchorsTo(notes, post.href ?? '')).toEqual([
-          `<a class="sk-box rb-post" href="${htmlText(post.href ?? '')}">`,
+        expect(anchorsTo(notes, post.url)).toEqual([
+          `<a class="sk-box rb-post" href="${htmlText(post.url)}">`,
         ]);
+        const tone = getCategoryTone(post.category ?? '');
         expect(notes).toContain(
-          `<span class="sk-tag">${htmlText(getCategoryLabel(locale, post.tag ?? ''))}</span>`,
+          `<span class="sk-tag${tone === undefined ? '' : ` sk-tag--${tone}`}">${htmlText(getCategoryLabel(locale, post.category ?? ''))}</span>`,
         );
       }
     }
@@ -575,7 +578,7 @@ describe('every link of the three landing pages', () => {
       for (const other of others)
         expect(anchorsTo(pages[locale], blogHome(other))).toHaveLength(0);
       for (const post of feed)
-        expect(anchorsTo(pages[locale], post.href ?? '')).toHaveLength(1);
+        expect(anchorsTo(pages[locale], post.url)).toHaveLength(1);
     }
   });
 });

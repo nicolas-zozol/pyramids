@@ -24,6 +24,7 @@ export function PrivacyPage({ locale }: PrivacyPageProps) {
           ))}
         </ul>
         <p>{copy.logs}</p>
+        <p>{copy.cookies}</p>
         <h2>{copy.whyTitle}</h2>
         <p>{copy.why}</p>
         <h2>{copy.leaveTitle}</h2>

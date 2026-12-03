@@ -54,6 +54,37 @@ describe('routeTableReport', () => {
     });
   });
 
+  // R-HELLOVISITS-45
+  it('counts the internal addresses among the derived and built pages', () => {
+    const withInternal = {
+      ...agreeing,
+      htmlFiles: [...agreeing.htmlFiles, 'no-hello.html', 'fr/no-hello.html'],
+      internalUrls: ['/no-hello', '/fr/no-hello'],
+    };
+
+    expect(routeTableReport(withInternal)).toMatchObject({
+      ok: true,
+      built: 8,
+      builtButNotDerived: [],
+      derivedButNotBuilt: [],
+    });
+    expect(
+      routeTableReport({
+        ...withInternal,
+        htmlFiles: agreeing.htmlFiles,
+      }).derivedButNotBuilt,
+    ).toEqual(['/no-hello', '/fr/no-hello']);
+  });
+
+  it('names an internal address written but not derived', () => {
+    expect(
+      routeTableReport({
+        ...agreeing,
+        htmlFiles: [...agreeing.htmlFiles, 'no-hello.html'],
+      }).builtButNotDerived,
+    ).toEqual(['/no-hello']);
+  });
+
   it('keeps the not-found page out of the comparison', () => {
     const report = routeTableReport(agreeing);
 

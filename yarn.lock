@@ -2009,6 +2009,7 @@ __metadata:
     eslint: "npm:8.57.0"
     eslint-plugin-react: "npm:^7.35.2"
     gray-matter: "npm:^4.0.3"
+    image-size: "npm:^2.3.0"
     lighthouse: "npm:12.8.2"
     pg: "npm:^8.16.0"
     puppeteer-core: "npm:25.19.0"
@@ -6168,6 +6169,15 @@ __metadata:
   version: 5.3.2
   resolution: "ignore@npm:5.3.2"
   checksum: 10c0/f9f652c957983634ded1e7f02da3b559a0d4cc210fca3792cb67f1b153623c9c42efdc1c4121af171e295444459fc4a9201101fb041b1104a3c000bccb188337
+  languageName: node
+  linkType: hard
+
+"image-size@npm:^2.3.0":
+  version: 2.3.0
+  resolution: "image-size@npm:2.3.0"
+  bin:
+    image-size: bin/image-size.js
+  checksum: 10c0/5b83f730b6e70b16ecc19dd07706ca0c75db834e9db5d86fea28d3a8406fc3966d6ed8d9edff3f81b5c77bed899098eb7e2c3a875ef2c77227f1c7637848cdaa
   languageName: node
   linkType: hard
 

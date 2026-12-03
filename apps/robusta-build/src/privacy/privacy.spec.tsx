@@ -145,6 +145,30 @@ describe('PrivacyPage', () => {
     },
   );
 
+  // R-HELLOVISITS-101, AC-HELLOVISITS-10
+  const DURATIONS = {
+    en: ['6 months', '30 minutes'],
+    fr: ['6 mois', '30 minutes'],
+    es: ['6 meses', '30 minutos'],
+  } as const;
+
+  it.each(LOCALES)(
+    'has one paragraph on rb_visits, rb_seen and their duration right after the logs line, in %s',
+    async (locale) => {
+      const html = await pageOf(locale);
+      const { logs, cookies, whyTitle } = getPageCopy(locale).privacy;
+
+      expect(cookies).toContain('rb_visits');
+      expect(cookies).toContain('rb_seen');
+      for (const duration of DURATIONS[locale]) {
+        expect(cookies).toContain(duration);
+      }
+      expect(html).toContain(
+        `<p>${htmlText(logs)}</p><p>${htmlText(cookies)}</p><h2>${htmlText(whyTitle)}</h2>`,
+      );
+    },
+  );
+
   it.each(LOCALES)(
     'links to the leave page of its Locale and to a mailto, with no class beyond the design system, in %s',
     async (locale) => {

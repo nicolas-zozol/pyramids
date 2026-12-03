@@ -3,7 +3,7 @@ import { Footer, Header } from '../chrome/index.ts';
 import { localeRolls } from '../page-data/locale-rolls.ts';
 import { pageCounterparts } from '../page-data/page-counterparts.ts';
 import { rollPage } from '../page-data/roll-page.ts';
-import type { RollPage } from '../page-data/index.ts';
+import type { PostCardData, RollPage } from '../page-data/index.ts';
 import { contentUrls } from '../routing/content-urls.ts';
 import { LOCALES, urlScheme } from '../routing/scheme.ts';
 import {
@@ -37,7 +37,11 @@ const isRoll = (page: PageUrl): page is RollUrl =>
 async function listingPage(url: RollUrl): Promise<string> {
   return renderInRouter(
     <>
-      <Header locale={url.locale} counterparts={await pageCounterparts(url)} />
+      <Header
+        locale={url.locale}
+        counterparts={await pageCounterparts(url)}
+        page={url}
+      />
       <ListingPage page={await rollPage(url)} url={url} />
       <Footer
         locale={url.locale}
@@ -64,24 +68,32 @@ function suppliedTexts(locale: string, page: RollPage): Set<string> {
       ...stringsOf(getPageCopy(locale)),
       ...otherLocaleNames,
       contact.decoyEmail,
-      ...page.posts.flatMap((post) => [post.title, post.date]),
+      ...page.posts.flatMap((post) => [post.title, ...stringsOf(post)]),
       ...BRAND,
     ].map(htmlText),
   );
 }
 
-const fixturePost = (n: number) => ({
+const fixturePost = (n: number): PostCardData => ({
   title: `Article ${n}`,
-  href: `/articles/c/web/article-${n}`,
-  tag: 'web',
-  date: 'Dec 1, 2022',
+  url: `/articles/c/web/article-${n}`,
+  category: 'web',
+  date: { month: 'Dec', day: '1', year: '2022' },
+  summary: `Summary ${n}.`,
 });
+
+const EN_ROLLS: RollUrl[] = [
+  { kind: 'blog-home', locale: 'en', page: 1 },
+  { kind: 'category', locale: 'en', category: 'web', page: 1 },
+  { kind: 'category', locale: 'en', category: 'blockchain', page: 1 },
+];
 
 const firstOfTwo: RollPage = {
   locale: 'en',
   indexable: true,
   versions: [],
   posts: Array.from({ length: 12 }, (_, i) => fixturePost(i + 1)),
+  rolls: EN_ROLLS,
   nextUrl: '/articles/p/2',
 };
 
@@ -90,6 +102,7 @@ const secondOfThree: RollPage = {
   indexable: true,
   versions: [],
   posts: Array.from({ length: 12 }, (_, i) => fixturePost(i + 13)),
+  rolls: EN_ROLLS,
   previousUrl: '/articles',
   nextUrl: '/articles/p/3',
 };
@@ -102,11 +115,31 @@ const emptyBlogHome: RollPage = {
   indexable: false,
   versions: [],
   posts: [],
+  rolls: [],
 };
 
-const navOf = (html: string) => /<nav\b[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+const paginationOf = (html: string) =>
+  /<nav\b[^>]*aria-label="(?:Pages|Páginas)[^>]*>[\s\S]*?<\/nav>/.exec(
+    html,
+  )?.[0] ?? '';
 const mainOf = (html: string) =>
   /<main\b[\s\S]*?<\/main>/.exec(html)?.[0] ?? '';
+const coverOf = (html: string) =>
+  /<div class="rb-band rb-article-cover">[\s\S]*?<\/nav><\/div><\/div><\/div>/.exec(
+    html,
+  )?.[0] ?? '';
+const tagsOf = (cover: string) =>
+  [
+    ...cover.matchAll(
+      /<a class="rb-article-tag([^"]*)"([^>]*)><span class="sk-tag([^"]*)">([^<]*)<\/span><\/a>/g,
+    ),
+  ].map(([, here, attrs, tone, label]) => ({
+    label,
+    tone: tone.trim(),
+    here: here.includes('is-here'),
+    current: attrs.includes('aria-current="page"'),
+    href: /href="([^"]*)"/.exec(attrs)?.[1],
+  }));
 
 let rolls: RollUrl[];
 let pages: Map<RollUrl, string>;
@@ -121,78 +154,192 @@ beforeAll(async () => {
 });
 
 describe('ListingPage', () => {
-  it('heads the blog home with the blog title of its Locale, and a Category roll with its label', async () => {
+  const blogCategory = (locale: string, category: string): RollPage => ({
+    ...emptyBlogHome,
+    locale,
+    category,
+  });
+
+  it('heads the blog home with the title of the notes of its Locale, and a Category roll with its label, in the one h1 of the cover', async () => {
     const english = await renderInRouter(
       <ListingPage page={emptyBlogHome} url={EN_HOME_1} />,
     );
     const theory = await renderInRouter(
       <ListingPage
-        page={{ ...emptyBlogHome, locale: 'fr', category: 'theory' }}
+        page={blogCategory('fr', 'theory')}
         url={{ kind: 'category', locale: 'fr', category: 'theory', page: 1 }}
       />,
     );
 
+    expect(english.match(/<h1/g)).toHaveLength(1);
     expect(/<h1[^>]*>([^<]*)<\/h1>/.exec(english)?.[1]).toBe(
-      htmlText(getPageCopy('en').listing.blogTitle),
+      htmlText(getPageCopy('en').landing.notes.title),
     );
     expect(/<h1[^>]*>([^<]*)<\/h1>/.exec(theory)?.[1]).toBe(
       htmlText(getCategoryLabel('fr', 'theory')),
     );
   });
 
-  it('renders in one <main> the h1, then the roll by NotesPreview without eyebrow, title nor "all articles" link', async () => {
-    const html = mainOf(
-      await renderInRouter(<ListingPage page={firstOfTwo} url={EN_HOME_1} />),
+  // R-ARTICLECOVER-47, AC-ARTICLECOVER-3: the cover of handoff section B, without image.
+  it('writes the cover of the handoff: the band, the title, the lede of the blog home, the nav of the categories, no image', async () => {
+    const { head } = getPageCopy('en').listing;
+    const { categoriesLabel } = getPageCopy('en').listing;
+    const html = await renderInRouter(
+      <ListingPage page={firstOfTwo} url={EN_HOME_1} />,
     );
 
-    expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('sk-notes-preview'));
-    expect(html.match(/class="sk-box sk-notes-preview__post"/g)).toHaveLength(
-      12,
+    expect(html).toMatch(
+      /<div class="rb-sec"><div class="rb-band rb-article-cover"><div class="rb-wrap"><div><h1 class="rb-title">/,
     );
-    expect(html).not.toMatch(
-      /<h2|sk-notes-preview__eyebrow|sk-notes-preview__all/,
+    expect(html).toContain(
+      `<p class="rb-lede">${htmlText(head.blogHome.description)}</p>`,
     );
+    expect(html).toContain(
+      `<nav class="rb-article-path" aria-label="${htmlText(categoriesLabel)}">`,
+    );
+    expect(coverOf(html)).not.toContain('rb-shot');
   });
 
-  it('names each Category of a post by its label in the Locale of the page', async () => {
+  it('gives a Category roll the lede of the blog home', async () => {
     const html = await renderInRouter(
       <ListingPage
-        page={{
-          locale: 'fr',
-          indexable: true,
-          versions: [],
-          posts: [
-            {
-              title: 'Quitter Gmail',
-              href: '/fr/a',
-              tag: 'privacy',
-              date: '24 mai 2019',
-            },
-          ],
-        }}
-        url={{ kind: 'blog-home', locale: 'fr', page: 1 }}
+        page={{ ...emptyBlogHome, category: 'web', rolls: EN_ROLLS }}
+        url={{ kind: 'category', locale: 'en', category: 'web', page: 1 }}
       />,
     );
 
-    expect(html).toContain(`>${htmlText(getCategoryLabel('fr', 'privacy'))}<`);
-    expect(html).not.toMatch(/>privacy</);
+    expect(html).toContain(
+      `<p class="rb-lede">${htmlText(getPageCopy('en').listing.head.blogHome.description)}</p>`,
+    );
   });
 
-  it('links the next page from the first one, in a nav named by the page copy', async () => {
-    const { pagination } = getPageCopy('en').listing;
-    const nav = navOf(
-      await renderInRouter(<ListingPage page={firstOfTwo} url={EN_HOME_1} />),
+  it('offers all first, then the categories of the rolls by label, each tinted and linked to its roll', async () => {
+    const tags = tagsOf(
+      coverOf(
+        await renderInRouter(<ListingPage page={firstOfTwo} url={EN_HOME_1} />),
+      ),
     );
+
+    expect(tags).toEqual([
+      { label: 'all', tone: '', here: true, current: true, href: '/articles' },
+      {
+        label: 'blockchain',
+        tone: 'sk-tag--blue',
+        here: false,
+        current: false,
+        href: '/articles/c/blockchain',
+      },
+      {
+        label: 'web',
+        tone: 'sk-tag--coral',
+        here: false,
+        current: false,
+        href: '/articles/c/web',
+      },
+    ]);
+  });
+
+  it('sorts the categories by their label in the collation of the Locale, and tints those that have a tone', async () => {
+    const rolls: RollUrl[] = [
+      { kind: 'blog-home', locale: 'fr', page: 1 },
+      ...['web', 'privacy', 'theory', 'typescript', 'blockchain'].map(
+        (category): RollUrl => ({
+          kind: 'category',
+          locale: 'fr',
+          category,
+          page: 1,
+        }),
+      ),
+    ];
+    const tags = tagsOf(
+      coverOf(
+        await renderInRouter(
+          <ListingPage
+            page={{ ...emptyBlogHome, locale: 'fr', rolls }}
+            url={{ kind: 'blog-home', locale: 'fr', page: 1 }}
+          />,
+        ),
+      ),
+    );
+
+    expect(tags.map((tag) => tag.label)).toEqual([
+      'tous',
+      'blockchain',
+      'théorie',
+      'typescript',
+      'vie privée',
+      'web',
+    ]);
+    expect(tags.find((tag) => tag.label === 'théorie')?.tone).toBe('');
+    expect(tags.find((tag) => tag.label === 'vie privée')?.tone).toBe(
+      'sk-tag--mint',
+    );
+  });
+
+  it('marks the current Category, and not all, on its page, from page 2 on included', async () => {
+    for (const page of [1, 2]) {
+      const tags = tagsOf(
+        coverOf(
+          await renderInRouter(
+            <ListingPage
+              page={{ ...firstOfTwo, category: 'web' }}
+              url={{ kind: 'category', locale: 'en', category: 'web', page }}
+            />,
+          ),
+        ),
+      );
+
+      expect(tags.filter((tag) => tag.here).map((tag) => tag.label)).toEqual([
+        'web',
+      ]);
+      expect(tags.filter((tag) => tag.current).map((tag) => tag.label)).toEqual(
+        ['web'],
+      );
+    }
+  });
+
+  it('renders in one <main> the cards, one per post and the same as everywhere, then the workshop card outside it', async () => {
+    const html = await renderInRouter(
+      <ListingPage page={firstOfTwo} url={EN_HOME_1} />,
+    );
+    const main = mainOf(html);
+
+    expect(main).toMatch(/^<main class="rb-wrap"><ul class="rb-posts">/);
+    expect(main.match(/<li><a class="sk-box rb-post"/g)).toHaveLength(12);
+    expect(main).toContain('<span class="sk-tag sk-tag--coral">web</span>');
+    expect(main).not.toContain('<h1');
+    expect(html.indexOf('</main>')).toBeLessThan(html.indexOf('rb-workshop'));
+  });
+
+  it('writes no breadcrumb, whatever the page', async () => {
+    const html = await renderInRouter(
+      <ListingPage
+        page={{ ...firstOfTwo, category: 'web' }}
+        url={{ kind: 'category', locale: 'en', category: 'web', page: 2 }}
+      />,
+    );
+
+    expect(html).not.toContain('<ol');
+    expect(html).not.toContain('aria-current="page"><');
+  });
+
+  it('links the next page from the first one, in a nav named by the page copy, after the cards', async () => {
+    const { pagination } = getPageCopy('en').listing;
+    const html = await renderInRouter(
+      <ListingPage page={firstOfTwo} url={EN_HOME_1} />,
+    );
+    const nav = paginationOf(html);
 
     expect(nav).toContain(`aria-label="${htmlText(pagination.navLabel)}"`);
     expect(hrefs(nav)).toEqual(['/articles/p/2']);
     expect(nav).toContain(`>${htmlText(pagination.olderLabel)}<`);
     expect(nav).not.toContain(htmlText(pagination.newerLabel));
+    expect(html.lastIndexOf('rb-post-title')).toBeLessThan(html.indexOf(nav));
   });
 
   it('links page 2 back to the first page without /p/, and on to page 3', async () => {
     const { pagination } = getPageCopy('en').listing;
-    const nav = navOf(
+    const nav = paginationOf(
       await renderInRouter(
         <ListingPage page={secondOfThree} url={EN_HOME_2} />,
       ),
@@ -203,16 +350,13 @@ describe('ListingPage', () => {
     expect(nav).toContain(`>${htmlText(pagination.newerLabel)}<`);
   });
 
-  it('has no nav on a roll of one page, and shows only its title on an empty blog home', async () => {
+  it('has no pagination nav on a roll of one page, and no card on an empty blog home', async () => {
     const empty = await renderInRouter(
       <ListingPage page={emptyBlogHome} url={EN_HOME_1} />,
     );
 
-    expect(empty).not.toContain('<nav');
-    expect(empty).not.toContain('sk-notes-preview__post');
-    expect(readableTexts(mainOf(empty))).toEqual([
-      htmlText(getPageCopy('en').listing.blogTitle),
-    ]);
+    expect(paginationOf(empty)).toBe('');
+    expect(empty).not.toContain('rb-post');
   });
 
   it('throws naming the Category and the Locale when the Locale has no label for the roll’s Category', () => {
@@ -224,12 +368,15 @@ describe('ListingPage', () => {
     ).toThrow(/"web"[\s\S]*"es"/);
   });
 
-  it('throws naming the Category and the Locale when the Locale has no label for a post’s Category', () => {
+  it('throws naming the Category and the Locale when the Locale has no label for a Category of its rolls', () => {
     expect(() =>
       ListingPage({
         page: {
           ...emptyBlogHome,
-          posts: [{ title: 't', href: '/a', tag: 'theory', date: 'd' }],
+          rolls: [
+            EN_HOME_1,
+            { kind: 'category', locale: 'en', category: 'theory', page: 1 },
+          ],
         },
         url: EN_HOME_1,
       }),
@@ -261,18 +408,27 @@ describe('the listing pages of the site', () => {
     }
   });
 
-  it('list each post with a link to its article page, and its Category label on the blog home only', async () => {
+  it('list each post with a link to its article page, one h1 and no breadcrumb', async () => {
     for (const [url, html] of pages) {
       const page = await rollPage(url);
       const main = mainOf(html);
 
       for (const post of page.posts)
-        expect(anchorsTo(main, post.href ?? '')).toHaveLength(1);
-      expect(main.match(/class="sk-tag/g)?.length ?? 0).toBe(
-        url.kind === 'blog-home'
-          ? page.posts.filter((post) => post.tag !== undefined).length
-          : 0,
-      );
+        expect(anchorsTo(main, post.url)).toHaveLength(1);
+      expect(html.match(/<h1/g), buildUrl(urlScheme, url)).toHaveLength(1);
+      expect(html).not.toContain('<ol');
+    }
+  });
+
+  it('offer all the categories of their Locale and none of another, the current page marked', async () => {
+    for (const [url, html] of pages) {
+      const tags = tagsOf(coverOf(html));
+      const expected = (await rollPage(url)).rolls;
+
+      expect(tags, buildUrl(urlScheme, url)).toHaveLength(expected.length);
+      expect(tags.filter((tag) => tag.current).map((tag) => tag.href)).toEqual([
+        buildUrl(urlScheme, { ...url, page: 1 }),
+      ]);
     }
   });
 
@@ -283,11 +439,11 @@ describe('the listing pages of the site', () => {
       expect(classNames(html).filter((name) => !known.has(name))).toEqual([]);
   });
 
-  it('style the h1 and the nav with values of the design system alone', async () => {
+  it('style the pagination nav with values of the design system alone', async () => {
     const html = await renderInRouter(
       <ListingPage page={secondOfThree} url={EN_HOME_2} />,
     );
-    const styles = [...mainOf(html).matchAll(/\sstyle="([^"]*)"/g)].map(
+    const styles = [...paginationOf(html).matchAll(/\sstyle="([^"]*)"/g)].map(
       ([, style]) => style,
     );
 
@@ -396,6 +552,7 @@ describe('rollTrail', () => {
     indexable: true,
     versions: [],
     posts: [],
+    rolls: [],
   };
   const blogTitle = getPageCopy('fr').listing.blogTitle;
   const theory = getCategoryLabel('fr', 'theory');
@@ -432,40 +589,6 @@ describe('rollTrail', () => {
         { kind: 'blog-home', locale: 'fr', page: 1 },
       ),
     ).toEqual([]);
-  });
-});
-
-describe('ListingPage and its breadcrumb', () => {
-  it('renders the breadcrumb of a Category roll above its h1, named by the page copy', async () => {
-    const html = pages.get(
-      rolls.find(
-        (url) =>
-          url.kind === 'category' &&
-          url.locale === 'fr' &&
-          url.category === 'theory',
-      ) as RollUrl,
-    ) as string;
-    const main = mainOf(html);
-
-    expect(
-      main.indexOf(
-        `<nav aria-label="${htmlText(getPageCopy('fr').breadcrumb.navLabel)}"`,
-      ),
-    ).toBeGreaterThan(-1);
-    expect(main.indexOf('<nav')).toBeLessThan(main.indexOf('<h1'));
-    expect(main).toContain(
-      `<span aria-current="page">${htmlText(getCategoryLabel('fr', 'theory'))}</span>`,
-    );
-  });
-
-  it('renders no breadcrumb on a blog home', async () => {
-    const html = mainOf(
-      pages.get(
-        rolls.find((url) => url.kind === 'blog-home') as RollUrl,
-      ) as string,
-    );
-
-    expect(html).not.toContain(htmlText(getPageCopy('en').breadcrumb.navLabel));
   });
 });
 

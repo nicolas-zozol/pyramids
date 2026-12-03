@@ -51,7 +51,12 @@ async function headerAt(path: string): Promise<string> {
   const page = parseUrl(urlScheme, path);
   if (page === undefined) throw new Error(`${path} is no URL of the scheme`);
   return renderInRouter(
-    <Header locale={page.locale} counterparts={await pageCounterparts(page)} />,
+    <Header
+      locale={page.locale}
+      counterparts={await pageCounterparts(page)}
+      rolls={await localeRolls({ locale: page.locale })}
+      page={page}
+    />,
     path,
   );
 }
@@ -116,13 +121,72 @@ describe('Header', () => {
     }
   });
 
-  it('leads from leaving-gmail to quitter-gmail, and from quitter-gmail to leaving-gmail, the Spanish link to /es', async () => {
+  // R-ARTICLECOVER-61, AC-ARTICLECOVER-5: an article page shows the languages it exists in, and no other.
+  it('leads from leaving-gmail to quitter-gmail, and from quitter-gmail to leaving-gmail, with no flag for Spanish where the article has no Spanish version', async () => {
     expect(
       await hrefsOfLocaleLinks('/articles/c/privacy/leaving-gmail'),
-    ).toEqual(['/fr/articles/c/privacy/quitter-gmail', '/es']);
+    ).toEqual(['/fr/articles/c/privacy/quitter-gmail']);
     expect(
       await hrefsOfLocaleLinks('/fr/articles/c/privacy/quitter-gmail'),
-    ).toEqual(['/articles/c/privacy/leaving-gmail', '/es']);
+    ).toEqual(['/articles/c/privacy/leaving-gmail']);
+  });
+
+  it('writes no span of flags for an article that exists in no other language', async () => {
+    const html = await headerAt(
+      '/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere',
+    );
+
+    expect(html).not.toContain('rb-langs');
+    expect(localeLinks(html)).toEqual([]);
+  });
+
+  it('writes the flags of an article in the order of the Locales, whatever the order of its counterparts', async () => {
+    const english: PageUrl = {
+      kind: 'article',
+      locale: 'en',
+      category: 'privacy',
+      slug: 'a',
+    };
+    const spanish: PageUrl = {
+      kind: 'article',
+      locale: 'es',
+      category: 'privacy',
+      slug: 'c',
+    };
+    const html = await renderInRouter(
+      <Header
+        locale="fr"
+        counterparts={[spanish, english]}
+        page={{ kind: 'article', locale: 'fr', category: 'privacy', slug: 'b' }}
+      />,
+    );
+
+    expect(localeLinks(html).map((link) => link.lang)).toEqual(['en', 'es']);
+  });
+
+  it('keeps the flags of the other pages when the page is given: a landing page keeps its two', async () => {
+    expect(await hrefsOfLocaleLinks('/fr')).toEqual(['/', '/es']);
+    expect(await hrefsOfLocaleLinks('/fr/articles')).toEqual([
+      '/articles',
+      '/es',
+    ]);
+  });
+
+  // R-ARTICLECOVER-62, AC-ARTICLECOVER-5.
+  it('marks the articles link as the current section on an article, the blog home and a Category, and nowhere else', async () => {
+    const articlesLink = (html: string) =>
+      anchorsTo(html, '/articles')[0] ?? '';
+
+    for (const path of [
+      '/articles',
+      '/articles/c/blockchain',
+      '/articles/c/blockchain/ledger-versus-metamask',
+    ]) {
+      expect(articlesLink(await headerAt(path)), path).toContain('is-here');
+    }
+    for (const path of ['/', '/privacy']) {
+      expect(articlesLink(await headerAt(path)), path).not.toContain('is-here');
+    }
   });
 
   it('leads from theory, claimed by French articles only, to the English landing page', async () => {
@@ -225,7 +289,7 @@ describe('Header', () => {
     );
 
     expect(html).toMatch(/<header class="rb-nav"/);
-    expect(withLang).toHaveLength(2);
+    expect(withLang).toHaveLength(1);
     expect(withLang.every((tag) => tag.includes('rb-lang'))).toBe(true);
   });
 

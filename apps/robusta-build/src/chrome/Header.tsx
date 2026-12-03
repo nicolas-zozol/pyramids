@@ -21,14 +21,22 @@ interface HeaderProps {
   counterparts: PageUrl[];
   /** The rolls of that Locale, blog home first; no link to the articles when it has none. */
   rolls?: RollUrl[];
+  /** The page the header stands on; absent on the 404. */
+  page?: PageUrl;
 }
 
-/** The canvas's site header (`rb-nav`) in the page copy of `locale`: the wordmark to the landing of `locale`, the two products, the math site as a secondary button, Masala Parser and the articles when the Locale has a blog home, one flag per other Locale to its counterpart or else its landing, contact. */
-export function Header({ locale, counterparts, rolls = [] }: HeaderProps) {
+/** The canvas's site header (`rb-nav`) in the page copy of `locale`: the wordmark to the landing of `locale`, the two products, the math site as a secondary button, Masala Parser and the articles when the Locale has a blog home, one flag per other Locale to its counterpart or else its landing (on an article, only the Locales it exists in), contact. */
+export function Header({
+  locale,
+  counterparts,
+  rolls = [],
+  page,
+}: HeaderProps) {
   const { header } = getPageCopy(locale); // first: an unknown Locale throws before any hook
   const email = useContactEmail();
   const landing = buildUrl(urlScheme, { kind: 'landing', locale });
   const blogHome = rolls.find((roll) => roll.kind === 'blog-home');
+  const flags = flagsOf(locale, counterparts, page);
 
   return (
     <div className="rb-sec">
@@ -60,28 +68,33 @@ export function Header({ locale, counterparts, rolls = [] }: HeaderProps) {
             {header.nav.masala}
           </SiteLink>
           {blogHome !== undefined && (
-            <SiteLink href={buildUrl(urlScheme, blogHome)}>
+            <SiteLink
+              href={buildUrl(urlScheme, blogHome)}
+              className={inArticles(page) ? 'is-here' : undefined}
+            >
               {header.nav.articles}
             </SiteLink>
           )}
-          <span className="rb-langs">
-            {otherLocales(locale, counterparts).map(({ other, href, name }) => (
-              <SiteLink
-                key={other}
-                href={href}
-                className="rb-lang"
-                lang={other}
-                hrefLang={other}
-                title={name}
-              >
-                <span
-                  className={`sk-lang sk-lang--${other}`}
-                  aria-hidden="true"
-                />
-                <span className="rb-sr">{name}</span>
-              </SiteLink>
-            ))}
-          </span>
+          {flags.length > 0 && (
+            <span className="rb-langs">
+              {flags.map(({ other, href, name }) => (
+                <SiteLink
+                  key={other}
+                  href={href}
+                  className="rb-lang"
+                  lang={other}
+                  hrefLang={other}
+                  title={name}
+                >
+                  <span
+                    className={`sk-lang sk-lang--${other}`}
+                    aria-hidden="true"
+                  />
+                  <span className="rb-sr">{name}</span>
+                </SiteLink>
+              ))}
+            </span>
+          )}
           <a className="sk-btn sk-btn--primary" href={`mailto:${email}`}>
             {header.contactLabel}
           </a>
@@ -91,17 +104,39 @@ export function Header({ locale, counterparts, rolls = [] }: HeaderProps) {
   );
 }
 
-/** Each other Locale, with the URL of the counterpart of the page, else of its landing, and its name in its own language. */
-function otherLocales(locale: string, counterparts: PageUrl[]) {
-  return LOCALES.filter((other) => other !== locale).map((other) => {
-    const counterpart = counterparts.find((page) => page.locale === other) ?? {
-      kind: 'landing' as const,
-      locale: other,
-    };
-    return {
+/** The pages of the articles section: an article, the blog home and a Category. */
+function inArticles(page?: PageUrl): boolean {
+  return (
+    page?.kind === 'article' ||
+    page?.kind === 'blog-home' ||
+    page?.kind === 'category'
+  );
+}
+
+/** One flag per other Locale: on an article, one per counterpart that exists, in the order of the Locales; elsewhere, the counterpart of the page, else the landing of that Locale. */
+function flagsOf(locale: string, counterparts: PageUrl[], page?: PageUrl) {
+  const others = LOCALES.filter((other) => other !== locale);
+  if (page?.kind === 'article') {
+    return others.flatMap((other) => {
+      const counterpart = counterparts.find((found) => found.locale === other);
+      return counterpart === undefined ? [] : [flagOf(other, counterpart)];
+    });
+  }
+  return others.map((other) =>
+    flagOf(
       other,
-      href: buildUrl(urlScheme, counterpart),
-      name: getPageCopy(other).localeName,
-    };
-  });
+      counterparts.find((found) => found.locale === other) ?? {
+        kind: 'landing' as const,
+        locale: other,
+      },
+    ),
+  );
+}
+
+function flagOf(other: string, target: PageUrl) {
+  return {
+    other,
+    href: buildUrl(urlScheme, target),
+    name: getPageCopy(other).localeName,
+  };
 }

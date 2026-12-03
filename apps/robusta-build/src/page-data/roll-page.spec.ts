@@ -141,49 +141,61 @@ describe('rollPageOf on a roll of 12 articles or fewer', () => {
 });
 
 describe('the posts of a roll page', () => {
-  it('carry the title, the canonical article URL, the page of its Category and the date with its year, written in the Locale of the page', () => {
+  it('are cards: the title, the canonical article URL, the date in three parts written in the Locale of the page, the summary and the category slug', () => {
     const [english] = pageOf(blogHome(1), articles(1)).posts;
     const [french] = pageOf(blogHome(1, 'fr'), articles(1, 'fr')).posts;
 
     expect(english).toEqual({
       title: 'Article 1',
-      href: '/articles/c/web/web-en-1',
-      tag: 'web',
-      tagHref: '/articles/c/web',
-      date: 'Dec 1, 2022',
+      url: '/articles/c/web/web-en-1',
+      category: 'web',
+      date: { month: 'Dec', day: '1', year: '2022' },
+      summary: 'An excerpt.',
     });
     expect(french).toEqual({
       title: 'Article 1',
-      href: '/fr/articles/c/web/web-fr-1',
-      tag: 'web',
-      tagHref: '/fr/articles/c/web',
-      date: '1 déc. 2022',
+      url: '/fr/articles/c/web/web-fr-1',
+      category: 'web',
+      date: { month: 'déc.', day: '1', year: '2022' },
+      summary: 'An excerpt.',
     });
   });
 
   it('write the year of each date, articles from 2019 to 2022 included', () => {
-    const years = pageOf(blogHome(1), articles(40)).posts;
-
-    expect(years.map((post) => post.date.slice(-4))).toEqual([
-      ...Array(12).fill('2022'),
-    ]);
     expect(
-      pageOf(blogHome(4), articles(40)).posts.map((post) => post.date),
+      pageOf(blogHome(1), articles(40)).posts.map((post) => post.date.year),
+    ).toEqual(Array(12).fill('2022'));
+    expect(
+      pageOf(blogHome(4), articles(40)).posts.map(
+        (post) => `${post.date.month} ${post.date.day}, ${post.date.year}`,
+      ),
     ).toEqual(['Dec 1, 2019', 'Nov 1, 2019', 'Oct 1, 2019', 'Sep 1, 2019']);
   });
 
-  it('are tagged with the slug of their Category on a blog home, and not on a Category roll', () => {
+  it('carry the slug of their Category on a blog home and on a Category roll alike', () => {
     const index = articles(2);
 
-    expect(pageOf(blogHome(1), index).posts.map((post) => post.tag)).toEqual([
-      'web',
-      'web',
-    ]);
     expect(
-      pageOf(categoryRoll('web', 1), index).posts.every(
-        (post) => !('tag' in post),
-      ),
-    ).toBe(true);
+      pageOf(blogHome(1), index).posts.map((post) => post.category),
+    ).toEqual(['web', 'web']);
+    expect(
+      pageOf(categoryRoll('web', 1), index).posts.map((post) => post.category),
+    ).toEqual(['web', 'web']);
+  });
+});
+
+describe('the rolls of a roll page', () => {
+  const index = [...articles(2, 'en', 'web'), ...articles(2, 'fr', 'theory')];
+
+  it('are the first page of each roll of the Locale of the page, blog home first', () => {
+    expect(pageOf(blogHome(1), index).rolls).toEqual([
+      blogHome(1),
+      categoryRoll('web', 1),
+    ]);
+    expect(pageOf(blogHome(1, 'fr'), index).rolls).toEqual([
+      blogHome(1, 'fr'),
+      categoryRoll('theory', 1, 'fr'),
+    ]);
   });
 });
 
@@ -194,7 +206,7 @@ describe('the articles of a roll', () => {
   const index = [...english, ...french, ...untagged];
 
   it('are those of the page’s Locale alone', () => {
-    expect(pageOf(blogHome(1), index).posts.map((post) => post.href)).toEqual([
+    expect(pageOf(blogHome(1), index).posts.map((post) => post.url)).toEqual([
       '/articles/c/web/web-en-1',
       '/articles/c/web/web-en-2',
       '/articles/uncategorized-en-1',
@@ -203,17 +215,17 @@ describe('the articles of a roll', () => {
 
   it('are those claiming the Category on a Category roll, an article without Category on none', () => {
     expect(
-      pageOf(categoryRoll('web', 1), index).posts.map((post) => post.href),
+      pageOf(categoryRoll('web', 1), index).posts.map((post) => post.url),
     ).toEqual(['/articles/c/web/web-en-1', '/articles/c/web/web-en-2']);
   });
 
-  it('leave an article without Category on its blog home untagged', () => {
+  it('leave an article without Category on its blog home without a category', () => {
     const post = pageOf(blogHome(1), index).posts.find((p) =>
-      p.href?.endsWith('/uncategorized-en-1'),
+      p.url.endsWith('/uncategorized-en-1'),
     );
 
     expect(post).toBeDefined();
-    expect(post).not.toHaveProperty('tag');
+    expect(post).not.toHaveProperty('category');
   });
 
   it('keep a stale translation, still published, in the rolls of its Locale', () => {
@@ -226,7 +238,7 @@ describe('the articles of a roll', () => {
 
     expect(
       pageOf(categoryRoll('web', 1, 'fr'), [stale]).posts.map(
-        (post) => post.href,
+        (post) => post.url,
       ),
     ).toEqual(['/fr/articles/c/web/web-fr-1']);
   });
@@ -246,6 +258,7 @@ describe('the articles of a roll', () => {
       indexable: false,
       versions: [],
       posts: [],
+      rolls: [],
     });
   });
 
@@ -277,21 +290,24 @@ describe('rollPage', () => {
     const page = await rollPage(blogHome(1));
 
     expect(page.posts).toHaveLength(8);
-    expect(page.posts[0]).toEqual({
+    expect(page.posts[0]).toMatchObject({
       title: 'Ledger versus Metamask',
-      href: '/articles/c/blockchain/ledger-versus-metamask',
-      tag: 'blockchain',
-      tagHref: '/articles/c/blockchain',
-      date: 'Jan 20, 2022',
+      url: '/articles/c/blockchain/ledger-versus-metamask',
+      category: 'blockchain',
+      date: { month: 'Jan', day: '20', year: '2022' },
     });
-    expect(page.posts.at(-1)?.date).toBe('May 24, 2019');
+    expect(page.posts.at(-1)?.date).toEqual({
+      month: 'May',
+      day: '24',
+      year: '2019',
+    });
     expect(page).not.toHaveProperty('nextUrl');
   });
 
-  it('lists the French theory article on /fr/articles/c/theory, untagged', async () => {
+  it('lists the French theory article on /fr/articles/c/theory', async () => {
     const page = await rollPage(categoryRoll('theory', 1, 'fr'));
 
-    expect(page).toEqual({
+    expect(page).toMatchObject({
       locale: 'fr',
       category: 'theory',
       indexable: true,
@@ -299,17 +315,19 @@ describe('rollPage', () => {
       posts: [
         {
           title: expect.stringMatching(/^Quel langage/),
-          href: '/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere',
-          date: '13 déc. 2020',
+          url: '/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere',
+          category: 'theory',
+          date: { month: 'déc.', day: '13', year: '2020' },
         },
       ],
     });
+    expect(page.rolls.map((roll) => roll.kind)).toContain('blog-home');
   });
 
   it('leaves out agence-web-ou-freelance, which is not published', async () => {
     const page = await rollPage(categoryRoll('web', 1, 'fr'));
 
-    expect(page.posts.map((post) => post.href)).toEqual([
+    expect(page.posts.map((post) => post.url)).toEqual([
       '/fr/articles/c/web/domotique-facile-avec-sonoff-et-javascript',
     ]);
   });

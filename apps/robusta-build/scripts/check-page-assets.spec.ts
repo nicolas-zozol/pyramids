@@ -71,6 +71,20 @@ describe('pageAssetsReport', () => {
     expect(defects).toEqual([]);
   });
 
+  // R-HELLOVISITS-45
+  it('lets the three internal addresses link the sections sheet, as the landing pages do', () => {
+    const { defects } = pageAssetsReport({
+      pages: ['/no-hello', '/fr/no-hello', '/es/no-hello'].map((url) => ({
+        url,
+        html: pageWith(COMMON, SECTIONS),
+      })),
+      scripts: [],
+      keptScripts: [],
+    });
+
+    expect(defects).toEqual([]);
+  });
+
   it('does not take rb-compound.css for the sections sheet', () => {
     const { defects } = pageAssetsReport({
       pages: [{ url: '/fr/articles', html: pageWith(COMMON) }],

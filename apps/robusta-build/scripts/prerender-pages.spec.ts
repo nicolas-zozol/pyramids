@@ -64,6 +64,35 @@ describe('pageList', () => {
   });
 });
 
+// R-HELLOVISITS-41, R-HELLOVISITS-44
+describe('pageList with internal addresses', () => {
+  it('lists the internal address of each landing page right after the landing pages', () => {
+    expect(
+      pageList(['/', '/fr'], ['/articles'], ['/no-hello', '/fr/no-hello']),
+    ).toEqual([
+      { path: '/' },
+      { path: '/fr' },
+      { path: '/no-hello' },
+      { path: '/fr/no-hello' },
+      { path: '/404' },
+      { path: '/articles' },
+    ]);
+  });
+
+  it.each([
+    ['a landing page', ['/', '/no-hello'], [], '/no-hello'],
+    ['a content URL', ['/'], ['/no-hello'], '/no-hello'],
+    ['the not-found page', ['/'], [], '/404'],
+  ])(
+    'throws when an internal address is already %s',
+    (_page, landings, content, internal) => {
+      expect(() => pageList(landings, content, [internal])).toThrow(
+        `internal address ${internal} collides with a page of the site`,
+      );
+    },
+  );
+});
+
 describe('missingRouteFiles', () => {
   it('finds nothing missing when the layout, the landing and the six content shapes sit under {-$locale}', async () => {
     const routes = await routesDirectoryWith(routeFiles('articles'));
@@ -134,6 +163,18 @@ describe('assertRouteFilesFollow', () => {
 
 // R-LEAVELIST-23
 describe('prerenderPages', () => {
+  it('lists the internal address of each landing page after the landing pages', async () => {
+    const paths = (await prerenderPages()).map(({ path }) => path);
+
+    for (const path of ['/no-hello', '/fr/no-hello', '/es/no-hello']) {
+      expect(paths.filter((entry) => entry === path)).toHaveLength(1);
+    }
+    expect(paths.indexOf('/no-hello')).toBeGreaterThan(
+      paths.indexOf('/es/privacy'),
+    );
+    expect(paths.indexOf('/es/no-hello')).toBeLessThan(paths.indexOf('/404'));
+  });
+
   it('lists the leave and privacy pages of every Locale before the not-found page', async () => {
     const paths = (await prerenderPages()).map(({ path }) => path);
 

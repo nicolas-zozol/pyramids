@@ -1,5 +1,5 @@
 /**
- * Site configuration — the site's domain, Locales, contact and the page copy of each Locale, read through getPageCopy and getCategoryLabel.
+ * Site configuration — the site's domain, Locales, contact and the page copy of each Locale, read through getPageCopy, getCategoryLabel and getCategoryTone.
  *
  * Design: features/__done/pyramid-v2-epic/__done/multilingual-site/multilingual-site.design.md
  * Requirements: R-MULTILINGUAL-41, R-MULTILINGUAL-42, R-MULTILINGUAL-43, R-MULTILINGUAL-44, R-MULTILINGUAL-48, R-MULTILINGUAL-49
@@ -9,6 +9,8 @@
  * Requirements: R-SEOEXCELLENCE-44, R-SEOEXCELLENCE-121, R-SEOEXCELLENCE-122
  * Design: features/__done/pyramid-v2-epic/__done/rb-compound-positioning/rb-compound-positioning.design.md
  * Requirements: R-RBCOMPOUND-101, R-RBCOMPOUND-102, R-RBCOMPOUND-103
+ * Design: features/article-pages/article-pages.design.md
+ * Requirements: R-ARTICLECOVER-82
  */
 import type {
   ChartExample,
@@ -86,16 +88,24 @@ export interface PageCopy {
   };
   /** The title and the description of the page 404 and of the failed navigation state. */
   head: { title: string; description: string };
-  /** The end of an article page, its update date and its Related articles. */
+  /** The cover of an article page and its end of page. */
   article: {
-    navLabel: string;
-    categoryPrefix: string;
-    versionsPrefix: string;
-    relatedTitle: string;
+    /** The way back to the list, first of the path. */
+    backLabel: string;
+    /** The name of the path nav of the cover. */
+    pathLabel: string;
+    /** `{minutes}` stands for the reading time. */
+    minRead: string;
+    /** After the date, before the update date. */
     updatedPrefix: string;
+    /** Before the other languages of the article. */
+    alsoIn: string;
+    /** The title of the band of related articles. */
+    keepReading: string;
+    /** `{category}` stands for the Category label. */
+    moreOn: string;
+    moreArticles: string;
   };
-  /** The breadcrumb of an article page and of a Category roll. */
-  breadcrumb: { navLabel: string };
   /** The listing pages: the blog home and the Category rolls. */
   listing: ListingCopy;
   landing: LandingCopy;
@@ -119,6 +129,8 @@ export interface PrivacyCopy {
   stored: [string, string, string];
   /** The API logs hold no address. */
   logs: string;
+  /** One line: rb_visits and rb_seen, what they choose, their duration (6 months, 30 minutes). */
+  cookies: string;
   whyTitle: string;
   why: string;
   leaveTitle: string;
@@ -160,6 +172,10 @@ export interface ListingCopy {
   };
   pagination: { navLabel: string; newerLabel: string; olderLabel: string };
   footer: { title: string; blogHomeLabel: string };
+  /** The tag of the blog home among the Categories of the cover. */
+  allLabel: string;
+  /** The name of the nav of the Categories on the cover. */
+  categoriesLabel: string;
 }
 
 /** The links of the header to the site's own pages. */
@@ -533,13 +549,15 @@ const en: PageCopy = {
       'Articles by Robusta Build on software: the web, JavaScript, TypeScript, blockchain and privacy.',
   },
   article: {
-    navLabel: 'Keep reading',
-    categoryPrefix: 'Filed under ',
-    versionsPrefix: 'Also in: ',
-    relatedTitle: 'Related articles',
-    updatedPrefix: 'Updated on',
+    backLabel: '← all articles',
+    pathLabel: 'you are here',
+    minRead: '{minutes} min read',
+    updatedPrefix: 'updated',
+    alsoIn: 'Also in',
+    keepReading: 'Keep reading.',
+    moreOn: '// More on {category}',
+    moreArticles: '// More articles',
   },
-  breadcrumb: { navLabel: 'Breadcrumb' },
   listing: {
     blogTitle: 'articles',
     head: {
@@ -561,6 +579,8 @@ const en: PageCopy = {
       olderLabel: 'older articles',
     },
     footer: { title: 'articles', blogHomeLabel: 'all articles' },
+    allLabel: 'all',
+    categoriesLabel: 'categories',
   },
   landing: {
     head: {
@@ -1213,6 +1233,8 @@ const en: PageCopy = {
       'The submissions caught by the hidden field: when something fills a field no visitor sees, the date, the address and the content of that field are kept. Kept with no time limit. Leaving the list does not delete them.',
     ],
     logs: 'The logs of the API contain no email address.',
+    cookies:
+      'Two cookies, rb_visits (6 months) and rb_seen (30 minutes), choose whether the home page shows its introduction band: the first counts your visits up to four, the second marks a visit in progress. They hold no identifier.',
     whyTitle: 'Why',
     why: 'To send you one message, the day Rooftop opens. Nothing else: no newsletter, no sale, no sharing.',
     leaveTitle: 'Leave the list',
@@ -1279,13 +1301,15 @@ const fr: PageCopy = {
       'Articles de Robusta Build sur le logiciel : le web, JavaScript, TypeScript, la blockchain et la vie privée.',
   },
   article: {
-    navLabel: 'Pour continuer la lecture',
-    categoryPrefix: 'Classé dans ',
-    versionsPrefix: 'Autres langues : ',
-    relatedTitle: 'Articles liés',
-    updatedPrefix: 'Mis à jour le',
+    backLabel: '← tous les articles',
+    pathLabel: 'vous êtes ici',
+    minRead: '{minutes} min de lecture',
+    updatedPrefix: 'mis à jour le',
+    alsoIn: 'Aussi en',
+    keepReading: 'À lire ensuite.',
+    moreOn: '// Autres articles : {category}',
+    moreArticles: '// Autres articles',
   },
-  breadcrumb: { navLabel: "Fil d'Ariane" },
   listing: {
     blogTitle: 'articles',
     head: {
@@ -1307,6 +1331,8 @@ const fr: PageCopy = {
       olderLabel: 'articles plus anciens',
     },
     footer: { title: 'articles', blogHomeLabel: 'tous les articles' },
+    allLabel: 'tous',
+    categoriesLabel: 'catégories',
   },
   landing: {
     head: {
@@ -1970,6 +1996,8 @@ const fr: PageCopy = {
       'Les soumissions piégées par le champ caché : quand quelque chose remplit un champ qu’aucun visiteur ne voit, la date, l’adresse et le contenu de ce champ sont gardés. Gardées sans limite de durée. Quitter la liste ne les supprime pas.',
     ],
     logs: 'Les journaux de l’API ne contiennent aucune adresse e-mail.',
+    cookies:
+      'Deux cookies, rb_visits (6 mois) et rb_seen (30 minutes), choisissent si la page d’accueil affiche son bandeau d’introduction : le premier compte vos visites jusqu’à quatre, le second marque une visite en cours. Ils ne contiennent aucun identifiant.',
     whyTitle: 'Pourquoi',
     why: 'Pour vous envoyer un seul message, le jour où Rooftop ouvre. Rien d’autre : pas de newsletter, pas de vente, pas de partage.',
     leaveTitle: 'Quitter la liste',
@@ -2037,13 +2065,15 @@ const es: PageCopy = {
       'Artículos de Robusta Build sobre software: la web, JavaScript, TypeScript, blockchain y privacidad.',
   },
   article: {
-    navLabel: 'Seguir leyendo',
-    categoryPrefix: 'Archivado en ',
-    versionsPrefix: 'Otros idiomas: ',
-    relatedTitle: 'Artículos relacionados',
-    updatedPrefix: 'Actualizado el',
+    backLabel: '← todos los artículos',
+    pathLabel: 'estás aquí',
+    minRead: '{minutes} min de lectura',
+    updatedPrefix: 'actualizado el',
+    alsoIn: 'También en',
+    keepReading: 'Sigue leyendo.',
+    moreOn: '// Más sobre {category}',
+    moreArticles: '// Más artículos',
   },
-  breadcrumb: { navLabel: 'Ruta de navegación' },
   listing: {
     blogTitle: 'artículos',
     head: {
@@ -2065,6 +2095,8 @@ const es: PageCopy = {
       olderLabel: 'artículos más antiguos',
     },
     footer: { title: 'artículos', blogHomeLabel: 'todos los artículos' },
+    allLabel: 'todos',
+    categoriesLabel: 'categorías',
   },
   landing: {
     head: {
@@ -2723,6 +2755,8 @@ const es: PageCopy = {
       'Los envíos atrapados por el campo oculto: cuando algo rellena un campo que ningún visitante ve, se guardan la fecha, la dirección y el contenido de ese campo. Se guardan sin límite de tiempo. Salir de la lista no los borra.',
     ],
     logs: 'Los registros de la API no contienen ninguna dirección de email.',
+    cookies:
+      'Dos cookies, rb_visits (6 meses) y rb_seen (30 minutos), eligen si la página de inicio muestra su banda de introducción: la primera cuenta tus visitas hasta cuatro, la segunda marca una visita en curso. No contienen ningún identificador.',
     whyTitle: 'Por qué',
     why: 'Para enviarte un solo mensaje, el día en que Rooftop abre. Nada más: sin newsletter, sin venta, sin compartir.',
     leaveTitle: 'Salir de la lista',
@@ -2796,6 +2830,29 @@ export function getPageCopy(locale: string): PageCopy {
     );
   }
   return robustaBuildPyramidsConfig.pageCopy[locale];
+}
+
+/** The tone of a Category tag in the canvas's palette. */
+export type CategoryTone = 'blue' | 'pink' | 'green' | 'mint' | 'coral';
+
+/**
+ * The one place a Category gets its tone, keyed by the slug and never by the
+ * label. The design system's "pink" is its gold and its "green" its violet;
+ * mint and coral are the two tones the canvas adds for Categories.
+ */
+const CATEGORY_TONES: Record<string, CategoryTone> = {
+  blockchain: 'blue',
+  javascript: 'pink',
+  typescript: 'green',
+  privacy: 'mint',
+  web: 'coral',
+};
+
+/** The tone of a Category tag; undefined for a Category without one, whose tag stays paper. */
+export function getCategoryTone(category: string): CategoryTone | undefined {
+  return Object.hasOwn(CATEGORY_TONES, category)
+    ? CATEGORY_TONES[category]
+    : undefined;
 }
 
 /** The label of a Category in the page copy of a Locale; throws naming both when that Locale has none. */

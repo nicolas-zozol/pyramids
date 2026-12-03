@@ -1,0 +1,9 @@
+export const VISITS_WITH_BAND = 3;
+export const VISIT_SECONDS = 1800;
+export const VISITS_COOKIE_SECONDS = 15552000;
+export const VISITS_COOKIE = 'rb_visits';
+export const SEEN_COOKIE = 'rb_seen';
+export const INTERNAL_SEGMENT = 'no-hello';
+export const HELLO_PARAM = 'hello';
+export const HELLO_OFF = 'off';
+export const LANDING_PATHS = ['/', '/fr', '/es'];

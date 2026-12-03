@@ -89,6 +89,9 @@ describe('deploy.sh arguments and environment file', () => {
   it.each([
     ['a wildcard origin', 'CORS_ORIGINS=*'],
     ['an http origin', 'CORS_ORIGINS=http://www.robusta.build'],
+    ['localhost without its port', 'CORS_ORIGINS=http://localhost'],
+    ['localhost with a path', 'CORS_ORIGINS=http://localhost:5173/app'],
+    ['a subdomain of localhost', 'CORS_ORIGINS=http://evil.localhost:5173'],
     ['an origin with a path', 'CORS_ORIGINS=https://www.robusta.build/app'],
     [
       'an origin with a space',
@@ -122,7 +125,7 @@ describe('deploy.sh arguments and environment file', () => {
     expect(recette).toContain('SSM_PARAMETER=/robusta-build-recette/postgres');
     expect(recette).toContain('DOMAIN=api.recette.robusta.build');
     expect(recette).toContain(
-      'CORS_ORIGINS=https://epic-robusta-v2--robusta-build.netlify.app',
+      'CORS_ORIGINS=https://epic-robusta-v2--robusta-build.netlify.app,http://localhost:5173',
     );
     expect(recette).not.toContain('REQUIRED_BRANCH');
     expect(prod).toContain('MACHINE_TAG=robusta-machine');
@@ -320,7 +323,7 @@ describe('deploy.sh machine', () => {
     );
     expect(payload).toContain(`DOMAIN='api.recette.robusta.build'`);
     expect(payload).toContain(
-      `CORS_ORIGINS='https://epic-robusta-v2--robusta-build.netlify.app'`,
+      `CORS_ORIGINS='https://epic-robusta-v2--robusta-build.netlify.app,http://localhost:5173'`,
     );
     expect(payload).toContain(
       readFileSync(join(DEPLOY_DIR, 'machine.sh'), 'utf8').trimEnd(),

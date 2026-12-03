@@ -7,9 +7,11 @@ import remarkHtml from 'remark-html';
 import { visit } from 'unist-util-visit';
 import { resolveAssetUrl } from './asset-reference.ts';
 import type { ArticleBody, ArticleEntry, CorpusSpec } from './contract.ts';
+import { splitOpening } from './split-opening.ts';
 
 /**
- * The one place an article body is rendered (R-CONTENTSOURCE-06). It takes the
+ * The one place an article body is rendered (R-CONTENTSOURCE-06), its text
+ * only: the opening block before the first `---` is the excerpt's. It takes the
  * entry and not a slug, so the file is resolved once, by the traversal that
  * already found it — answering "what articles exist" never costs a render.
  *
@@ -31,7 +33,7 @@ export async function readArticleBody(
   const rendered = await remark()
     .use(resolveImageReferences, corpus, entry)
     .use(remarkHtml)
-    .process(content);
+    .process(splitOpening(content).text);
 
   return { html: String(rendered) };
 }
