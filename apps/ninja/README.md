@@ -2,12 +2,12 @@
 
 **Last updated:** 2026-12-03
 
-Ninja : un serveur d'actions et une interface. Claude Code attend les actions `open-url` par long-poll, l'interface les dépose, Claude Code y renvoie ses résultats. Un seul manifeste, deux packages :
+Ninja : un serveur d'actions et une interface. Claude Code attend les actions par long-poll (`open-url`, et celles d'une tâche de réponse), l'interface les dépose, Claude Code y renvoie ses résultats. Un seul manifeste, deux packages :
 
 - `server/` : Fastify 5 sur Postgres 16 ; écoute sur `HOST` (`127.0.0.1` par défaut), sans auth
 - `ui/` : Vite et React sur le module `robusta-design-system`, une coquille à trois onglets (`/forums`, `/reddit`, `/x`)
 
-Designs : `features/ninja-epic/action-loop-spike/action-loop-spike.design.md`, `features/ninja-epic/ninja-skeleton/ninja-skeleton.design.md`.
+Designs : `features/ninja-epic/action-loop-spike/action-loop-spike.design.md`, `features/ninja-epic/ninja-skeleton/ninja-skeleton.design.md`, `features/ninja-epic/forum-reply/forum-reply.design.md`.
 
 ## Commandes
 
@@ -66,7 +66,45 @@ Les ids survivent à un redémarrage ; sur une base recréée à vide, ils repar
 
 ## Seed
 
-`server/seed.json` (`{ "sites": [...], "places": [...] }`) est lu au démarrage, après les migrations : il met à jour les sites (`id`, `name`, `profile`, `sitemapUrl`, `utmCampaign`) et crée les lieux absents, écrits sous forme de clé (`forum.example/forum`, sans schéma, sans `www.`, sans `/` final). Un seed invalide arrête le démarrage et nomme l'entrée. Les fiches de site sont à écrire par Nicolas : le fichier livré est vide.
+`server/seed.json` est lu au démarrage, après les migrations. Le fichier livré est vide ; les sites sont à écrire par Nicolas.
+
+```json
+{
+  "sites": [
+    {
+      "id": "exemple",
+      "name": "Exemple",
+      "profile": "fiche du site",
+      "sitemapUrl": "https://exemple.test/sitemap.xml",
+      "utmCampaign": "exemple-forum"
+    }
+  ],
+  "places": ["forum.example/forum"]
+}
+```
+
+Il met à jour les sites et crée les lieux absents. Un lieu s'écrit sous forme de clé : sans schéma, sans `www.`, sans `/` final. Un seed invalide arrête le démarrage et nomme l'entrée. Les règles d'un lieu ne viennent pas du seed : Claude les lit dans la charte à la première tâche.
+
+## Répondre à un fil
+
+Nicolas colle l'URL d'un fil, choisit un site et un lieu : la tâche entre dans la file (`GET /api/tasks`). Le lieu est créé à sa première tâche, à partir de la charte que lit Claude Code.
+
+Chaque action de tâche porte `taskId`. Claude Code répond sur `POST /api/tasks/{id}/results` avec l'`actionId` reçu :
+
+- `task-open` : il lit le fil (`GET /api/tasks/{id}`) et dépose `{ "actionId", "kind": "thread", "found", "text", "ask", "rules?" }`. `found: false` pour un fil illisible ou supprimé. `ask` dit ce que le fil demande. `rules` ne porte que la charte lue : `linkAfterMessages`, `dofollowCheckedOn`, `charter`.
+- `draft-request` : il rédige et dépose `{ "actionId", "kind": "draft", "text", "targetUrl?" }`. `targetUrl` seulement si le verdict permet le lien ; il est tiré du sitemap, lu à chaque brouillon (délai 5 secondes, sans cache), avec les UTM du lieu. Sitemap injoignable : `noTarget: "sitemap-unreachable"`, sans page cible. Le serveur refuse une page absente du sitemap.
+- `published` (« j'ai publié ») : il relit la version publiée et dépose `{ "actionId", "kind": "published", "found", "text", "messageUrl?", "note?" }`. `found: false` : rien n'est compté, la confirmation reste rejouable. Plusieurs messages de Nicolas dans le fil : Claude relit le plus récent, publié après la copie du brouillon, et le dit dans `note`.
+
+Nicolas copie le brouillon (`POST /api/tasks/{id}/draft/copied`), publie lui-même, puis confirme. Le serveur calcule le diff et le pourcentage retouché, au niveau du mot. Une version publiée peut devenir exemple de style (`POST /api/style-examples`) ; les trois plus récents de la plateforme servent au brouillon suivant.
+
+Règles de lien :
+
+- Verdict calculé par le serveur : « lien interdit » sans seuil connu (`unknown-rule`), ou tant que le compte n'a pas atteint `linkAfterMessages` (`threshold-not-reached`) ; « lien permis » sinon.
+- Le verdict conseille et alerte, il ne verrouille rien. Un lien publié malgré « lien interdit » est compté et signalé.
+- Compteurs du compte, par lieu : messages, messages avec lien, date du dernier message. Une publication confirmée en ajoute un ; une adresse http ou https de la version publiée compte comme lien. Une double confirmation ne compte qu'une fois.
+- Nicolas corrige les compteurs d'un compte déjà actif dans le lieu (`PATCH /api/places/{id}/counters`), pour les messages postés avant Ninja.
+
+Vérification manuelle, non automatisée : Claude in Chrome (lire un vrai fil, ramener le navigateur sur la tâche avec ⌃O, relire la version publiée sur un vrai forum), la copie dans le presse-papiers et les raccourcis Ctrl, le parcours de l'interface dans un vrai navigateur.
 
 ## Texte d'un fil et message publié
 

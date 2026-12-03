@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-03'
 feature: forum-reply
 infix: FORUMREPLY
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-03'
+commit: '8d2621b'
 sources: '[story](forum-reply.story.md), [brainstorm](forum-reply.brainstorm.md), [epic](../ninja.epic.md), [ninja-skeleton](../ninja-skeleton/ninja-skeleton.design.md), [reddit-ratio](../reddit-ratio/reddit-ratio.design.md), [source-visit](../source-visit/source-visit.design.md)'
 ---
 

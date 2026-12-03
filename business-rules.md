@@ -27,3 +27,9 @@ robusta.build est un des sites de la base Pyramids.
 - BR-ROBUSTA-1 — robusta.build doit servir ses pages dans plusieurs locales, l'anglais étant sa locale par défaut.
 - BR-ROBUSTA-2 — La collecte d'une adresse n'emploie aucun service tiers, aucun script externe et aucun cookie ; la décision d'inscrire une adresse se prend côté serveur.
 - BR-ROBUSTA-3 — Une adresse sort d'une liste d'attente quand on la saisit sur la page de départ ; n'importe qui peut retirer une adresse.
+
+## NINJA — répondre à un fil
+
+- BR-NINJA-1 — Un message ne porte un lien que si le compte a atteint le seuil de messages du lieu. Sans seuil connu, le lien est interdit.
+- BR-NINJA-2 — Le verdict de lien conseille et alerte, il ne verrouille rien ; la version publiée fait foi pour les compteurs du compte.
+- BR-NINJA-3 — Nicolas publie lui-même ; Ninja ne publie jamais un message.
