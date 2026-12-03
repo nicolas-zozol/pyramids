@@ -20,7 +20,7 @@ import {
 } from '../seopyramids.config.ts';
 import { anchorsTo, hrefs, htmlText } from '../test-support/markup.ts';
 import { renderInRouter } from '../test-support/render-in-router.tsx';
-import { Footer, Header } from './index.ts';
+import { Footer, Header, MATH_URL } from './index.ts';
 
 const { contact } = getSeoPyramidsConfig();
 const A_FRENCH_ARTICLE = '/fr/articles/c/blockchain/ledger-contre-metamask';
@@ -79,7 +79,7 @@ describe('Header', () => {
     }
   });
 
-  it('carries the links to RB Compound, Rooftop and Masala Parser, one flag per other Locale, named in its own language by its page copy, then the contact call to action of its Locale', async () => {
+  it('carries the links to RB Compound, Rooftop, the math site and Masala Parser, one flag per other Locale, named in its own language by its page copy, then the contact call to action of its Locale', async () => {
     for (const locale of LOCALES) {
       const others = LOCALES.filter((other) => other !== locale);
       const html = await renderInRouter(
@@ -102,12 +102,16 @@ describe('Header', () => {
           product: 'rb-compound',
         }),
         `${landingOf(locale)}#rooftop`,
+        MATH_URL,
         `${landingOf(locale)}#masala`,
         ...others.map(landingOf),
         `mailto:${contact.decoyEmail}`,
       ]);
       expect(html).toContain(
         `>${htmlText(getPageCopy(locale).header.contactLabel)}<`,
+      );
+      expect(html).toContain(
+        `<a class="sk-btn sk-btn--secondary" href="${MATH_URL}">${htmlText(getPageCopy(locale).header.nav.math)}</a>`,
       );
     }
   });

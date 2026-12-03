@@ -169,9 +169,9 @@ describe('sitemapXml', () => {
 
 // R-SEOEXCELLENCE-43.
 describe('robotsTxt', () => {
-  it('allows everything and names the sitemap', () => {
+  it('allows everything and names the sitemap, then the one of the math site', () => {
     expect(robotsTxt()).toBe(
-      `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`,
+      `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\nSitemap: ${ORIGIN}/math/symetries/sitemap.xml\n`,
     );
     expect(robotsTxt()).not.toContain('Disallow');
   });

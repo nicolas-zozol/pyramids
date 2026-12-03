@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Footer, Header } from '../chrome/index.ts';
+import { Footer, Header, MATH_URL } from '../chrome/index.ts';
 import {
   pmfMascotSrc,
   pmfMascotSrcSet,
@@ -584,6 +584,7 @@ describe('the links of the page of RB Compound', () => {
         pmf.credit.href,
         `${landing}#rooftop`,
         `${landing}#masala`,
+        MATH_URL,
         ...built,
       ];
 

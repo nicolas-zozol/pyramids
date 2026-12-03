@@ -11,4 +11,4 @@
  * Requirements: R-BLOGROLLS-62, R-BLOGROLLS-63
  */
 export { Footer } from './Footer.tsx';
-export { Header } from './Header.tsx';
+export { Header, MATH_URL } from './Header.tsx';

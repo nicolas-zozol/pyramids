@@ -166,6 +166,8 @@ export interface ListingCopy {
 export interface NavCopy {
   rooftop: string;
   rbCompound: string;
+  /** The math site, `/math/`, outside this app. */
+  math: string;
   masala: string;
   articles: string;
 }
@@ -513,6 +515,7 @@ const en: PageCopy = {
     nav: {
       rooftop: 'Rooftop',
       rbCompound: 'RB Compound',
+      math: 'Math',
       masala: 'Masala Parser',
       articles: 'articles',
     },
@@ -1213,7 +1216,8 @@ const en: PageCopy = {
     whyTitle: 'Why',
     why: 'To send you one message, the day Rooftop opens. Nothing else: no newsletter, no sale, no sharing.',
     leaveTitle: 'Leave the list',
-    leave: 'Type your address on the leave page and your registration is deleted.',
+    leave:
+      'Type your address on the leave page and your registration is deleted.',
     leaveLink: 'leave the list',
     anyone:
       'Anyone can remove an address by typing it: the page cannot tell who is typing. If someone removes yours, join again.',
@@ -1257,6 +1261,7 @@ const fr: PageCopy = {
     nav: {
       rooftop: 'Rooftop',
       rbCompound: 'RB Compound',
+      math: 'Maths',
       masala: 'Masala Parser',
       articles: 'articles',
     },
@@ -2014,6 +2019,7 @@ const es: PageCopy = {
     nav: {
       rooftop: 'Rooftop',
       rbCompound: 'RB Compound',
+      math: 'Matemáticas',
       masala: 'Masala Parser',
       articles: 'artículos',
     },

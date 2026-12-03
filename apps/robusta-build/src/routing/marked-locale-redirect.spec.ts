@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { PROXIED_PATHS } from '../../scripts/check-seo.mjs';
 import { urlScheme } from './scheme.ts';
 import { buildUrl } from './url-scheme/index.ts';
 
@@ -128,5 +129,9 @@ describe('the math proxy rule of netlify.toml', () => {
       status: 200,
       force: true,
     });
+  });
+
+  it('is the one path the SEO check of the build accepts as relayed', () => {
+    expect(PROXIED_PATHS).toEqual([MATH_PROXY.replace(/\*$/, '')]);
   });
 });
