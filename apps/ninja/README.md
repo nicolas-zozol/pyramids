@@ -73,6 +73,14 @@ while :; do
 done
 ```
 
+## Vérification manuelle (AC-NINJASKELETON)
+
+Non automatisée, à faire à la main sur un clone avec Docker :
+
+- `yarn dev:ninja` : Postgres démarre, serveur et interface tournent, la page s'ouvre sur la coquille avec les onglets Forums, Reddit et X (AC-NINJASKELETON-1) ;
+- `docker build -f apps/ninja/Dockerfile .`, puis l'image lancée avec `DATABASE_URL` : une seule origine sert l'interface et l'API, les migrations s'appliquent au premier démarrage et pas au second (AC-NINJASKELETON-4) ;
+- démon Docker arrêté, `yarn dev:ninja` : le message dit que Postgres n'a pas pu démarrer, et le serveur ne tourne pas sans base (AC-NINJASKELETON-7).
+
 ## Vérification manuelle (AC-ACTIONLOOP-7)
 
 Non automatisée : Claude Code se réveille sur une action déposée, et Chrome ouvre l'URL. Points à noter pendant le test :

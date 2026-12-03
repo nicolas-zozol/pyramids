@@ -26,6 +26,9 @@ Documents de référence :
   `robusta-build.archi.md`.
 - `apps/dakar` (`@robusta/dakar`) : dakar.surf, Next.js sur Vercel. Hors du
   périmètre v2.
+- `apps/ninja` (`@robusta/ninja`) : Ninja, un serveur d'actions (Fastify, Postgres)
+  et son interface (`ui/`). Un seul manifeste, deux packages `server/` et `ui/`.
+  Commandes et configuration : son `README.md`. Lancement local : `yarn dev:ninja`.
 - `packages/robusta-design-system` (`@robusta/pyramids-design-system`) : le
   design system de robusta.build v2.
 - `packages/helpers`, `themes`, `layouts`, `links`, `ctas` : la base de dakar,

@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-03'
 feature: ninja-skeleton
 infix: NINJASKELETON
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-03'
+commit: '3dbd69b'
 sources: '[story](ninja-skeleton.story.md), [brainstorm](ninja-skeleton.brainstorm.md), [epic](../ninja.epic.md), [spike](../action-loop-spike/action-loop-spike.design.md)'
 ---
 
