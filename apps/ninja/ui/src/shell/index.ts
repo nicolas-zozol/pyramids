@@ -1,8 +1,11 @@
 /**
- * Package shell — the frame of the Ninja UI: header, the three platform tabs read from the path, an empty content area.
+ * Package shell — the frame of the Ninja UI: header, the three platform tabs read from the path, the content area of the current tab.
  *
  * Design: features/ninja-epic/ninja-skeleton/ninja-skeleton.design.md
  * Requirements: R-NINJASKELETON-61, R-NINJASKELETON-62
+ *
+ * Design: features/ninja-epic/forum-reply/forum-reply.design.md
+ * Requirements: R-FORUMREPLY-121
  */
 export { platformOfPath } from './platform.ts';
 export type { Platform } from './platform.ts';

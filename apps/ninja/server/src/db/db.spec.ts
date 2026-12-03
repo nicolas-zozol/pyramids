@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Pool } from 'pg';
@@ -10,8 +10,11 @@ import {
   MigrationError,
 } from './index.ts';
 import {
+  emptyDatabase,
   freshPool,
+  insertTask,
   MIGRATIONS_DIR,
+  resetDatabase,
   TEST_DATABASE_URL,
 } from '../test-support/database.ts';
 
@@ -36,6 +39,48 @@ describe('migrate', () => {
     expect(rows.map((row) => row.table_name)).toEqual(
       expect.arrayContaining(['schema_migration', 'action', 'action_result']),
     );
+  });
+
+  it('creates the tables of the reply tasks', async () => {
+    const { rows } = await pool.query(
+      `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`,
+    );
+    expect(rows.map((row) => row.table_name)).toEqual(
+      expect.arrayContaining(['site', 'place', 'task', 'style_example']),
+    );
+  });
+
+  // R-FORUMREPLY-08
+  it('0003 deletes the results of the spike and keeps the open-url actions', async () => {
+    const scratch = await emptyDatabase('ninja_migration_test');
+    try {
+      const before = await mkdtemp(join(tmpdir(), 'migrations-'));
+      for (const file of ['0001_schema_migration.sql', '0002_action.sql']) {
+        await copyFile(join(MIGRATIONS_DIR, file), join(before, file));
+      }
+      await migrate(scratch, before);
+      await scratch.query("INSERT INTO action (type, url) VALUES ('open-url', 'https://a.example')");
+      await scratch.query("INSERT INTO action_result (action_id, body) VALUES (1, '{\"ok\":true}')");
+      await migrate(scratch, MIGRATIONS_DIR);
+      expect((await scratch.query('SELECT count(*)::int AS n FROM action_result')).rows[0].n).toBe(0);
+      const actions = await scratch.query('SELECT type, url, task_id FROM action');
+      expect(actions.rows).toEqual([{ type: 'open-url', url: 'https://a.example', task_id: null }]);
+    } finally {
+      await scratch.end();
+    }
+  });
+
+  it('the database refuses a result whose action belongs to another task', async () => {
+    const taskA = await insertTask(pool, 'https://forum.example/a/t/1');
+    const taskB = await insertTask(pool, 'https://forum.example/a/t/2');
+    const { rows } = await pool.query(
+      "INSERT INTO action (type, task_id) VALUES ('task-open', $1) RETURNING id",
+      [taskA],
+    );
+    await expect(
+      pool.query("INSERT INTO action_result (action_id, task_id, body) VALUES ($1, $2, '{}')", [rows[0].id, taskB]),
+    ).rejects.toThrow();
+    await resetDatabase(pool);
   });
 
   it('reapplies nothing on a second run', async () => {

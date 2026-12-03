@@ -5,6 +5,8 @@
  * Requirements: R-ACTIONLOOP-61, R-ACTIONLOOP-62
  * Design: features/ninja-epic/ninja-skeleton/ninja-skeleton.design.md
  * Requirements: R-NINJASKELETON-22, R-NINJASKELETON-44, R-NINJASKELETON-45, R-NINJASKELETON-46
+ * Design: features/ninja-epic/forum-reply/forum-reply.design.md
+ * Requirements: R-FORUMREPLY-21
  */
 import { fileURLToPath } from 'node:url';
 import { start, startupMessage } from './start.ts';
@@ -12,6 +14,7 @@ import { start, startupMessage } from './start.ts';
 const directories = {
   migrations: fileURLToPath(new URL('../migrations', import.meta.url)),
   ui: fileURLToPath(new URL('../../ui/dist', import.meta.url)),
+  seed: fileURLToPath(new URL('../seed.json', import.meta.url)),
 };
 
 try {

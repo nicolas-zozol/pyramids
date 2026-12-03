@@ -40,6 +40,16 @@ describe('Shell', () => {
     expect(markup).toMatch(/href="\/reddit"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/reddit"/);
   });
 
+  // R-FORUMREPLY-121
+  it('renders its children in the content area', () => {
+    const markup = renderToStaticMarkup(
+      <Shell platform="forums" today={today} onSelect={() => {}}>
+        <p>tab content</p>
+      </Shell>,
+    );
+    expect(markup).toMatch(/<main[^>]*><p>tab content<\/p><\/main>/);
+  });
+
   it('carries no style prop', () => {
     expect(html('x')).not.toContain('style=');
   });

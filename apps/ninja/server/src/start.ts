@@ -1,7 +1,7 @@
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { createActionLoop, createPostgresActionStore } from './actions/index.ts';
 import { ConfigError, loadConfig } from './config.ts';
 import {
@@ -11,6 +11,10 @@ import {
   MigrationError,
 } from './db/index.ts';
 import { buildServer } from './http/index.ts';
+import { createPlaceBook } from './places/index.ts';
+import { createSiteBook, SeedError } from './sites/index.ts';
+import { createStyleExamples } from './style-examples/index.ts';
+import { createTasks } from './tasks/index.ts';
 
 /** A startup failure whose message is safe to print: it names the cause, never a secret. */
 export class StartError extends Error {}
@@ -18,6 +22,8 @@ export class StartError extends Error {}
 export interface Directories {
   migrations: string;
   ui: string;
+  /** The JSON file of the sites and the places, loaded after the migrations. */
+  seed: string;
 }
 
 export interface Running {
@@ -25,7 +31,7 @@ export interface Running {
   pool: Pool;
 }
 
-/** Config, connection, migrations, UI check, listen, in that order; any failure is a known error with its one-line message. */
+/** Config, connection, migrations, UI check, seed, listen, in that order; any failure is a known error with its one-line message. */
 export async function start(
   env: Record<string, string | undefined>,
   directories: Directories,
@@ -41,8 +47,17 @@ export async function start(
         );
       });
     }
+    const placesOn = (db: Pool | PoolClient) => createPlaceBook({ db, rules: {} });
+    const places = placesOn(pool);
+    const tasks = createTasks({ pool, places: placesOn });
+    const sites = createSiteBook({ db: pool, places });
+    await sites.loadSeed(directories.seed);
     const loop = createActionLoop(createPostgresActionStore(pool));
     const app = buildServer({
+      tasks,
+      places,
+      sites,
+      styleExamples: createStyleExamples({ pool, tasks }),
       loop,
       pool,
       longPollTimeoutMs: config.longPollTimeoutMs,
@@ -62,6 +77,7 @@ export function startupMessage(error: unknown): string {
     error instanceof ConfigError ||
     error instanceof DatabaseUnreachableError ||
     error instanceof MigrationError ||
+    error instanceof SeedError ||
     error instanceof StartError;
   return known ? error.message : 'start failed';
 }

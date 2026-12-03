@@ -30,6 +30,7 @@ RUN node .yarn/releases/yarn-4.17.1.cjs workspaces focus @robusta/ninja --produc
 
 COPY apps/ninja/server/src apps/ninja/server/src
 COPY apps/ninja/server/migrations apps/ninja/server/migrations
+COPY apps/ninja/server/seed.json apps/ninja/server/seed.json
 COPY --from=build /app/apps/ninja/ui/dist apps/ninja/ui/dist
 
 USER node

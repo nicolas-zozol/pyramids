@@ -1,21 +1,28 @@
-import type { NewAction } from './types.ts';
+import { isHttpUrl } from '../http-url.ts';
+import { SKIP_REASONS, type NewAction, type SkipReason } from './types.ts';
 
-/** The NewAction held by a request body, or undefined when the body is not a valid open-url action. */
+const REPLY_TYPES = ['task-open', 'draft-request', 'published'] as const;
+
+/** The NewAction held by a request body, or undefined when the body is not a valid action. */
 export function parseNewAction(body: unknown): NewAction | undefined {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return undefined;
   }
-  const { type, url } = body as Record<string, unknown>;
-  if (type !== 'open-url' || typeof url !== 'string') {
+  const { type, url, taskId, reason } = body as Record<string, unknown>;
+  if (type === 'open-url') {
+    return typeof url === 'string' && isHttpUrl(url) ? { type, url } : undefined;
+  }
+  if (!isTaskId(taskId)) {
     return undefined;
   }
-  try {
-    const { protocol } = new URL(url);
-    if (protocol !== 'http:' && protocol !== 'https:') {
-      return undefined;
-    }
-  } catch {
-    return undefined;
+  if (REPLY_TYPES.some((replyType) => replyType === type)) {
+    return { type: type as (typeof REPLY_TYPES)[number], taskId };
   }
-  return { type, url };
+  if (type === 'task-skip' && SKIP_REASONS.includes(reason as SkipReason)) {
+    return { type, taskId, reason: reason as SkipReason };
+  }
+  return undefined;
 }
+
+const isTaskId = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 2_147_483_647;

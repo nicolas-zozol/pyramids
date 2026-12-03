@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import type { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createActionLoop, createPostgresActionStore } from '../actions/index.ts';
-import { freshPool } from '../test-support/database.ts';
+import { freshPool, resetDatabase } from '../test-support/database.ts';
+import { wiring } from '../test-support/wiring.ts';
 import { buildServer } from './index.ts';
 
 let pool: Pool;
@@ -17,7 +18,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await pool.query('TRUNCATE action_result, action RESTART IDENTITY CASCADE');
+  await resetDatabase(pool);
 });
 
 afterAll(async () => {
@@ -30,6 +31,7 @@ const apps: ReturnType<typeof buildServer>[] = [];
 function setup(longPollTimeoutMs = 50, options: { pool?: Pool; uiDirectory?: string } = {}) {
   const loop = createActionLoop(createPostgresActionStore(pool));
   const app = buildServer({
+    ...wiring(pool),
     loop,
     longPollTimeoutMs,
     pool: options.pool ?? pool,
@@ -176,67 +178,7 @@ async function until(check: () => boolean) {
   expect(check()).toBe(true);
 }
 
-// R-ACTIONLOOP-41, 42, 63
-describe('results', () => {
-  it('stores and rereads results in order, [] when none', async () => {
-    const { app } = setup();
-    await post(app, valid);
-    const empty = await app.inject({ url: '/api/tasks/1/results' });
-    expect(empty.json()).toEqual({ results: [] });
-    const r1 = await app.inject({
-      method: 'POST',
-      url: '/api/tasks/1/results',
-      payload: { ok: true },
-    });
-    expect(r1.statusCode).toBe(201);
-    expect(r1.json()).toMatchObject({ actionId: 1, body: { ok: true } });
-    await app.inject({
-      method: 'POST',
-      url: '/api/tasks/1/results',
-      payload: JSON.stringify('two'),
-      headers: { 'content-type': 'application/json' },
-    });
-    const all = await app.inject({ url: '/api/tasks/1/results' });
-    expect(all.json().results.map((r: { body: unknown }) => r.body)).toEqual([
-      { ok: true },
-      'two',
-    ]);
-  });
-
-  it('404 for an unknown or non-integer id', async () => {
-    const { app } = setup();
-    for (const id of ['7', 'abc']) {
-      const get = await app.inject({ url: `/api/tasks/${id}/results` });
-      expect(get.statusCode).toBe(404);
-      expect(get.json()).toEqual({ error: 'not-found' });
-      const p = await app.inject({
-        method: 'POST',
-        url: `/api/tasks/${id}/results`,
-        payload: { a: 1 },
-      });
-      expect(p.statusCode).toBe(404);
-    }
-  });
-
-  it('400 on empty body, 415 on another content type', async () => {
-    const { app } = setup();
-    await post(app, valid);
-    const empty = await app.inject({
-      method: 'POST',
-      url: '/api/tasks/1/results',
-      headers: { 'content-type': 'application/json' },
-      payload: '',
-    });
-    expect(empty.statusCode).toBe(400);
-    const text = await app.inject({
-      method: 'POST',
-      url: '/api/tasks/1/results',
-      headers: { 'content-type': 'text/plain' },
-      payload: 'x',
-    });
-    expect(text.statusCode).toBe(415);
-  });
-
+describe('unknown routes', () => {
   it('404 on an unknown /api route', async () => {
     const { app } = setup();
     const res = await app.inject({ url: '/api/nothing' });
@@ -279,27 +221,12 @@ describe('database errors and jsonb', () => {
         throw new Error('db');
       },
       listAfter: async () => [],
-      addResult: async () => undefined,
-      resultsOf: async () => undefined,
     });
-    const app = buildServer({ loop: broken, longPollTimeoutMs: 50, pool, logStream: sink });
+    const app = buildServer({ ...wiring(pool), loop: broken, longPollTimeoutMs: 50, pool, logStream: sink });
     apps.push(app);
     const res = await post(app, valid);
     expect(res.statusCode).toBe(500);
     expect(res.json()).toEqual({ error: 'unavailable' });
-  });
-
-  it('400 on a result body with a NUL in a string', async () => {
-    const { app } = setup();
-    await post(app, valid);
-    const res = await app.inject({
-      method: 'POST',
-      url: '/api/tasks/1/results',
-      headers: { 'content-type': 'application/json' },
-      payload: '{"text":"a\\u0000b"}',
-    });
-    expect(res.statusCode).toBe(400);
-    expect(res.json()).toEqual({ error: 'bad-request' });
   });
 
   it('all methods on an unknown /api route answer 404 JSON', async () => {

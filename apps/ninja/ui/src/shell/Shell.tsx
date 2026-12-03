@@ -1,13 +1,16 @@
+import type { ReactNode } from 'react';
 import { PLATFORM_LABELS, PLATFORMS, type Platform } from './platform.ts';
 
 export interface ShellProps {
+  /** The content area of the current tab. */
+  children?: ReactNode;
   platform: Platform;
   today: Date;
   onSelect: (platform: Platform) => void;
 }
 
-/** Header, the three tabs, an empty content area. */
-export function Shell({ platform, today, onSelect }: ShellProps) {
+/** Header, the three tabs, the content area of the current tab. */
+export function Shell({ children, platform, today, onSelect }: ShellProps) {
   return (
     <div className="ninja-shell">
       <header className="ninja-header">
@@ -36,7 +39,7 @@ export function Shell({ platform, today, onSelect }: ShellProps) {
           </a>
         ))}
       </nav>
-      <main className="ninja-content" />
+      <main className="ninja-content">{children}</main>
     </div>
   );
 }

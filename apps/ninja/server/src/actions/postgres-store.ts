@@ -1,33 +1,43 @@
 import type { Pool } from 'pg';
-import type { Action, ActionResult, ActionStore, NewAction } from './types.ts';
+import type { Action, ActionStore, NewAction, SkipReason } from './types.ts';
 
 const ADD_LOCK_KEY = 4_870_003;
 
 interface ActionRow {
   id: number;
-  type: 'open-url';
-  url: string;
+  type: Action['type'];
+  url: string | null;
+  task_id: number | null;
+  reason: SkipReason | null;
   created_at: Date;
 }
 
-interface ResultRow {
-  action_id: number;
-  body: unknown;
-  created_at: Date;
+const COLUMNS = 'id, type, url, task_id, reason, created_at';
+
+function toAction(row: ActionRow): Action {
+  const createdAt = row.created_at.toISOString();
+  switch (row.type) {
+    case 'open-url':
+      return { id: row.id, type: 'open-url', url: row.url ?? '', createdAt };
+    case 'task-skip':
+      return {
+        id: row.id,
+        type: 'task-skip',
+        taskId: row.task_id ?? 0,
+        reason: row.reason ?? 'too-old',
+        createdAt,
+      };
+    default:
+      return { id: row.id, type: row.type, taskId: row.task_id ?? 0, createdAt };
+  }
 }
 
-const toAction = (row: ActionRow): Action => ({
-  id: row.id,
-  type: row.type,
-  url: row.url,
-  createdAt: row.created_at.toISOString(),
-});
-
-const toResult = (row: ResultRow): ActionResult => ({
-  actionId: row.action_id,
-  body: row.body,
-  createdAt: row.created_at.toISOString(),
-});
+const valuesOf = (action: NewAction): [string, string | null, number | null, string | null] => [
+  action.type,
+  action.type === 'open-url' ? action.url : null,
+  action.type === 'open-url' ? null : action.taskId,
+  action.type === 'task-skip' ? action.reason : null,
+];
 
 /** An ActionStore on Postgres; `add` is serialized by a transaction advisory lock, so ids follow commit order. */
 export function createPostgresActionStore(pool: Pool): ActionStore {
@@ -38,8 +48,8 @@ export function createPostgresActionStore(pool: Pool): ActionStore {
         await client.query('BEGIN');
         await client.query('SELECT pg_advisory_xact_lock($1)', [ADD_LOCK_KEY]);
         const { rows } = await client.query<ActionRow>(
-          'INSERT INTO action (type, url) VALUES ($1, $2) RETURNING id, type, url, created_at',
-          [action.type, action.url],
+          `INSERT INTO action (type, url, task_id, reason) VALUES ($1, $2, $3, $4) RETURNING ${COLUMNS}`,
+          valuesOf(action),
         );
         await client.query('COMMIT');
         return toAction(rows[0]);
@@ -52,40 +62,10 @@ export function createPostgresActionStore(pool: Pool): ActionStore {
     },
     async listAfter(after: number) {
       const { rows } = await pool.query<ActionRow>(
-        'SELECT id, type, url, created_at FROM action WHERE id > $1 ORDER BY id',
+        `SELECT ${COLUMNS} FROM action WHERE id > $1 ORDER BY id`,
         [after],
       );
       return rows.map(toAction);
     },
-    async addResult(actionId: number, body: unknown) {
-      if (!(await actionExists(pool, actionId))) {
-        return undefined;
-      }
-      const { rows } = await pool.query<ResultRow>(
-        'INSERT INTO action_result (action_id, body) VALUES ($1, $2::jsonb) RETURNING action_id, body, created_at',
-        [actionId, JSON.stringify(body)],
-      );
-      return toResult(rows[0]);
-    },
-    async resultsOf(actionId: number) {
-      if (!(await actionExists(pool, actionId))) {
-        return undefined;
-      }
-      const { rows } = await pool.query<ResultRow>(
-        'SELECT action_id, body, created_at FROM action_result WHERE action_id = $1 ORDER BY id',
-        [actionId],
-      );
-      return rows.map(toResult);
-    },
   };
-}
-
-async function actionExists(pool: Pool, actionId: number): Promise<boolean> {
-  if (actionId > 2_147_483_647) {
-    return false;
-  }
-  const { rowCount } = await pool.query('SELECT 1 FROM action WHERE id = $1', [
-    actionId,
-  ]);
-  return rowCount === 1;
 }

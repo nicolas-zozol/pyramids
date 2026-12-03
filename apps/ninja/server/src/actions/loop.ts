@@ -58,8 +58,6 @@ export function createActionLoop(store: ActionStore): ActionLoop {
         void check();
       });
     },
-    addResult: (actionId, body) => store.addResult(actionId, body),
-    resultsOf: (actionId) => store.resultsOf(actionId),
     pendingWaits: () => waits.size,
     close() {
       for (const wait of [...waits]) {

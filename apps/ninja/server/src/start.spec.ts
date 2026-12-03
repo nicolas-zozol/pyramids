@@ -23,18 +23,25 @@ async function uiDirectory(withIndex: boolean) {
 
 const env = { DATABASE_URL: TEST_DATABASE_URL, PORT: '0' };
 
+async function seedFile(content: unknown = { sites: [], places: [] }) {
+  const dir = await mkdtemp(join(tmpdir(), 'seed-'));
+  const path = join(dir, 'seed.json');
+  await writeFile(path, JSON.stringify(content));
+  return path;
+}
+
 // R-NINJASKELETON-44, 46
 describe('start', () => {
   it('migrates then listens', async () => {
     await (await freshPool()).end();
-    const up = await start(env, { migrations: MIGRATIONS_DIR, ui: await uiDirectory(false) });
+    const up = await start(env, { migrations: MIGRATIONS_DIR, ui: await uiDirectory(false), seed: await seedFile() });
     running.push(up);
     const res = await up.app.inject({ url: '/api/health' });
     expect(res.statusCode).toBe(200);
   });
 
   it('names DATABASE_URL when it is absent, and when the database is down, never its value', async () => {
-    const directories = { migrations: MIGRATIONS_DIR, ui: await uiDirectory(false) };
+    const directories = { migrations: MIGRATIONS_DIR, ui: await uiDirectory(false), seed: await seedFile() };
     const absent = await start({}, directories).catch((e: unknown) => e);
     expect(startupMessage(absent)).toContain('DATABASE_URL');
     const url = 'postgres://ninja:secret@127.0.0.1:1/ninja';
@@ -46,7 +53,7 @@ describe('start', () => {
   it('refuses to listen when a migration fails, and names it', async () => {
     const migrations = await mkdtemp(join(tmpdir(), 'migrations-'));
     await writeFile(join(migrations, '9100_broken.sql'), 'NOT SQL;');
-    const error = await start(env, { migrations, ui: await uiDirectory(false) }).catch((e: unknown) => e);
+    const error = await start(env, { migrations, ui: await uiDirectory(false), seed: await seedFile() }).catch((e: unknown) => e);
     expect(startupMessage(error)).toBe('migration 9100_broken failed');
   });
 
@@ -54,7 +61,7 @@ describe('start', () => {
     const ui = await uiDirectory(false);
     const error = await start(
       { ...env, NODE_ENV: 'production' },
-      { migrations: MIGRATIONS_DIR, ui },
+      { migrations: MIGRATIONS_DIR, ui, seed: await seedFile() },
     ).catch((e: unknown) => e);
     expect(startupMessage(error)).toBe(
       `UI build missing: ${join(ui, 'index.html')}, run yarn build:ninja`,
@@ -63,8 +70,31 @@ describe('start', () => {
 
   it('in production with a built UI, serves it', async () => {
     const ui = await uiDirectory(true);
-    const up = await start({ ...env, NODE_ENV: 'production' }, { migrations: MIGRATIONS_DIR, ui });
+    const up = await start({ ...env, NODE_ENV: 'production' }, { migrations: MIGRATIONS_DIR, ui, seed: await seedFile() });
     running.push(up);
     expect((await up.app.inject({ url: '/reddit' })).body).toBe('<html></html>');
+  });
+
+  // R-FORUMREPLY-21
+  it('loads the seed before listening: the sites and the places are there', async () => {
+    const seed = await seedFile({
+      sites: [{ id: 's', name: 'S', profile: 'p', sitemapUrl: 'https://s.example/sitemap.xml', utmCampaign: 'c' }],
+      places: ['forum.example/forum'],
+    });
+    const up = await start(env, { migrations: MIGRATIONS_DIR, ui: await uiDirectory(false), seed });
+    running.push(up);
+    expect((await up.app.inject({ url: '/api/sites' })).json().sites).toHaveLength(1);
+    expect((await up.app.inject({ url: '/api/places?platform=forum' })).json().places).toHaveLength(1);
+  });
+
+  it('refuses to start on an invalid seed, and names the entry', async () => {
+    const seed = await seedFile({ sites: [], places: ['https://forum.example/forum'] });
+    const error = await start(env, {
+      migrations: MIGRATIONS_DIR,
+      ui: await uiDirectory(false),
+      seed,
+    }).catch((e: unknown) => e);
+    expect(startupMessage(error)).toContain('https://forum.example/forum');
+    expect(startupMessage(error)).not.toBe('start failed');
   });
 });

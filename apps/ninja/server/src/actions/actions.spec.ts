@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { freshPool } from '../test-support/database.ts';
+import { freshPool, insertTask, resetDatabase } from '../test-support/database.ts';
 import {
   createActionLoop,
   createPostgresActionStore,
@@ -14,7 +14,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await pool.query('TRUNCATE action_result, action RESTART IDENTITY CASCADE');
+  await resetDatabase(pool);
 });
 
 afterAll(async () => {
@@ -51,6 +51,30 @@ describe('parseNewAction', () => {
   });
 });
 
+// R-FORUMREPLY-06
+describe('parseNewAction, reply actions', () => {
+  it.each(['task-open', 'draft-request', 'published'] as const)('accepts %s with a taskId', (type) => {
+    expect(parseNewAction({ type, taskId: 7, extra: 1 })).toEqual({ type, taskId: 7 });
+  });
+
+  it('accepts task-skip with a known reason only', () => {
+    expect(parseNewAction({ type: 'task-skip', taskId: 7, reason: 'tomorrow' })).toEqual({
+      type: 'task-skip',
+      taskId: 7,
+      reason: 'tomorrow',
+    });
+    expect(parseNewAction({ type: 'task-skip', taskId: 7, reason: 'boring' })).toBeUndefined();
+    expect(parseNewAction({ type: 'task-skip', taskId: 7 })).toBeUndefined();
+  });
+
+  it.each([{}, { taskId: 'x' }, { taskId: 0 }, { taskId: 1.5 }, { taskId: 99999999999 }])(
+    'refuses a reply action with taskId %j',
+    (extra) => {
+      expect(parseNewAction({ type: 'task-open', ...extra })).toBeUndefined();
+    },
+  );
+});
+
 // R-ACTIONLOOP-02, R-NINJASKELETON-23, 24, 26
 describe('postgres store', () => {
   it('numbers from 1, strictly increasing, with an ISO UTC createdAt', async () => {
@@ -70,17 +94,15 @@ describe('postgres store', () => {
     expect(await store.listAfter(3)).toEqual([]);
   });
 
-  it('keeps results in order, undefined for an unknown action', async () => {
+  it('stores a reply action with its task, and a task-skip with its reason', async () => {
     const store = createPostgresActionStore(pool);
-    const a = await store.add(open('https://a.com'));
-    await store.addResult(a.id, { n: 1 });
-    await store.addResult(a.id, 'two');
-    expect((await store.resultsOf(a.id))?.map((r) => r.body)).toEqual([
-      { n: 1 },
-      'two',
-    ]);
-    expect(await store.resultsOf(99)).toBeUndefined();
-    expect(await store.addResult(99, 1)).toBeUndefined();
+    const taskId = await insertTask(pool);
+    const opened = await store.add({ type: 'task-open', taskId });
+    const skipped = await store.add({ type: 'task-skip', taskId, reason: 'too-old' });
+    expect(opened).toMatchObject({ type: 'task-open', taskId });
+    expect(opened).not.toHaveProperty('url');
+    expect((await store.listAfter(0)).map((a) => a)).toEqual([opened, skipped]);
+    expect(skipped).toMatchObject({ type: 'task-skip', taskId, reason: 'too-old' });
   });
 
   it('serializes simultaneous adds: distinct ids, one long-poll gets every action, none skipped', async () => {
@@ -99,17 +121,11 @@ describe('postgres store', () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  it('keeps actions and ordered results across a new store on the same database', async () => {
+  it('keeps actions across a new store on the same database', async () => {
     const first = createPostgresActionStore(pool);
     const a = await first.add(open('https://a.com'));
-    await first.addResult(a.id, { n: 1 });
-    await first.addResult(a.id, { n: 2 });
     const restarted = createPostgresActionStore(pool);
     expect((await restarted.listAfter(0)).map((x) => x.id)).toEqual([a.id]);
-    expect((await restarted.resultsOf(a.id))?.map((r) => r.body)).toEqual([
-      { n: 1 },
-      { n: 2 },
-    ]);
   });
 
   it('waits without error when after is past the last id of a recreated database', async () => {
@@ -119,12 +135,6 @@ describe('postgres store', () => {
     expect(
       (await loop.waitAfter(0, 1000, new AbortController().signal)).map((x) => x.id),
     ).toEqual([1]);
-  });
-
-  it('gives [] for an action without result', async () => {
-    const store = createPostgresActionStore(pool);
-    const a = await store.add(open('https://a.com'));
-    expect(await store.resultsOf(a.id)).toEqual([]);
   });
 });
 

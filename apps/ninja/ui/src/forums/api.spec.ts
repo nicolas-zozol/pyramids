@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { ApiError, createApi } from './api.ts';
+
+function fake(status: number, body: unknown) {
+  const calls: { path: string; init?: RequestInit }[] = [];
+  const fetchFn = (async (path: string, init?: RequestInit) => {
+    calls.push({ path, init });
+    return new Response(status === 204 ? null : JSON.stringify(body), { status });
+  }) as unknown as typeof fetch;
+  return { api: createApi(fetchFn), calls };
+}
+
+describe('createApi', () => {
+  it('reads the queue, the sites and the forum places', async () => {
+    const { api, calls } = fake(200, { tasks: [{ id: 1 }], sites: [{ id: 's' }], places: [{ id: 2 }] });
+    expect(await api.queue()).toEqual([{ id: 1 }]);
+    expect(await api.sites()).toEqual([{ id: 's' }]);
+    expect(await api.places()).toEqual([{ id: 2 }]);
+    expect(calls.map((c) => c.path)).toEqual(['/api/tasks', '/api/sites', '/api/places?platform=forum']);
+  });
+
+  it('posts the action of a task and gives back its id', async () => {
+    const { api, calls } = fake(201, { id: 42 });
+    expect(await api.act({ type: 'task-open', taskId: 7 })).toBe(42);
+    expect(calls[0].path).toBe('/api/actions');
+    expect(calls[0].init?.method).toBe('POST');
+    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ type: 'task-open', taskId: 7 });
+  });
+
+  it('posts a skip as a task-skip action with its reason', async () => {
+    const { api, calls } = fake(201, { id: 1 });
+    await api.skip(3, 'tomorrow');
+    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ type: 'task-skip', taskId: 3, reason: 'tomorrow' });
+  });
+
+  it('marks the draft copied without body, on a 204', async () => {
+    const { api, calls } = fake(204, undefined);
+    await api.markCopied(5);
+    expect(calls[0]).toMatchObject({ path: '/api/tasks/5/draft/copied', init: { method: 'POST' } });
+    expect(calls[0].init?.body).toBeUndefined();
+  });
+
+  it('patches the counters of a place', async () => {
+    const { api, calls } = fake(200, { counters: {} });
+    await api.setCounters(9, { messages: 2, messagesWithLink: 1 });
+    expect(calls[0]).toMatchObject({ path: '/api/places/9/counters', init: { method: 'PATCH' } });
+  });
+
+  it('throws an ApiError with the code and the task id of the refusal', async () => {
+    const { api } = fake(409, { error: 'task-exists', taskId: 12 });
+    const error = await api.createTask({ threadUrl: 'u', siteId: 's', placeKey: 'k' }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 409, code: 'task-exists', taskId: 12 });
+  });
+});

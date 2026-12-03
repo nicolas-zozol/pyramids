@@ -1,20 +1,23 @@
-export interface Action {
-  id: number;
-  type: 'open-url';
-  url: string;
-  createdAt: string;
-}
+export type SkipReason = 'too-old' | 'answered' | 'off-topic' | 'tomorrow' | 'thread-gone';
 
-export interface ActionResult {
-  actionId: number;
-  body: unknown;
-  createdAt: string;
-}
+export const SKIP_REASONS: readonly SkipReason[] = [
+  'too-old',
+  'answered',
+  'off-topic',
+  'tomorrow',
+  'thread-gone',
+];
 
-export interface NewAction {
-  type: 'open-url';
-  url: string;
-}
+/** The actions of a reply task; every one carries the task it is about. */
+export type ReplyAction =
+  | { type: 'task-open'; taskId: number }
+  | { type: 'draft-request'; taskId: number }
+  | { type: 'published'; taskId: number }
+  | { type: 'task-skip'; taskId: number; reason: SkipReason };
+
+export type NewAction = { type: 'open-url'; url: string } | ReplyAction;
+
+export type Action = NewAction & { id: number; createdAt: string };
 
 /** Storage only; createPostgresActionStore implements it on Postgres. */
 export interface ActionStore {
@@ -22,10 +25,6 @@ export interface ActionStore {
   add(action: NewAction): Promise<Action>;
   /** Actions with id > after, by increasing id; [] when none. */
   listAfter(after: number): Promise<Action[]>;
-  /** undefined when no action has this id. */
-  addResult(actionId: number, body: unknown): Promise<ActionResult | undefined>;
-  /** In deposit order; undefined when no action has this id. */
-  resultsOf(actionId: number): Promise<ActionResult[] | undefined>;
 }
 
 /** The action loop above an ActionStore, in a single process. */
@@ -38,8 +37,6 @@ export interface ActionLoop {
     timeoutMs: number,
     signal: AbortSignal,
   ): Promise<Action[]>;
-  addResult(actionId: number, body: unknown): Promise<ActionResult | undefined>;
-  resultsOf(actionId: number): Promise<ActionResult[] | undefined>;
   /** Open waits; 0 once every client is served or gone. */
   pendingWaits(): number;
   /** Answers [] to every open wait. */

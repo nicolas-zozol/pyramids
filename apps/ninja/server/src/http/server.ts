@@ -2,11 +2,22 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import type { Writable } from 'node:stream';
 import type { Pool } from 'pg';
 import type { ActionLoop } from '../actions/index.ts';
+import type { PlaceBook } from '../places/index.ts';
+import type { SiteBook } from '../sites/index.ts';
+import type { StyleExamples } from '../style-examples/index.ts';
+import type { Tasks } from '../tasks/index.ts';
 import { actionRoutes } from './action-routes.ts';
 import { healthRoute } from './health-route.ts';
+import { placeRoutes } from './place-routes.ts';
+import { styleRoutes } from './style-routes.ts';
+import { taskRoutes } from './task-routes.ts';
 import { uiRoutes } from './ui-routes.ts';
 
 export interface ServerConfig {
+  tasks: Tasks;
+  places: PlaceBook;
+  sites: SiteBook;
+  styleExamples: StyleExamples;
   loop: ActionLoop;
   longPollTimeoutMs: number;
   /** GET /api/health asks it `SELECT 1`. */
@@ -19,6 +30,10 @@ export interface ServerConfig {
 
 /** The server of the app, built and not listening; close() answers [] to the open long-polls. */
 export function buildServer({
+  tasks,
+  places,
+  sites,
+  styleExamples,
   loop,
   longPollTimeoutMs,
   pool,
@@ -71,7 +86,10 @@ export function buildServer({
   );
 
   app.register(healthRoute, { pool });
-  app.register(actionRoutes, { loop, longPollTimeoutMs });
+  app.register(actionRoutes, { loop, longPollTimeoutMs, tasks, pool });
+  app.register(taskRoutes, { tasks, sites, pool });
+  app.register(placeRoutes, { places, sites });
+  app.register(styleRoutes, { styleExamples });
   if (uiDirectory !== undefined) {
     app.register(uiRoutes, { uiDirectory });
   }

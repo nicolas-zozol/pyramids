@@ -1,11 +1,15 @@
 /**
- * Package ui — the browser entry of Ninja: reads the path, renders the shell, pushes the History on a tab change.
+ * Package ui — the browser entry of Ninja: reads the path, renders the shell and the Forums tab, pushes the History on a tab change.
  *
  * Design: features/ninja-epic/ninja-skeleton/ninja-skeleton.design.md
  * Requirements: R-NINJASKELETON-61, R-NINJASKELETON-62, R-NINJASKELETON-63, R-NINJASKELETON-65
+ *
+ * Design: features/ninja-epic/forum-reply/forum-reply.design.md
+ * Requirements: R-FORUMREPLY-121
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ForumsTab } from './forums/index.ts';
 import { platformOfPath, Shell, type Platform } from './shell/index.ts';
 import './styles/ninja.css';
 
@@ -18,7 +22,9 @@ const root = createRoot(container);
 function render(platform: Platform): void {
   root.render(
     <StrictMode>
-      <Shell platform={platform} today={new Date()} onSelect={select} />
+      <Shell platform={platform} today={new Date()} onSelect={select}>
+        {platform === 'forums' ? <ForumsTab /> : null}
+      </Shell>
     </StrictMode>,
   );
 }

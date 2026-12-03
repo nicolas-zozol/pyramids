@@ -1,29 +1,25 @@
 import type { FastifyPluginAsync } from 'fastify';
+import type { Pool } from 'pg';
 import { parseNewAction, type ActionLoop } from '../actions/index.ts';
+import type { Tasks } from '../tasks/index.ts';
+import { replyRefusal } from './errors.ts';
+import { parseCursor } from './ids.ts';
+import { inTransaction } from '../db/index.ts';
 
 interface ActionRoutesOptions {
   loop: ActionLoop;
   longPollTimeoutMs: number;
+  tasks: Tasks;
+  pool: Pool;
 }
 
-const JSONB_REJECTED_NUL = '22P05';
-const DIGITS = /^\d+$/;
-
-function parseId(raw: unknown): number | undefined {
-  if (typeof raw !== 'string' || !DIGITS.test(raw)) {
-    return undefined;
-  }
-  const value = Number(raw);
-  return Number.isSafeInteger(value) ? value : undefined;
-}
-
-/** The routes of the action loop and of the results of each action. */
+/** The routes of the action loop: the long-poll and the publication of an action. */
 export const actionRoutes: FastifyPluginAsync<ActionRoutesOptions> = async (
   app,
-  { loop, longPollTimeoutMs },
+  { loop, longPollTimeoutMs, tasks, pool },
 ) => {
   app.get('/api/actions', async (request, reply) => {
-    const after = parseId((request.query as Record<string, unknown>).after);
+    const after = parseCursor((request.query as Record<string, unknown>).after);
     if (after === undefined) {
       return reply.code(400).send({ error: 'bad-request' });
     }
@@ -47,39 +43,23 @@ export const actionRoutes: FastifyPluginAsync<ActionRoutesOptions> = async (
     if (action === undefined) {
       return reply.code(400).send({ error: 'bad-request' });
     }
+    try {
+      if (action.type === 'task-skip') {
+        await inTransaction(pool, (client) =>
+          tasks.createTaskQueue(client).skip(action.taskId, action.reason),
+        );
+      } else if (action.type !== 'open-url') {
+        const view = await tasks.createTaskQueue(pool).view(action.taskId);
+        if (view === undefined) {
+          return reply.code(404).send({ error: 'task-not-found' });
+        }
+        if (action.type === 'published' && view.reply.draft === undefined) {
+          return reply.code(409).send({ error: 'no-draft' });
+        }
+      }
+    } catch (error) {
+      return replyRefusal(reply, error);
+    }
     return reply.code(201).send(await loop.publish(action));
   });
-
-  app.post<{ Params: { id: string } }>(
-    '/api/tasks/:id/results',
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      let result;
-      try {
-        result =
-          id === undefined ? undefined : await loop.addResult(id, request.body);
-      } catch (error) {
-        if ((error as { code?: string }).code === JSONB_REJECTED_NUL) {
-          return reply.code(400).send({ error: 'bad-request' });
-        }
-        throw error;
-      }
-      if (result === undefined) {
-        return reply.code(404).send({ error: 'not-found' });
-      }
-      return reply.code(201).send(result);
-    },
-  );
-
-  app.get<{ Params: { id: string } }>(
-    '/api/tasks/:id/results',
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      const results = id === undefined ? undefined : await loop.resultsOf(id);
-      if (results === undefined) {
-        return reply.code(404).send({ error: 'not-found' });
-      }
-      return reply.code(200).send({ results });
-    },
-  );
 };
