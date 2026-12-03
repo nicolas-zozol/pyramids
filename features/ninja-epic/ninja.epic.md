@@ -36,7 +36,7 @@ Architecture :
 - Prod : un conteneur Docker sur l'infra Robusta, par le chemin de déploiement de `apps/api` (Dockerfile, ECR, `deploy/deploy.sh` par `aws ssm send-command`, `robusta-proxy-site` derrière Caddy). Voir `apps/api/api.archi.md`.
 - Pas de MCP, pas de Robusta Relay : REST seulement. L'agent qui pilote le navigateur est Claude Code avec Claude in Chrome (le chat Claude Desktop ne peut pas se réveiller sur un événement).
 - Boucle d'actions par long-poll : l'UI poste les actions de Nicolas au serveur en REST (⌃O, tâche suivante, j'ai publié…). Claude Code garde en arrière-plan un `curl` en long-poll sur `GET /api/actions?after=<id>` ; le serveur ne répond que lorsqu'une action arrive, le `curl` se termine, Claude Code se réveille, agit dans le navigateur, puis poste ses résultats en REST (fil lu, brouillon, version publiée relue). Le serveur est la seule source de vérité. Le délai de réveil est masqué par le préchargement de la tâche suivante.
-- Auth obligatoire en prod : Nicolas seul, plus un jeton d'API pour Claude Code. `apps/api` n'a aucune auth, cette partie ne se copie pas.
+- Auth obligatoire en prod : Nicolas seul (un mot de passe échangé contre un cookie de session), plus un jeton Bearer pour Claude Code. `apps/api` n'a aucune auth, cette partie ne se copie pas.
 - Les pages cibles des sites se lisent dans leurs sitemaps publiés, jamais en important du code de site.
 
 ```
@@ -62,6 +62,8 @@ Aucune story écrite.
   Claude Code ──(HTTP)──→ app ninja [new: action-loop-spike,
                                       forum-reply, source-visit,
                                       reddit-ratio, x-queue]
+  app ninja, package ui ──(build: dist)──→ package server ──(SQL)──→ Postgres
+                                      [new: ninja-skeleton]
   sites publiés ──(HTTP: sitemap)──→ app ninja [new: forum-reply]
   infra Robusta (ECR, SSM, Caddy) ──→ app ninja [new: ninja-deploy]
 ```
@@ -70,10 +72,17 @@ Aucune story écrite.
 
 Seule porte de l'app pour l'UI et pour Claude Code. Les routes se précisent dans les stories ; la boucle d'actions est le contrat structurant.
 
-- `GET /api/actions?after=<id>` : long-poll de Claude Code ; répond quand une action de Nicolas arrive, avec les actions d'identifiant supérieur à `after`.
-- `POST /api/actions` : l'UI dépose une action de Nicolas (⌃O, tâche suivante, j'ai publié, passer avec raison…).
-- `POST /api/tasks/{id}/results` : Claude Code dépose ce qu'il a fait dans le navigateur (fil lu, brouillon, version publiée relue).
-- Toutes les routes exigent une authentification en prod : Nicolas, ou le jeton d'API de Claude Code.
+- `GET /api/actions?after=<id>` : long-poll de Claude Code ; répond quand une action de Nicolas arrive, avec les actions d'identifiant supérieur à `after`. 200 `{ actions: [] }` à l'échéance, 400 si `after` est absent ou non numérique.
+- `POST /api/actions` : l'UI dépose une action de Nicolas (⌃O, tâche suivante, j'ai publié, passer avec raison…). Le spike ne connaît que `open-url`, dont l'URL est absolue en `http` ou `https` ; les stories ajoutent leurs types en kebab-case (`published`, `moderation-removal`, `thread-add`, `thread-ignore`, `visit-done`, passage avec raison).
+- `POST /api/tasks/{id}/results` : Claude Code dépose ce qu'il a fait dans le navigateur (fil lu, brouillon, version publiée relue, fils repérés d'une visite, kind `spotted`).
+- `GET /api/tasks/{id}/results` : relecture des résultats d'une action, dans l'ordre de dépôt.
+- `GET /api/health` (`ninja-skeleton`) : 200 quand la base répond, 503 sinon ; seule route sans authentification en prod (`ninja-deploy`). Toute route `/api/*` inconnue répond 404 ; hors `/api`, le serveur sert l'UI construite.
+- `GET /api/places/{id}` (`forum-reply`) : seule porte du verdict de lien d'un lieu, forum ou subreddit.
+- `GET /api/style-examples?platform=` (`forum-reply`) : les exemples de style appartiennent à la plateforme, pas au site.
+- Routes Reddit (`reddit-ratio`) : `GET` et `POST /api/reddit/account` (âge, karma, contrôle shadowban), `GET /api/reddit/subreddits` (ratio, règles, pause).
+- Types de tâche de `source-visit` : `visit` et `reply`, alignés par designman sur `forum-reply` ; aucune route nouvelle figée.
+- Le spike est sans auth et écoute sur `127.0.0.1` seulement ; l'auth est le sujet de `ninja-deploy`.
+- En prod, toutes les routes sauf `GET /api/health` exigent une authentification (`ninja-deploy`) : Nicolas par un mot de passe échangé contre un cookie de session HttpOnly de 7 jours, une petite page de connexion du serveur, la SPA n'étant servie qu'après authentification ; Claude Code par un jeton Bearer, secret séparé.
 
 ## Fait
 
@@ -103,6 +112,20 @@ Rien de livré.
 - 2026-12-03 — Un spike ouvre l'epic, avant toute interface. Pourquoi : toute la valeur repose sur Claude Code qui se réveille sur un long-poll et pilote Chrome ; si cela échoue, le reste change.
 - 2026-12-03 — L'écran X se conçoit dans Claude Design avant d'écrire `x-queue`, qui reste en dernière position. Pourquoi : le canvas est la spécification de l'interface, et X n'y a aucune planche (seulement une file de 14 posts candidats). Réf : Gap-NINJAOUTREACH-1
 - 2026-12-03 — Claude Code écrit les brouillons de réponse dans sa session ; le serveur stocke les fiches de site et les exemples de style et les sert en REST, sans clé d'API Anthropic côté serveur. Pourquoi : Claude Code vient de lire le fil. Le « claude connecté · api ok » du prototype n'est pas repris. Réf : OQ-NINJAOUTREACH-2
+- 2026-12-03 — La boucle d'actions se relit : `GET /api/tasks/{id}/results` rend les résultats déposés pour une action, dans l'ordre de dépôt, et `POST /api/actions` refuse un type inconnu ou une URL qui n'est pas en `http` ou `https`. Pourquoi : sans route de relecture, un résultat posté n'a aucune porte pour Nicolas ni pour un test. Réf : Gap-ACTIONLOOP-1
+- 2026-12-03 — Tant que l'auth n'existe pas (spike et squelette), le serveur écoute sur `127.0.0.1` seulement. Pourquoi : aucune auth ne protège l'API ; elle vient avec `ninja-deploy`. Réf : OQ-ACTIONLOOP-6
+- 2026-12-03 — `apps/ninja` a un seul manifeste, `apps/ninja/package.json` (`@robusta/ninja`) ; `ui/` et `server/` sont des packages, des dossiers avec leur tsconfig et leur point d'entrée, sans workspace yarn propre ; les workspaces de la racine ne changent pas. Pourquoi : un manifeste propre ferait d'eux des apps ou des modules, contre « une app, deux packages, aucun module » ; `--production` garde Vite et React hors de l'image du serveur. Réf : Gap-NINJASKELETON-1
+- 2026-12-03 — Le ratio Reddit 1/15 se calcule côté serveur sur la confirmation `published` de `forum-reply`, et `GET /api/places/{id}` reste l'unique porte du verdict de lien, y compris pour un subreddit ; l'écran Reddit lit le même calcul. Pourquoi : un seul calcul, testable sans navigateur. Réf : Gap-REDDITRATIO-1
+- 2026-12-03 — Une pause de subreddit naît de l'action `moderation-removal` : reprise à 14 jours par défaut, un retrait pendant la pause garde la date la plus lointaine, un shadowban détecté alerte sans couper la file. Pourquoi : un retrait de modération est un signal fort, la décision de couper reste à Nicolas. Réf : Gap-REDDITRATIO-2
+- 2026-12-03 — Les tâches de `source-visit` prennent les noms de `forum-reply` : types `visit` et `reply`, actions en kebab-case, kind de résultat `spotted` ; designman les aligne, aucune route nouvelle n'est figée. Pourquoi : `source-visit` reprend la tâche, la file et le passage de `forum-reply`. Réf : Gap-SOURCEVISIT-1
+- 2026-12-03 — `forum-reply` livre une tâche de réponse minimale, créée en collant l'URL d'un fil et en choisissant un site et un lieu ; la file est la liste des tâches ouvertes ; passer enregistre une raison. `source-visit` reprend la tâche, la file et le passage, et ajoute sa propre création de tâches. Pourquoi : `forum-reply` doit tourner seul. Réf : Gap-FORUMREPLY-1
+- 2026-12-03 — Les sites et les lieux viennent d'un fichier de départ chargé au démarrage ; un lieu est créé à sa première tâche, depuis la lecture de la charte par Claude ; Nicolas corrige dans l'UI les compteurs de compte d'un lieu ; pas d'éditeur de sites. Pourquoi : le verdict de lien n'est honnête qu'avec des compteurs justes, et un éditeur dépasse le POC. Réf : Gap-FORUMREPLY-2
+- 2026-12-03 — Les exemples de style appartiennent à la plateforme : `GET /api/style-examples?platform=`. Pourquoi : le ton d'un forum ou de Reddit ne dépend pas du site. Réf : OQ-FORUMREPLY-6
+- 2026-12-03 — Ninja a son propre slug de proxy `ninja` et son port `127.0.0.1:7318`, que Nicolas vérifie dans le dépôt d'infra avant le premier déploiement ; jamais le slug `robusta-build`. Pourquoi : réutiliser le slug de l'API remplacerait son site. Réf : Gap-NINJADEPLOY-1
+- 2026-12-03 — Ninja a sa base et son utilisateur sur le Postgres partagé, lus dans le paramètre SSM `/robusta-build/ninja-postgres` ; les créer est une étape manuelle de Nicolas. Pourquoi : pas de nouveau serveur, aucune table partagée avec api. Réf : OQ-NINJADEPLOY-2
+- 2026-12-03 — Les deux secrets d'auth tiennent dans un seul SecureString SSM `/robusta-build/ninja-auth` ; le cookie de session dure 7 jours. Précise la décision d'auth de l'epic : un mot de passe échangé contre un cookie HttpOnly pour Nicolas, le jeton de Claude Code un secret Bearer séparé. Réf : OQ-NINJADEPLOY-3
+- 2026-12-03 — `GET /api/health` n'est pas authentifié. Pourquoi : la supervision du conteneur doit l'atteindre sans secret. Réf : OQ-NINJADEPLOY-4
+- 2026-12-03 — Une petite page de connexion du serveur ; la SPA n'est servie qu'après authentification. Réf : OQ-NINJADEPLOY-5
 
 ## Hors scope
 
