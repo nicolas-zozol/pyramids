@@ -81,8 +81,8 @@ Seule porte de l'app pour l'UI et pour Claude Code. Les routes se précisent dan
 - `GET /api/style-examples?platform=` (`forum-reply`) : les exemples de style appartiennent à la plateforme, pas au site.
 - Routes Reddit (`reddit-ratio`) : `GET` et `POST /api/reddit/account` (âge, karma, contrôle shadowban), `GET /api/reddit/subreddits` (ratio, règles, pause).
 - Types de tâche de `source-visit` : `visit` et `reply`, alignés par designman sur `forum-reply` ; aucune route nouvelle figée.
-- Le spike est sans auth et le serveur lit une variable `HOST`, `127.0.0.1` par défaut ; l'image Docker fixe `HOST=0.0.0.0` et se lance avec `-p 127.0.0.1:8080:8080`, si bien que seul le port publié sur l'hôte reste sur la boucle locale. L'auth est le sujet de `ninja-deploy`.
-- En prod, toutes les routes sauf `GET /api/health` exigent une authentification (`ninja-deploy`) : Nicolas par un mot de passe échangé contre un cookie de session HttpOnly de 7 jours, une petite page de connexion du serveur, la SPA n'étant servie qu'après authentification ; Claude Code par un jeton Bearer, secret séparé.
+- Le serveur lit une variable `HOST`, `127.0.0.1` par défaut ; l'image Docker fixe `HOST=0.0.0.0` et se lance avec `-p 127.0.0.1:8080:8080`, si bien que seul le port publié sur l'hôte reste sur la boucle locale. L'auth est en place depuis `ninja-deploy`.
+- En prod, toutes les routes sauf `GET /api/health` exigent une authentification (`ninja-deploy`, livré) : Nicolas par un mot de passe échangé contre un cookie de session HttpOnly de 7 jours, une petite page de connexion du serveur, la SPA n'étant servie qu'après authentification ; Claude Code par un jeton Bearer, secret séparé.
 
 ## Fait
 
@@ -91,6 +91,7 @@ Seule porte de l'app pour l'UI et pour Claude Code. Les routes se précisent dan
 - 2026-12-03 — `forum-reply` : répondre à un fil de forum avec verdict de lien, brouillon, diff de la version publiée et exemples de style, 330 tests verts sur un Postgres de test, commit 8d2621b. `server/seed.json` est livré vide.
 - 2026-12-04 — `source-visit` : visiter une source selon sa cadence, les fils repérés déposés par Claude Code (kind `spotted`) deviennent des tâches de réponse, 410 tests verts sur un Postgres de test, commit 80aa6b3. `server/seed.json` a `sources: []`.
 - 2026-12-04 — `reddit-ratio` : ratio Reddit 1/15, pause d'un subreddit après un retrait de modération et en-tête du compte Reddit, 486 tests verts sur un Postgres de test, commit 0217540.
+- 2026-12-04 — `ninja-deploy` : scripts de déploiement de `apps/ninja` et auth (mot de passe échangé contre un cookie de session, jeton Bearer pour Claude Code), 687 tests verts, commit 1ac9d25. Les scripts ne sont testés que sur des fakes : aucun déploiement réel n'a eu lieu.
 
 ## À faire
 
@@ -100,7 +101,7 @@ Seule porte de l'app pour l'UI et pour Claude Code. Les routes se précisent dan
 - QA manuelle de Nicolas : `source-visit`, Claude in Chrome (ouvrir les rubriques, lire les fils des 7 derniers jours d'un forum réel), réveil de Claude Code sur « lancer la visite », préchargement de la tâche suivante, UI dans un vrai navigateur
 - Nicolas écrit les sites de `server/seed.json`, livré vide par `forum-reply`, et ses sources (`sources: []` dans `source-visit`)
 - QA manuelle de Nicolas : `reddit-ratio`, Claude in Chrome (karma, règles, contrôle du shadowban, repérage d'un retrait) et la conformité visuelle avec la planche Reddit du canvas
-- story à écrire : `ninja-deploy` — déploiement sur l'infra Robusta avec auth ; après `ninja-skeleton`
+- Étapes manuelles de Nicolas pour `ninja-deploy` (détail dans la story et `apps/ninja/README.md`) : vérifier le slug et le port dans le dépôt d'infra, créer la base Ninja et son paramètre SSM, le SecureString `ninja-auth`, le dépôt ECR, l'enregistrement DNS `ninja.robusta.build`, puis lancer le vrai `deploy.sh prod` et en faire la preuve, long-poll à travers Caddy compris
 - story à écrire : `x-queue` — file X, après sa conception dans Claude Design ; après `forum-reply`
 
 ## Décisions structurantes

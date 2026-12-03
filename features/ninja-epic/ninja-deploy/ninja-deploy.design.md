@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-03'
 feature: ninja-deploy
 infix: NINJADEPLOY
-status: APPROVED
-statusDate: '2026-12-03'
+status: IMPLEMENTED
+statusDate: '2026-12-04'
+commit: '1ac9d25'
 sources: './ninja-deploy.story.md, ./ninja-deploy.brainstorm.md, ../ninja.epic.md, ../../api-deploy/api-deploy.design.md'
 ---
 

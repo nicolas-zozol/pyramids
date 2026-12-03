@@ -4,10 +4,10 @@
 
 Ninja : un serveur d'actions et une interface. Claude Code attend les actions par long-poll (`open-url`, et celles d'une tâche de réponse ou de visite), l'interface les dépose, Claude Code y renvoie ses résultats. Un seul manifeste, deux packages :
 
-- `server/` : Fastify 5 sur Postgres 16 ; écoute sur `HOST` (`127.0.0.1` par défaut), sans auth
+- `server/` : Fastify 5 sur Postgres 16 ; écoute sur `HOST` (`127.0.0.1` par défaut), authentifié (voir Authentification)
 - `ui/` : Vite et React sur le module `robusta-design-system`, une coquille à trois onglets (`/forums`, `/reddit`, `/x`)
 
-Designs : `features/ninja-epic/action-loop-spike/action-loop-spike.design.md`, `features/ninja-epic/ninja-skeleton/ninja-skeleton.design.md`, `features/ninja-epic/forum-reply/forum-reply.design.md`, `features/ninja-epic/source-visit/source-visit.design.md`, `features/ninja-epic/reddit-ratio/reddit-ratio.design.md`.
+Designs : `features/ninja-epic/action-loop-spike/action-loop-spike.design.md`, `features/ninja-epic/ninja-skeleton/ninja-skeleton.design.md`, `features/ninja-epic/forum-reply/forum-reply.design.md`, `features/ninja-epic/source-visit/source-visit.design.md`, `features/ninja-epic/reddit-ratio/reddit-ratio.design.md`, `features/ninja-epic/ninja-deploy/ninja-deploy.design.md`.
 
 ## Commandes
 
@@ -21,7 +21,7 @@ yarn build:ninja  # module design-system, check:types, check:style, ui/dist
 Depuis l'app (`yarn workspace @robusta/ninja run <script>`) :
 
 - `db:up` : Postgres local (`docker-compose.yml`, projet `ninja`, port 5443, volume `ninja-postgres`) ; `db:down` l'arrête et garde le volume
-- `dev` : `db:up`, puis le serveur (`PORT=8081`, `DATABASE_URL` local par défaut) et Vite, qui proxifie `/api` vers 8081
+- `dev` : `db:up`, puis le serveur (`PORT=8081`, `DATABASE_URL` local par défaut, `AUTH_DISABLED=true`) et Vite, qui proxifie `/api` vers 8081
 - `start` : `node server/src/main.ts`
 - `build` : `check:types`, `check:style`, `vite build ui`
 - `check:types`, `check:style` : TypeScript des deux packages ; couleurs, longueurs et props `style` de `ui/src` (BR-PYRAMID-6)
@@ -36,8 +36,20 @@ Pour tester sur un autre Postgres : `NINJA_ADMIN_DATABASE_URL=postgres://user@ho
 - `HOST` : `127.0.0.1` par défaut ; `0.0.0.0` dans l'image
 - `LONG_POLL_TIMEOUT_MS` : 25000 par défaut
 - `NODE_ENV=production` : le serveur sert `ui/dist`
+- `AUTH_PASSWORD` : mot de passe de Nicolas, 16 caractères au moins ; obligatoire sauf avec `AUTH_DISABLED`
+- `AUTH_TOKEN` : jeton de Claude Code, 16 caractères au moins, différent de `AUTH_PASSWORD`
+- `AUTH_DISABLED=true` : désactive l'authentification ; refusé quand `NODE_ENV=production`
+- `SESSION_DAYS` : durée du cookie de session, 7 par défaut, de 1 à 30
 
 Une variable refusée arrête le démarrage avec le code 1, sans écrire sa valeur. Le démarrage applique les migrations de `server/migrations`.
+
+## Authentification
+
+Nicolas ouvre `GET /login`, petite page du serveur à CSS en ligne, et `POST /api/login` (`{ password }`) pose le cookie `ninja_session`, `HttpOnly`, `Secure`, `SameSite=Strict`, valable `SESSION_DAYS` jours. Le cookie est signé par une clé dérivée de `AUTH_PASSWORD` : changer le mot de passe refuse les sessions émises avant.
+
+Claude Code envoie `Authorization: Bearer <AUTH_TOKEN>` sur `/api/*` ; le jeton n'ouvre aucune session.
+
+Sans cookie valide ni jeton, toute route répond 401, sauf `GET /api/health` et `GET /login`. Dix mots de passe erronés en 15 minutes bloquent la connexion 15 minutes, en 429, quel que soit le mot de passe. Le compteur est en mémoire, commun au serveur.
 
 ## Image
 
@@ -45,10 +57,32 @@ Depuis la racine du dépôt :
 
 ```sh
 docker build -f apps/ninja/Dockerfile .
-docker run -p 127.0.0.1:8080:8080 -e DATABASE_URL=postgres://ninja:ninja@host.docker.internal:5443/ninja <image>
+docker run -p 127.0.0.1:8080:8080 -e DATABASE_URL=postgres://ninja:ninja@host.docker.internal:5443/ninja -e AUTH_PASSWORD -e AUTH_TOKEN <image>
 ```
 
-`-p 127.0.0.1:8080:8080` garde le port sur la boucle locale de l'hôte : l'auth vient avec `ninja-deploy`.
+`-p 127.0.0.1:8080:8080` garde le port sur la boucle locale de l'hôte.
+
+## Déploiement
+
+Depuis `main`, arbre propre, session SSO ouverte (`AWS_PROFILE`, par défaut `869935097969_AdministratorAccess`) :
+
+```sh
+apps/ninja/deploy/deploy.sh prod   # stdout : le tag déployé, le sha court du commit
+```
+
+Codes de sortie : 0 déployé, 1 une étape a échoué, 2 usage (environnement, arbre modifié, branche, SSO).
+
+`deploy/env/prod.env` décrit l'environnement : machine `robusta-machine`, domaine `ninja.robusta.build`, dépôt ECR `robusta-build/ninja`, paramètre de base `/robusta-build/ninja-postgres`, secrets `/robusta-build/ninja-auth`.
+
+- l'image est construite et poussée sous le sha court, sans rebuild si le tag est déjà dans l'ECR ;
+- `deploy/machine.sh` part en un seul `aws ssm send-command` : il tire l'image, lit la base et les secrets, remplace le conteneur `ninja`, attend `/api/health`, puis dépose le site sous le slug `ninja` auprès de `robusta-proxy-site` (`127.0.0.1:7318`) ;
+- un conteneur qui ne répond pas relance le tag précédent et affiche les journaux du tag en échec ;
+- `ninja-auth` est un SecureString JSON `{ "password", "token" }` ; changer un secret se fait par un redéploiement ;
+- les migrations sont additives : le tag précédent tourne sur leur schéma.
+
+Étapes à la main, une fois : vérifier que le slug `ninja` et le port 7318 sont libres dans le dépôt d'infra ; créer la base et l'utilisateur de Ninja sur le Postgres partagé, puis `/robusta-build/ninja-postgres` ; créer le dépôt ECR, le SecureString `ninja-auth` et l'enregistrement DNS.
+
+Preuve à faire après le premier déploiement : appel sans identifiant refusé, connexion de Nicolas, appel de Claude Code avec son jeton, long-poll de bout en bout à travers Caddy.
 
 ## Routes
 
@@ -64,7 +98,7 @@ docker run -p 127.0.0.1:8080:8080 -e DATABASE_URL=postgres://ninja:ninja@host.do
 - `POST /api/reddit/account` (`{ username, ageDays, karma, shadowban? }`) : Claude Code dépose l'en-tête
 - `GET /api/reddit/subreddits` : les lieux `reddit`, avec ratio `{ count, required: 15 }`, règles et pause `{ reason, until, removedOn } | null`
 - `POST /api/style-examples` (`{ taskId }`), `GET /api/style-examples?platform=forum` : les exemples de style, trois au plus
-- en production, hors `/api` : `/assets/*` en cache immuable, tout autre `GET` rend `index.html`
+- en production, hors `/api`, après connexion : `/assets/*` en cache immuable, tout autre `GET` rend `index.html`
 
 Les ids survivent à un redémarrage ; sur une base recréée à vide, ils repartent de 1 : relire avec `after=0`.
 
@@ -181,7 +215,7 @@ Non automatisée, à faire par Nicolas sur reddit.com avec Claude in Chrome :
 Non automatisée, à faire à la main sur un clone avec Docker :
 
 - `yarn dev:ninja` : Postgres démarre, serveur et interface tournent, la page s'ouvre sur la coquille avec les onglets Forums, Reddit et X (AC-NINJASKELETON-1) ;
-- `docker build -f apps/ninja/Dockerfile .`, puis l'image lancée avec `DATABASE_URL` : une seule origine sert l'interface et l'API, les migrations s'appliquent au premier démarrage et pas au second (AC-NINJASKELETON-4) ;
+- `docker build -f apps/ninja/Dockerfile .`, puis l'image lancée avec `DATABASE_URL`, `AUTH_PASSWORD` et `AUTH_TOKEN` : une seule origine sert l'interface et l'API, les migrations s'appliquent au premier démarrage et pas au second (AC-NINJASKELETON-4) ;
 - démon Docker arrêté, `yarn dev:ninja` : le message dit que Postgres n'a pas pu démarrer, et le serveur ne tourne pas sans base (AC-NINJASKELETON-7).
 
 ## Vérification manuelle (AC-ACTIONLOOP-7)
