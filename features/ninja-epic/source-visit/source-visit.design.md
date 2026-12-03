@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-03'
 feature: source-visit
 infix: SOURCEVISIT
-status: APPROVED
-statusDate: '2026-12-03'
+status: IMPLEMENTED
+statusDate: '2026-12-04'
+commit: '80aa6b3'
 sources: '[story](source-visit.story.md), [brainstorm](source-visit.brainstorm.md), [epic](../ninja.epic.md), [design forum-reply](../forum-reply/forum-reply.design.md)'
 ---
 

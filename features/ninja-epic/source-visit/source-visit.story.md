@@ -1,8 +1,10 @@
 ---
-lastUpdate: '2026-12-03'
+lastUpdate: '2026-12-04'
 feature: source-visit
 infix: SOURCEVISIT
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-04'
+commit: '80aa6b3'
 dependsOn: forum-reply
 reintegration: '2026-12-03'
 ---
@@ -15,25 +17,35 @@ En tant qu'éditeur de sites de contenu, je veux que Claude visite à intervalle
 
 ## Contexte & objectif
 
-`forum-reply` suppose que Nicolas a déjà une tâche « répondre à un fil ». Cette story produit ces tâches : une source (un forum) a une cadence (tous les N jours) ; quand elle est due, une tâche « visiter une source » apparaît dans la file. Claude ouvre les rubriques de la source, lit en entier les fils des 7 derniers jours et dépose ceux qui méritent une réponse. Nicolas décide pour chaque fil : en faire une tâche, ou l'ignorer.
+Une source (un forum, lié à un lieu de `forum-reply`) a une cadence en jours ; quand elle est due, le serveur ouvre une tâche « visiter une source » à la lecture de la file. Claude dépose les fils repérés, Nicolas en fait une tâche « répondre à un fil » ou les ignore. Les sources viennent du seed, sans écran d'administration ; seule la cadence se modifie depuis la fiche.
 
-Une source correspond à un lieu de `forum-reply` (un forum), par sa clé. Elle est une fiche en base, créée avec son lieu par un script de seed ou une route du serveur ; seule la cadence se modifie depuis la fiche de visite, il n'y a pas d'écran d'administration des sources. Le seed fixe des cadences de 7 jours ou moins : au-delà, les fils intermédiaires échappent à la fenêtre de lecture de 7 jours, angle mort assumé.
+## Livré
 
-Spécification de l'interface : planche « visiter une source » du canvas Claude Design « Ninja » (données fictives, jamais reprises). Le serveur et l'UI se testent automatiquement ; le pilotage du navigateur par Claude in Chrome ne s'automatise pas et reste une QA manuelle de Nicolas.
+### Requirements
 
-## Visite d'une source
+- R-SOURCEVISIT-01 : une source est échue quand elle n'a aucune tâche `visit` ouverte et que `today` ≥ max(`lastVisitOn`, `lastPassedOn`) + `cadenceDays` ; une source sans aucune des deux dates est échue d'emblée. `dueOn` se calcule, il n'est pas stocké : un changement de cadence le déplace aussitôt.
+- R-SOURCEVISIT-02 : la lecture de la file ouvre une tâche `visit` par source échue par `TaskQueue.openVisit`, avant de rendre la file, sans planificateur ; une tâche `visit` ouverte, même reportée au lendemain, empêche toute seconde visite de la même source.
+- R-SOURCEVISIT-03 : `TaskView.visit` rend la source (rubriques, cadence, dernière visite ou `null` pour « jamais visitée », statistiques du forum), `dueOn` et les fils rattachés à cette visite avec leur état. Lieu, règle de lien, compteurs du compte et verdict sont le `place: PlaceView` de la `TaskView` de `forum-reply` ; l'UI compose les trois étapes de Claude à partir des rubriques et du verdict.
+- R-SOURCEVISIT-04 : les statistiques du forum (dernier message, messages sur 30 jours) viennent du dernier dépôt qui les porte, avec leur jour de lecture ; avant le premier, elles valent `null` et l'UI affiche « pas encore lus ». Les compteurs du compte s'affichent toujours, depuis le lieu.
+- R-SOURCEVISIT-05 : `PATCH /api/sources/{id}` change la cadence seule, entier ≥ 1, sans plafond ; il ne touche ni aux dates ni à une visite ouverte.
+- R-SOURCEVISIT-21 : `kind: 'spotted'` n'est accepté que sur une tâche `visit` ouverte, avec l'`actionId` d'une action de cette tâche ; le dépôt brut entre dans le journal des résultats de la tâche par `TaskQueue.logResult`. Plusieurs dépôts par visite sont permis et s'additionnent, quelle que soit l'action (⌃O relancé, reprise le lendemain) ; une liste vide est valide.
+- R-SOURCEVISIT-22 : la clé d'un fil est celle de `threadKey`, R-FORUMREPLY-09, la même pour un fil déposé et pour une tâche créée à la main. L'URL gardée pour l'ouvrir est celle du premier dépôt, sans fragment ni paramètres de suivi.
+- R-SOURCEVISIT-23 : un fil est dans le périmètre de la source quand sa clé commence par la clé du lieu suivie de `/`, `?` ou de rien, comme R-FORUMREPLY-03 ; sinon il est écarté, `out-of-scope`.
+- R-SOURCEVISIT-24 : un fil ignoré est écarté, `ignored`, même avec de nouvelles réponses ; un fil dont une tâche de réponse, ajoutée ou créée à la main, est `published` (après la confirmation `published` de `forum-reply`) ou `skipped` est écarté, `answered`. Une tâche passée « à reprendre demain » reste `open` et n'écarte rien. Les tâches d'un fil se lisent par `TaskQueue.byThread`.
+- R-SOURCEVISIT-25 : un fil déposé deux fois, dans le même dépôt, dans un dépôt rejoué ou sous une autre forme d'URL de même clé, n'est rattaché qu'une fois à la visite ; titre, réponses et date du dernier message prennent la valeur du dernier dépôt ; un état déjà décidé ne change pas.
+- R-SOURCEVISIT-26 : état affiché d'un fil rattaché : `in-session` quand il est `spotted` et que `byThread` rend une tâche `open`, sinon son état stocké (`spotted`, `added`, `ignored`).
+- R-SOURCEVISIT-41 : `thread-add` part d'un fil `spotted` ; dans une transaction, il est refusé `task-exists`, avec l'identifiant de la tâche, si `byThread` rend une tâche `open` ou `published` ; sinon il crée la tâche `reply` par `TaskQueue.create` (URL du fil, site et clé du lieu de la source), la note sur le fil et passe le fil à `added`. Un second `thread-add`, double clic compris, est refusé `not-spotted` et ne crée rien.
+- R-SOURCEVISIT-42 : `thread-ignore` passe un fil `spotted` à `ignored`, pour toutes les visites suivantes de la source ; aucun retour à `spotted`.
+- R-SOURCEVISIT-43 : une tâche de réponse née d'une visite rend `origin` (source et visite) ; une tâche créée à la main rend `null`.
+- R-SOURCEVISIT-44 : les actions sur les fils sont refusées `task-not-open` sur une visite fermée ; un fil `spotted` laissé à la fermeture reste `spotted` au niveau de la source, et un dépôt d'une visite suivante le rattache de nouveau.
+- R-SOURCEVISIT-61 : `visit-done` ferme la tâche à l'état `done` par `TaskQueue.finish` et date `lastVisitOn` à `today`, qu'un dépôt ait eu lieu ou non.
+- R-SOURCEVISIT-62 : `task-skip` d'une visite avec une raison autre que `tomorrow` la passe à `skipped` avec sa raison par `TaskQueue.skip` et date `lastPassedOn` à `today`, dans la même transaction ; `lastVisitOn` ne bouge pas.
+- R-SOURCEVISIT-63 : `task-skip` d'une visite avec `tomorrow` la laisse `open` avec le `snoozedUntil` de `forum-reply`, hors de la file jusqu'au lendemain, avec ses fils rattachés et leurs états ; aucune date de la source ne bouge.
+- R-SOURCEVISIT-64 : sans dépôt ni action, la tâche reste ouverte : rien n'est daté, aucune tâche de réponse n'est créée.
+- R-SOURCEVISIT-81 : les sources sont déclarées dans la section `sources` du fichier de seed de `forum-reply` ; au démarrage, après les sites et les lieux, `loadSeed` crée les sources manquantes, met à jour rubriques et site des existantes, garde leur cadence et leurs dates. Une clé de lieu ou un site absents du fichier font refuser le démarrage, l'entrée nommée.
+- R-SOURCEVISIT-101 : une tâche `visit` suit la planche « visiter une source » : fiche de la source, cadence modifiable, fils repérés avec « ouvrir », « ajouter à la session » et « ignorer », « lancer la visite » (`task-open`) ; ⌃P y poste `visit-done`, ⌃S propose les raisons de la visite (`forum-asleep`, `visited-this-week`, `tomorrow`). Après `task-open`, l'UI relit la tâche toutes les 2 secondes, comme R-FORUMREPLY-125.
 
-- Fiche de la visite : dernière visite et cadence, statistiques de la source (dernier message du forum, messages sur 30 jours, compteurs du compte de Nicolas : messages, messages avec lien), règle de lien du lieu telle que `forum-reply` la porte, les trois étapes de Claude pendant la visite.
-- Fils repérés : titre, nombre de réponses, âge. Chacun est ouvert, ajouté à la session ou ignoré ; un fil déjà présent dans la session est marqué « déjà dans la session » et n'est pas proposé une seconde fois.
-- Identité d'un fil : son URL normalisée (sans fragment ni paramètres de suivi), dans le périmètre de la source. Elle sert au dédoublonnage, à « ignoré » et à « déjà répondu », lu dans les messages publiés de `forum-reply` rattachés à cette URL.
-- Un fil ni ajouté ni ignoré à « visite faite » reste « repéré » : il n'est pas ignoré, et une visite suivante le retrouve s'il a moins de 7 jours. Un fil ignoré le reste, même s'il reçoit de nouvelles réponses.
-- Un fil ajouté devient une tâche « répondre à un fil » du flux `forum-reply`, avec le lien de sa source ; Claude le lit en entier avant d'écrire le brouillon.
-- La tâche « visiter une source » est créée par le serveur à la lecture de la file, de façon idempotente (une seule tâche ouverte par source), sans planificateur ni cron.
-- « Visite faite » (⌃P) clôt la visite et date la dernière visite, même si Claude n'a rien déposé (Nicolas a pu visiter à la main) ; « passer » (⌃S) la passe avec une raison, comme toute tâche.
-- Un passage avec raison, autre que « à reprendre demain », reporte l'échéance à la date du passage plus la cadence, sans toucher à la dernière visite ; « à reprendre demain » la remet au lendemain.
-- Hors périmètre : la visite des subreddits (`reddit-ratio`) et de X (`x-queue`), la pause d'un lieu.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-SOURCEVISIT-1 : Given une source dont la cadence est échue, When Nicolas ouvre la file, Then une tâche « visiter une source » l'attend, avec la date de la dernière visite (« jamais visitée » pour une source neuve, échue d'emblée), la cadence et les statistiques de la source ; une source dont la cadence n'est pas échue n'en propose pas, et une visite déjà ouverte ne donne jamais une seconde tâche pour la même source.
 - AC-SOURCEVISIT-2 : Given une visite ouverte, When Claude dépose le résultat de la visite, Then les fils où Nicolas peut aider sont attachés à la visite, chacun avec son titre, son nombre de réponses, son âge et son lien ; la lecture des rubriques et des fils des 7 derniers jours relève de la QA manuelle.
@@ -64,22 +76,20 @@ HTTP API of app `ninja`, extension de celle de l'epic (`GET` et `POST /api/actio
 
 Aucune clé d'API Anthropic côté serveur (décision de l'epic) : le choix des fils où Nicolas peut aider se fait dans la session de Claude Code, qui a lu les fils.
 
+## Parties manuelles
+
+Claude in Chrome ne se teste pas par un agent automatique. QA manuelle de Nicolas, non faite, listée dans `apps/ninja/README.md` : l'ouverture des rubriques et la lecture des fils des 7 derniers jours sur un forum réel, le réveil de Claude Code sur « lancer la visite » et le préchargement de la tâche suivante, l'UI dans un vrai navigateur.
+
+## Décisions
+
+- 2026-12-04 — soumise avec 410 tests verts sur un Postgres de test ; `server/seed.json` livré avec `sources: []`. Why: les sources sont à écrire par Nicolas.
+
 ## Documentation updates
 
-- create la description de la visite d'une source (cadence, fils repérés, états) dans `apps/ninja/ninja.archi.md` — why: contrat des faits que l'API porte
-- change l'usage de Ninja dans `apps/ninja/README.md` — why: expliquer la visite et sa cadence
-- create la liste des vérifications manuelles de la visite dans `apps/ninja/README.md` — why: QA manuelle de Nicolas, ci-dessous
-
-## QA manuelle (Claude in Chrome)
-
-Non testable par un agent automatique, à faire par Nicolas sur un forum réel :
-
-- Claude ouvre les rubriques de la source et lit les fils des 7 derniers jours dans le navigateur piloté.
-- Les fils déposés sont bien ceux des 7 derniers jours, lus en entier.
-- Le réveil de Claude Code sur « lancer la visite » et le préchargement de la tâche suivante.
-
-Testé automatiquement : échéance de la cadence, états des fils, création de la tâche, dédoublonnage, passer avec raison, dépôt du résultat de visite par REST avec un faux Claude Code.
+- create la description de la visite d'une source dans `apps/ninja/ninja.archi.md` — why: contrat des faits que l'API porte ; le fichier n'existe pas, docman n'écrit pas d'archi
+- changed l'usage de Ninja (visite, cadence, seed des sources, routes) dans `apps/ninja/README.md`
+- created la liste des vérifications manuelles de la visite dans `apps/ninja/README.md`
 
 ## Dependencies
 
-- Dep 1: `forum-reply`, la file de tâches, la tâche « répondre à un fil » et le passage avec raison.
+- Dep 1: `forum-reply`, la file de tâches, la tâche « répondre à un fil » et le passage avec raison, lifted
