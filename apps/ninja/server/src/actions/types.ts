@@ -16,9 +16,9 @@ export interface NewAction {
   url: string;
 }
 
-/** Storage only; ninja-skeleton provides a Postgres implementation. */
+/** Storage only; createPostgresActionStore implements it on Postgres. */
 export interface ActionStore {
-  /** Assigns the next id and createdAt. */
+  /** Assigns the next id and createdAt; resolves after the commit, ids follow commit order. */
   add(action: NewAction): Promise<Action>;
   /** Actions with id > after, by increasing id; [] when none. */
   listAfter(after: number): Promise<Action[]>;

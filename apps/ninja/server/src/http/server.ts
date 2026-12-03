@@ -1,11 +1,18 @@
 import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import type { Writable } from 'node:stream';
+import type { Pool } from 'pg';
 import type { ActionLoop } from '../actions/index.ts';
 import { actionRoutes } from './action-routes.ts';
+import { healthRoute } from './health-route.ts';
+import { uiRoutes } from './ui-routes.ts';
 
 export interface ServerConfig {
   loop: ActionLoop;
   longPollTimeoutMs: number;
+  /** GET /api/health asks it `SELECT 1`. */
+  pool: Pool;
+  /** `ui/dist` in production; absent: no UI route. */
+  uiDirectory?: string;
   /** Where the JSON logs go; the standard output by default. */
   logStream?: Writable;
 }
@@ -14,6 +21,8 @@ export interface ServerConfig {
 export function buildServer({
   loop,
   longPollTimeoutMs,
+  pool,
+  uiDirectory,
   logStream,
 }: ServerConfig): FastifyInstance {
   const app = Fastify({
@@ -61,6 +70,10 @@ export function buildServer({
     },
   );
 
+  app.register(healthRoute, { pool });
   app.register(actionRoutes, { loop, longPollTimeoutMs });
+  if (uiDirectory !== undefined) {
+    app.register(uiRoutes, { uiDirectory });
+  }
   return app;
 }

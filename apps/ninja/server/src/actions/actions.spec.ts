@@ -1,12 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import type { Pool } from 'pg';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { freshPool } from '../test-support/database.ts';
 import {
   createActionLoop,
-  createMemoryActionStore,
+  createPostgresActionStore,
   parseNewAction,
 } from './index.ts';
 
+let pool: Pool;
+
+beforeAll(async () => {
+  pool = await freshPool();
+});
+
+beforeEach(async () => {
+  await pool.query('TRUNCATE action_result, action RESTART IDENTITY CASCADE');
+});
+
+afterAll(async () => {
+  await pool.end();
+});
+
 function newLoop() {
-  return createActionLoop(createMemoryActionStore());
+  return createActionLoop(createPostgresActionStore(pool));
 }
 const open = (url: string) => ({ type: 'open-url' as const, url });
 
@@ -35,10 +51,10 @@ describe('parseNewAction', () => {
   });
 });
 
-// R-ACTIONLOOP-02
-describe('memory store', () => {
+// R-ACTIONLOOP-02, R-NINJASKELETON-23, 24, 26
+describe('postgres store', () => {
   it('numbers from 1, strictly increasing, with an ISO UTC createdAt', async () => {
-    const store = createMemoryActionStore();
+    const store = createPostgresActionStore(pool);
     const a = await store.add(open('https://a.com'));
     const b = await store.add(open('https://b.com'));
     expect([a.id, b.id]).toEqual([1, 2]);
@@ -46,7 +62,7 @@ describe('memory store', () => {
   });
 
   it('lists after an id, in order', async () => {
-    const store = createMemoryActionStore();
+    const store = createPostgresActionStore(pool);
     await store.add(open('https://a.com'));
     await store.add(open('https://b.com'));
     await store.add(open('https://c.com'));
@@ -55,7 +71,7 @@ describe('memory store', () => {
   });
 
   it('keeps results in order, undefined for an unknown action', async () => {
-    const store = createMemoryActionStore();
+    const store = createPostgresActionStore(pool);
     const a = await store.add(open('https://a.com'));
     await store.addResult(a.id, { n: 1 });
     await store.addResult(a.id, 'two');
@@ -67,8 +83,46 @@ describe('memory store', () => {
     expect(await store.addResult(99, 1)).toBeUndefined();
   });
 
+  it('serializes simultaneous adds: distinct ids, one long-poll gets every action, none skipped', async () => {
+    const loop = newLoop();
+    const wait = loop.waitAfter(0, 2000, new AbortController().signal);
+    const stored = await Promise.all(
+      Array.from({ length: 8 }, (_, i) => loop.publish(open(`https://a.com/${i}`))),
+    );
+    const ids = stored.map((a) => a.id).sort((x, y) => x - y);
+    expect(ids).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    let seen = (await wait).map((a) => a.id);
+    while (seen.length < 8) {
+      const more = await loop.waitAfter(Math.max(...seen), 1000, new AbortController().signal);
+      seen = [...seen, ...more.map((a) => a.id)];
+    }
+    expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it('keeps actions and ordered results across a new store on the same database', async () => {
+    const first = createPostgresActionStore(pool);
+    const a = await first.add(open('https://a.com'));
+    await first.addResult(a.id, { n: 1 });
+    await first.addResult(a.id, { n: 2 });
+    const restarted = createPostgresActionStore(pool);
+    expect((await restarted.listAfter(0)).map((x) => x.id)).toEqual([a.id]);
+    expect((await restarted.resultsOf(a.id))?.map((r) => r.body)).toEqual([
+      { n: 1 },
+      { n: 2 },
+    ]);
+  });
+
+  it('waits without error when after is past the last id of a recreated database', async () => {
+    const loop = newLoop();
+    expect(await loop.waitAfter(50, 30, new AbortController().signal)).toEqual([]);
+    await loop.publish(open('https://a.com'));
+    expect(
+      (await loop.waitAfter(0, 1000, new AbortController().signal)).map((x) => x.id),
+    ).toEqual([1]);
+  });
+
   it('gives [] for an action without result', async () => {
-    const store = createMemoryActionStore();
+    const store = createPostgresActionStore(pool);
     const a = await store.add(open('https://a.com'));
     expect(await store.resultsOf(a.id)).toEqual([]);
   });
@@ -85,7 +139,7 @@ describe('action loop', () => {
   });
 
   it('wakes every open wait with the actions past its own after', async () => {
-    const store = createMemoryActionStore();
+    const store = createPostgresActionStore(pool);
     const loop = createActionLoop(store);
     await loop.publish(open('https://a.com'));
     const signal = new AbortController().signal;

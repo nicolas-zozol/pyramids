@@ -1,0 +1,61 @@
+@import '@robusta/pyramids-design-system/colors_and_type.css';
+@import '@robusta/pyramids-design-system/fonts.css';
+@import '@robusta/pyramids-design-system/sketch.css';
+
+.ninja-shell {
+  min-height: 100vh;
+  padding: var(--sp-5);
+  background: var(--bg-1);
+  color: var(--fg-2);
+}
+
+.ninja-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  margin: 0 0 var(--sp-5);
+}
+
+.ninja-logo {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: var(--t-h1);
+  line-height: var(--lh-tight);
+  color: var(--brand-primary);
+}
+
+.ninja-date {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--fg-3);
+}
+
+.ninja-tabs {
+  display: flex;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-5);
+}
+
+.ninja-tab {
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--stroke) solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  color: var(--fg-1);
+  background: transparent;
+  text-decoration: none;
+}
+
+.ninja-tab[aria-current='page'] {
+  background: var(--brand-primary);
+  color: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.ninja-content {
+  min-height: var(--sp-9);
+  padding: var(--sp-5);
+  border: var(--stroke-thin) dashed var(--border-soft);
+  border-radius: var(--r-lg);
+}

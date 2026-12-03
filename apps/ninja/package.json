@@ -4,15 +4,29 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "start": "node src/main.ts",
-    "check:types": "tsc -p tsconfig.json --noEmit",
+    "dev": "node scripts/dev.mjs",
+    "build": "yarn check:types && yarn check:style && vite build ui",
+    "start": "node server/src/main.ts",
+    "db:up": "docker compose -f docker-compose.yml up -d --wait",
+    "db:down": "docker compose -f docker-compose.yml down",
+    "check:types": "tsc -p server && tsc -p ui",
+    "check:style": "node scripts/check-style.mjs",
     "test": "vitest run"
   },
   "dependencies": {
-    "fastify": "^5.8.0"
+    "@fastify/static": "^8",
+    "fastify": "^5.8.0",
+    "pg": "^8.16.0"
   },
   "devDependencies": {
+    "@robusta/pyramids-design-system": "workspace:*",
     "@types/node": "^22.12.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@vitejs/plugin-react": "^6.1.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
     "typescript": "^5.9.0",
     "vite": "^8.3.2",
     "vitest": "^5.0.3"

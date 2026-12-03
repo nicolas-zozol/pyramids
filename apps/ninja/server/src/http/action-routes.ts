@@ -6,6 +6,7 @@ interface ActionRoutesOptions {
   longPollTimeoutMs: number;
 }
 
+const JSONB_REJECTED_NUL = '22P05';
 const DIGITS = /^\d+$/;
 
 function parseId(raw: unknown): number | undefined {
@@ -53,8 +54,16 @@ export const actionRoutes: FastifyPluginAsync<ActionRoutesOptions> = async (
     '/api/tasks/:id/results',
     async (request, reply) => {
       const id = parseId(request.params.id);
-      const result =
-        id === undefined ? undefined : await loop.addResult(id, request.body);
+      let result;
+      try {
+        result =
+          id === undefined ? undefined : await loop.addResult(id, request.body);
+      } catch (error) {
+        if ((error as { code?: string }).code === JSONB_REJECTED_NUL) {
+          return reply.code(400).send({ error: 'bad-request' });
+        }
+        throw error;
+      }
       if (result === undefined) {
         return reply.code(404).send({ error: 'not-found' });
       }
