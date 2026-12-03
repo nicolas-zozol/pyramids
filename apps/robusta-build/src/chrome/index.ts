@@ -13,4 +13,4 @@
  * Requirements: R-ARTICLECOVER-61, R-ARTICLECOVER-62
  */
 export { Footer } from './Footer.tsx';
-export { Header } from './Header.tsx';
+export { Header, MATH_URL } from './Header.tsx';

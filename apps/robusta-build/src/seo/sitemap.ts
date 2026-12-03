@@ -57,8 +57,14 @@ export function sitemapXml(entries: SitemapEntry[]): string {
 }
 
 /** Allows everything and names the sitemap. */
+/** The sitemaps of the other sites served under this host: the math site of `/math/`. */
+const OTHER_SITEMAPS = ['/math/symetries/sitemap.xml'];
+
 export function robotsTxt(): string {
-  return `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl('/sitemap.xml')}\n`;
+  const sitemaps = ['/sitemap.xml', ...OTHER_SITEMAPS]
+    .map((path) => `Sitemap: ${absoluteUrl(path)}\n`)
+    .join('');
+  return `User-agent: *\nAllow: /\n\n${sitemaps}`;
 }
 
 function xmlText(text: string): string {

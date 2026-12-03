@@ -19,6 +19,11 @@
 # to `/{rest}`. Without `force`, and no file existing under `en`, they always
 # apply; a target the site does not build answers 404.
 #
+# /math and everything under it is the math site (repository
+# nicolas-zozol/symetries), served by the Caddy of the Robusta machine on
+# machine.robusta.build. A forced proxy rule, status 200, keeps its pages under
+# www.robusta.build; the rule also matches /math alone.
+#
 # The build also writes dist/client/_redirects, the v1 addresses of the v1 map
 # (scripts/emit-redirects.mjs). Netlify reads it before the rules below, so a v1
 # address on robusta-build.netlify.app takes two redirects. None of its rules is
@@ -93,6 +98,12 @@
   from = "/en/*"
   to = "/:splat"
   status = 301
+
+[[redirects]]
+  from = "/math/*"
+  to = "https://machine.robusta.build/math/:splat"
+  status = 200
+  force = true
 
 # The waiting list popup calls the API of Robusta Build. Production and a local
 # build without the variable call https://api.robusta.build. Branch deploys and

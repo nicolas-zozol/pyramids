@@ -182,6 +182,8 @@ export interface ListingCopy {
 export interface NavCopy {
   rooftop: string;
   rbCompound: string;
+  /** The math site, `/math/`, outside this app. */
+  math: string;
   masala: string;
   articles: string;
 }
@@ -529,6 +531,7 @@ const en: PageCopy = {
     nav: {
       rooftop: 'Rooftop',
       rbCompound: 'RB Compound',
+      math: 'Math',
       masala: 'Masala Parser',
       articles: 'articles',
     },
@@ -1280,6 +1283,7 @@ const fr: PageCopy = {
     nav: {
       rooftop: 'Rooftop',
       rbCompound: 'RB Compound',
+      math: 'Maths',
       masala: 'Masala Parser',
       articles: 'articles',
     },
@@ -2043,6 +2047,7 @@ const es: PageCopy = {
     nav: {
       rooftop: 'Rooftop',
       rbCompound: 'RB Compound',
+      math: 'Matemáticas',
       masala: 'Masala Parser',
       articles: 'artículos',
     },

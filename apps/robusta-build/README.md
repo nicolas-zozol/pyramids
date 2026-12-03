@@ -157,7 +157,7 @@ An article page ends on `Keep reading.`, two linked articles, `findRelated(artic
 
 ### Sitemap and robots.txt
 
-`scripts/emit-site-files.mjs` runs after `vite build`, which empties `dist/client`, and writes `dist/client/sitemap.xml` and `dist/client/robots.txt`. The sitemap lists the indexable pages, landing pages first, then the content URLs: 33 entries, 3 landing pages, 13 listing pages and 17 articles. An article's `lastmod` is its `updated`, its `date` otherwise; a landing or roll page takes the most recent of the articles it lists, and a page listing none, `/es`, has no `lastmod`. `robots.txt` allows everything and names the sitemap.
+`scripts/emit-site-files.mjs` runs after `vite build`, which empties `dist/client`, and writes `dist/client/sitemap.xml` and `dist/client/robots.txt`. The sitemap lists the indexable pages, landing pages first, then the content URLs: 33 entries, 3 landing pages, 13 listing pages and 17 articles. An article's `lastmod` is its `updated`, its `date` otherwise; a landing or roll page takes the most recent of the articles it lists, and a page listing none, `/es`, has no `lastmod`. `robots.txt` allows everything and names the sitemap, then the one of the math site, `/math/symetries/sitemap.xml`.
 
 ### The SEO audit
 
@@ -165,7 +165,7 @@ An article page ends on `Keep reading.`, two linked articles, `findRelated(artic
 
 - a title or a description missing, or shared with another page of the same `<html lang>`
 - a canonical URL absent from the sitemap, or a sitemap entry no built page declares canonical
-- an internal `href` that leads to no built page and no file of `dist/client`
+- an internal `href` that leads to no built page and no file of `dist/client`, except under `/math/`, which `netlify.toml` relays to the math site (`PROXIED_PATHS`)
 - an `alternate` that leads to a page not built, or whose page does not link back
 - a page without exactly one `<h1>`
 - a `robots` other than `robotsOf` applied to the presence of a canonical link
@@ -320,7 +320,7 @@ Netlify project `robusta-build`, in a team on the Free plan, linked to the repos
 
 - the build command, `yarn build:robusta` at the repository root, preceded by `node --version`, `yarn --version` and `yarn config get yarnPath` so the log shows what the build ran with
 - the publish directory, `apps/robusta-build/dist/client`: the build output, `_redirects` included. The edge function `hello-visits`, declared once per home path, see Home band; no header rule, no plugin; `@netlify/vite-plugin-tanstack-start` is not a dependency.
-- the redirect rules: first, forced, `https://robusta-build.netlify.app/*` to `https://www.robusta.build/:splat` in 301; then the two rules from `/en…` to the unprefixed page, see One URL per page. `www`, branch deploys and deploy previews answer under their own host and are not redirected. Netlify reads `dist/client/_redirects`, the v1 rules, before these three, so a v1 address on `robusta-build.netlify.app` takes two 301s.
+- the redirect rules: first, forced, `https://robusta-build.netlify.app/*` to `https://www.robusta.build/:splat` in 301; then the two rules from `/en…` to the unprefixed page, see One URL per page; last, forced, `/math/*` proxied in 200 to `https://machine.robusta.build/math/:splat`, the math site (repository `nicolas-zozol/symetries`, served by the Caddy of the Robusta machine), whose pages stay under `www.robusta.build`, `/math` alone included. `www`, branch deploys and deploy previews answer under their own host and are not redirected. Netlify reads `dist/client/_redirects`, the v1 rules, before these four, so a v1 address on `robusta-build.netlify.app` takes two 301s.
 - the ignore rule: production always builds. Elsewhere, `scripts/netlify-ignore.mjs` skips the build when no commit of `CACHED_COMMIT_REF..COMMIT_REF` touches the site, a module it depends on, directly or not, through the four dependency fields of the manifests at `COMMIT_REF`, or a root install file: `package.json`, `yarn.lock`, `.yarnrc.yml`, `.yarn/releases`, `.nvmrc`. A push touching only dakar, the base modules or `features/` is skipped. An absent, unknown or equal ref, a cached ref off the first-parent history of `COMMIT_REF`, and any error of the rule build. The deploy log shows one line, `skip: <reason>` or `build: <reason>`.
 - `YARN_FLAGS = "--immutable"`. Netlify's default, `--ignore-optional`, is an unknown option to yarn 4.
 

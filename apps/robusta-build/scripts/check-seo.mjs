@@ -48,6 +48,18 @@ function comparable(html) {
  */
 export const EXPECTED_PAGES = [];
 
+/**
+ * The paths `netlify.toml` relays to another site, each the prefix of its
+ * rule: the math site under `/math/`. A link to one of them, or under it,
+ * leads to a page this build does not make.
+ */
+export const PROXIED_PATHS = ['/math/'];
+
+const proxied = (path) =>
+  PROXIED_PATHS.some(
+    (prefix) => path === prefix.slice(0, -1) || path.startsWith(prefix),
+  );
+
 /** The defects of a build, each `{page}: {defect}`, the count of pages checked and of indexable ones, and the summary line. */
 export function seoReport({
   pages,
@@ -241,7 +253,8 @@ function linkDefects(page, built, files, internalPaths) {
         !built.has(path) &&
         !internalPaths.has(path) &&
         !files.has(path.slice(1)) &&
-        !EXPECTED_PAGES.includes(path),
+        !EXPECTED_PAGES.includes(path) &&
+        !proxied(path),
     )
     .map(
       (path) => `${page.url}: link to ${path} leads to no built page or file`,

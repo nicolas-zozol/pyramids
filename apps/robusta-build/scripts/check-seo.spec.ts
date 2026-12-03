@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { robotsOf } from '../src/seo/index.ts';
-import { EXPECTED_PAGES, seoReport, withoutHelloBand } from './check-seo.mjs';
+import { EXPECTED_PAGES, PROXIED_PATHS, seoReport, withoutHelloBand } from './check-seo.mjs';
 
 const ORIGIN = 'https://www.robusta.build';
 
@@ -193,6 +193,19 @@ describe('seoReport', () => {
 
     expect(seoReport(build).defects).toEqual([
       '/: link to /de leads to no built page or file',
+    ]);
+  });
+
+  it('accepts a link to the math site relayed by netlify.toml, /math, /math/ or under it, and names /mathematics', () => {
+    expect(PROXIED_PATHS).toEqual(['/math/']);
+
+    const build = healthy();
+    build.pages[0].html = build.pages[0].html.replace(
+      '<a href="/fr">',
+      '<a href="/math">m</a><a href="/math/">m</a><a href="/math/symetries/en/">m</a><a href="/mathematics">m</a><a href="/fr">',
+    );
+    expect(seoReport(build).defects).toEqual([
+      '/: link to /mathematics leads to no built page or file',
     ]);
   });
 

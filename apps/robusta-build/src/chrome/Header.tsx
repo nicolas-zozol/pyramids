@@ -11,6 +11,9 @@ import {
 } from '../routing/url-scheme/index.ts';
 import { getPageCopy } from '../seopyramids.config.ts';
 
+/** The math site, served under `/math/` by the proxy of `netlify.toml`: a page of its own, not a route of this app. */
+export const MATH_URL = '/math/';
+
 interface HeaderProps {
   /** The page's Locale, whose page copy the header reads. */
   locale: string;
@@ -22,7 +25,7 @@ interface HeaderProps {
   page?: PageUrl;
 }
 
-/** The canvas's site header (`rb-nav`) in the page copy of `locale`: the wordmark to the landing of `locale`, the two products, Masala Parser and the articles when the Locale has a blog home, one flag per other Locale to its counterpart or else its landing (on an article, only the Locales it exists in), contact. */
+/** The canvas's site header (`rb-nav`) in the page copy of `locale`: the wordmark to the landing of `locale`, the two products, the math site as a secondary button, Masala Parser and the articles when the Locale has a blog home, one flag per other Locale to its counterpart or else its landing (on an article, only the Locales it exists in), contact. */
 export function Header({
   locale,
   counterparts,
@@ -58,6 +61,9 @@ export function Header({
           >
             {header.nav.rooftop}
           </SiteLink>
+          <a className="sk-btn sk-btn--secondary" href={MATH_URL}>
+            {header.nav.math}
+          </a>
           <SiteLink href={`${landing}#${MASALA_ANCHOR}`}>
             {header.nav.masala}
           </SiteLink>
