@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ageOf,
   commandOf,
   errorText,
   keepAfterRead,
   isAnswered,
   keepByDefault,
+  lastVisitLabel,
   neighbour,
+  parisDay,
+  repliesLabel,
   retouchedLabel,
   shortcutOf,
   verdictText,
+  VISIT_SKIP_REASONS,
 } from './logic.ts';
 import type { TaskResult } from './types.ts';
 
@@ -128,5 +133,45 @@ describe('errorText', () => {
   it('speaks French for the known codes and falls back for the others', () => {
     expect(errorText('invalid-url')).toContain('URL');
     expect(errorText('whatever')).toBe("Le serveur n'a pas répondu.");
+  });
+});
+
+// R-SOURCEVISIT-101
+describe('visit helpers', () => {
+  const now = new Date('2026-12-03T12:00:00Z');
+
+  it('ages in minutes, hours and days', () => {
+    expect(ageOf('2026-12-03T11:20:00Z', now)).toBe('il y a 40 min');
+    expect(ageOf('2026-12-03T09:00:00Z', now)).toBe('il y a 3 h');
+    expect(ageOf('2026-12-01T12:00:00Z', now)).toBe('il y a 2 j');
+  });
+
+  it('counts the replies', () => {
+    expect([0, 1, 6].map(repliesLabel)).toEqual(['0 réponse', '1 réponse', '6 réponses']);
+  });
+
+  it('labels the last visit', () => {
+    expect(lastVisitLabel(null, '2026-12-03')).toBe('jamais visitée');
+    expect(lastVisitLabel('2026-11-28', '2026-12-03')).toBe('il y a 5 jours');
+    expect(lastVisitLabel('2026-12-02', '2026-12-03')).toBe('il y a 1 jour');
+    expect(lastVisitLabel('2026-12-03', '2026-12-03')).toBe("aujourd'hui");
+  });
+
+  it('answers task-open on a visit with a spotted result', () => {
+    const results = [{ actionId: 5, body: { kind: 'spotted' as const }, createdAt: '' }];
+    expect(isAnswered('task-open', 5, results)).toBe(true);
+    expect(isAnswered('task-open', 6, results)).toBe(false);
+  });
+
+  it('knows the reasons of a visit', () => {
+    expect(VISIT_SKIP_REASONS).toEqual(['forum-asleep', 'visited-this-week', 'tomorrow']);
+    expect(errorText('not-spotted')).toContain('déjà');
+  });
+});
+
+describe('parisDay', () => {
+  it('counts the day in Europe/Paris, not in UTC', () => {
+    expect(parisDay(new Date('2026-12-03T23:30:00Z'))).toBe('2026-12-04');
+    expect(parisDay(new Date('2026-12-03T12:00:00Z'))).toBe('2026-12-03');
   });
 });

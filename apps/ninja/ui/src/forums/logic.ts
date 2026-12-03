@@ -1,4 +1,4 @@
-import type { LinkVerdict, PlaceRules, ReplyActionType, SkipReason, TaskResult } from './types.ts';
+import type { LinkVerdict, PlaceRules, ReplyActionType, SkipReason, TaskResult, ThreadState } from './types.ts';
 
 export type Shortcut = 'next' | 'previous' | 'copy' | 'publish' | 'skip' | 'reopen' | 'cancel';
 
@@ -58,6 +58,7 @@ export function isAnswered(type: ReplyActionType, actionId: number, results: Tas
     case 'task-open':
       return ofAction.some(
         (result) =>
+          result.body.kind === 'spotted' ||
           result.body.kind === 'draft' || (result.body.kind === 'thread' && result.body.found === false),
       );
     case 'draft-request':
@@ -76,7 +77,12 @@ export const keepAfterRead = (publication: { diff: { retouchedPct: number } } | 
 
 export const keepByDefault = (retouchedPct: number): boolean => retouchedPct >= KEEP_EXAMPLE_FROM_PCT;
 
+export const REPLY_SKIP_REASONS: SkipReason[] = ['too-old', 'answered', 'off-topic', 'tomorrow', 'thread-gone'];
+export const VISIT_SKIP_REASONS: SkipReason[] = ['forum-asleep', 'visited-this-week', 'tomorrow'];
+
 export const SKIP_LABELS: Record<SkipReason, string> = {
+  'forum-asleep': 'forum en sommeil',
+  'visited-this-week': 'déjà passé cette semaine',
   'too-old': 'trop ancien',
   answered: 'déjà répondu',
   'off-topic': 'hors sujet',
@@ -101,7 +107,45 @@ export function verdictText(verdict: LinkVerdict, rules: PlaceRules | undefined,
 
 export const retouchedLabel = (pct: number): string => (pct === 0 ? 'tel quel' : `${pct} % retouché`);
 
+export const THREAD_STATE_LABELS: Record<ThreadState, string> = {
+  spotted: '',
+  'in-session': 'déjà dans la session',
+  added: 'ajouté à la session',
+  ignored: 'ignoré',
+};
+
+/** The day of an instant in Europe/Paris, « YYYY-MM-DD ». */
+export const parisDay = (at: Date): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
+
+/** « il y a 40 min », « il y a 3 h », « il y a 2 j » for an instant, against `now`. */
+export function ageOf(iso: string, now: Date): string {
+  const minutes = Math.max(0, Math.round((now.getTime() - Date.parse(iso)) / 60_000));
+  if (minutes < 60) {
+    return `il y a ${minutes} min`;
+  }
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? `il y a ${hours} h` : `il y a ${Math.round(hours / 24)} j`;
+}
+
+/** « 0 réponse », « 1 réponse », « 6 réponses ». */
+export const repliesLabel = (replies: number): string => `${replies} ${replies > 1 ? 'réponses' : 'réponse'}`;
+
+/** « il y a 5 jours » for a day of the source against today, « jamais visitée » for none. */
+export function lastVisitLabel(day: string | null, today: string): string {
+  if (day === null) {
+    return 'jamais visitée';
+  }
+  const days = Math.round((Date.parse(today) - Date.parse(day)) / 86_400_000);
+  return days <= 0 ? "aujourd'hui" : `il y a ${days} ${days > 1 ? 'jours' : 'jour'}`;
+}
+
 const ERROR_TEXT: Record<string, string> = {
+  'not-spotted': 'Ce fil a déjà été traité.',
+  'thread-not-found': 'Fil introuvable dans cette visite.',
+  'not-a-visit': "Cette tâche n'est pas une visite.",
+  'invalid-cadence': 'Cadence invalide : un nombre entier de jours, 1 au minimum.',
+  'source-not-found': 'Source introuvable.',
   'invalid-url': 'URL du fil invalide : elle doit commencer par http ou https.',
   'invalid-place-key': 'Clé de lieu invalide.',
   'site-not-found': 'Site inconnu.',

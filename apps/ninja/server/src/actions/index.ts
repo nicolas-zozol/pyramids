@@ -9,6 +9,9 @@
  *
  * Design: features/ninja-epic/forum-reply/forum-reply.design.md
  * Requirements: R-FORUMREPLY-06, R-FORUMREPLY-08
+ *
+ * Design: features/ninja-epic/source-visit/source-visit.design.md
+ * Requirements: R-SOURCEVISIT-41, R-SOURCEVISIT-42, R-SOURCEVISIT-61, R-SOURCEVISIT-62
  */
 export { createActionLoop } from './loop.ts';
 export { createPostgresActionStore } from './postgres-store.ts';

@@ -1,4 +1,11 @@
-export type SkipReason = 'too-old' | 'answered' | 'off-topic' | 'tomorrow' | 'thread-gone';
+export type SkipReason =
+  | 'too-old'
+  | 'answered'
+  | 'off-topic'
+  | 'tomorrow'
+  | 'thread-gone'
+  | 'forum-asleep'
+  | 'visited-this-week';
 
 export const SKIP_REASONS: readonly SkipReason[] = [
   'too-old',
@@ -6,10 +13,15 @@ export const SKIP_REASONS: readonly SkipReason[] = [
   'off-topic',
   'tomorrow',
   'thread-gone',
+  'forum-asleep',
+  'visited-this-week',
 ];
 
-/** The actions of a reply task; every one carries the task it is about. */
+/** The actions of a task (reply or visit); every one carries the task it is about. */
 export type ReplyAction =
+  | { type: 'thread-add'; taskId: number; threadId: number }
+  | { type: 'thread-ignore'; taskId: number; threadId: number }
+  | { type: 'visit-done'; taskId: number }
   | { type: 'task-open'; taskId: number }
   | { type: 'draft-request'; taskId: number }
   | { type: 'published'; taskId: number }

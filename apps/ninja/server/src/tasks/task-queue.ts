@@ -2,11 +2,12 @@ import type { Queryable } from '../db/index.ts';
 import type { PlaceBook } from '../places/index.ts';
 import type { WordDiffer } from '../word-diff/index.ts';
 import { isHttpUrl } from '../http-url.ts';
-import { cleanThreadUrl, threadKey } from './thread-key.ts';
+import { cleanThreadUrl, isInsidePlace, threadKey } from './thread-key.ts';
 import { loadView, TASK_COLUMNS, toTask, type TaskRow } from './task-view.ts';
 import {
   TaskError,
   type NewReplyTask,
+  type NewVisitTask,
   type SkipReason,
   type TaskQueue,
 } from './types.ts';
@@ -16,14 +17,6 @@ const UNIQUE_VIOLATION = '23505';
 // Midnight of the next day in Paris, as a timestamptz.
 const PARIS_TOMORROW =
   "((date_trunc('day', now() AT TIME ZONE 'Europe/Paris') + interval '1 day') AT TIME ZONE 'Europe/Paris')";
-
-function isInside(placeKey: string, key: string): boolean {
-  if (!key.startsWith(placeKey)) {
-    return false;
-  }
-  const next = key.charAt(placeKey.length);
-  return next === '' || next === '/' || next === '?';
-}
 
 /** A TaskQueue on the db given: the pool, or the client of the caller's transaction. */
 export function createQueue(db: Queryable, places: PlaceBook, differ: WordDiffer): TaskQueue {
@@ -44,7 +37,7 @@ export function createQueue(db: Queryable, places: PlaceBook, differ: WordDiffer
       if (rowCount === 0) {
         throw new TaskError('site-not-found');
       }
-      if (!isInside(placeKey, key)) {
+      if (!isInsidePlace(placeKey, key)) {
         throw new TaskError('thread-outside-place');
       }
       const existing = await db.query<{ id: number }>(
@@ -107,6 +100,37 @@ export function createQueue(db: Queryable, places: PlaceBook, differ: WordDiffer
       }
       const exists = await view(taskId);
       throw new TaskError(exists === undefined ? 'task-not-found' : 'task-not-open');
+    },
+    async openVisit(input: NewVisitTask) {
+      const { rows } = await db.query<TaskRow>(
+        `INSERT INTO task (type, site_id, place_id) VALUES ('visit', $1, $2) RETURNING ${TASK_COLUMNS}`,
+        [input.siteId, input.placeId],
+      );
+      return toTask(rows[0]);
+    },
+    async finish(taskId: number) {
+      const { rows } = await db.query<TaskRow>(
+        `UPDATE task SET state = 'done' WHERE id = $1 AND type = 'visit' AND state = 'open' RETURNING ${TASK_COLUMNS}`,
+        [taskId],
+      );
+      if (rows.length > 0) {
+        return toTask(rows[0]);
+      }
+      const exists = await view(taskId);
+      throw new TaskError(exists === undefined ? 'task-not-found' : 'task-not-open');
+    },
+    async logResult(taskId: number, actionId: number, body: unknown) {
+      const { rows } = await db.query<{ task_id: number | null }>('SELECT task_id FROM action WHERE id = $1', [
+        actionId,
+      ]);
+      if (rows.length === 0 || rows[0].task_id !== taskId) {
+        throw new TaskError('action-not-of-task');
+      }
+      await db.query('INSERT INTO action_result (action_id, task_id, body) VALUES ($1, $2, $3::jsonb)', [
+        actionId,
+        taskId,
+        JSON.stringify(body),
+      ]);
     },
   };
 }

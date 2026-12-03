@@ -12,14 +12,15 @@ import type {
   SkipReason,
   Task,
   TaskState,
+  TaskType,
   TaskView,
   ThreadRead,
 } from './types.ts';
 
 export interface TaskRow {
   id: number;
-  type: 'reply';
-  thread_url: string;
+  type: TaskType;
+  thread_url: string | null;
   site_id: string;
   place_id: number;
   state: TaskState;
@@ -35,7 +36,7 @@ export const TASK_COLUMNS =
 export const toTask = (row: TaskRow): Task => ({
   id: row.id,
   type: row.type,
-  threadUrl: row.thread_url,
+  ...(row.thread_url === null ? {} : { threadUrl: row.thread_url }),
   siteId: row.site_id,
   placeId: row.place_id,
   state: row.state,

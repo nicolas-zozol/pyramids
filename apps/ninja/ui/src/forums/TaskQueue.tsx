@@ -1,14 +1,18 @@
-import type { Site, Task } from './types.ts';
+import type { Place, Site, Task } from './types.ts';
+
+const placeOf = (placeId: number, places: Place[] = []): string =>
+  places.find((place) => place.id === placeId)?.key ?? `lieu ${placeId}`;
 
 export interface TaskQueueProps {
   tasks: Task[];
   sites: Site[];
+  places?: Place[];
   activeId: number | undefined;
   onPick: (taskId: number) => void;
 }
 
-/** The open tasks, oldest first; the thread URL is shown as text, never as a link. */
-export function TaskQueue({ tasks, sites, activeId, onPick }: TaskQueueProps) {
+/** The open tasks, oldest first; the thread URL is shown as text, never as a link; a visit shows its place. */
+export function TaskQueue({ tasks, sites, places, activeId, onPick }: TaskQueueProps) {
   const nameOf = (siteId: string) => sites.find((site) => site.id === siteId)?.name ?? siteId;
   return (
     <section className="fr-section" aria-labelledby="fr-queue-title">
@@ -25,7 +29,9 @@ export function TaskQueue({ tasks, sites, activeId, onPick }: TaskQueueProps) {
               aria-current={task.id === activeId ? 'true' : undefined}
               onClick={() => onPick(task.id)}
             >
-              <span className="fr-row-url">{task.threadUrl}</span>
+              <span className="fr-row-url">
+                {task.type === 'visit' ? `visiter une source · ${placeOf(task.placeId, places)}` : task.threadUrl}
+              </span>
               <span className="fr-tag-text">{nameOf(task.siteId)}</span>
             </button>
           </li>

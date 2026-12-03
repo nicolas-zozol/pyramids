@@ -7,6 +7,8 @@ import type {
   SkipReason,
   Task,
   TaskResult,
+  ActiveView,
+  Source,
   TaskView,
 } from './types.ts';
 
@@ -28,7 +30,7 @@ export interface Api {
   queue(): Promise<Task[]>;
   sites(): Promise<Site[]>;
   places(): Promise<Place[]>;
-  view(taskId: number): Promise<TaskView>;
+  view(taskId: number): Promise<ActiveView>;
   results(taskId: number): Promise<TaskResult[]>;
   createTask(input: { threadUrl: string; siteId: string; placeKey: string }): Promise<TaskView>;
   /** Publishes an action of the task; resolves with its id. */
@@ -37,6 +39,13 @@ export interface Api {
   markCopied(taskId: number): Promise<void>;
   setCounters(placeId: number, counters: AccountCounters): Promise<PlaceView>;
   keepExample(taskId: number): Promise<void>;
+  /** Adds a spotted thread of the visit to the session. */
+  threadAdd(taskId: number, threadId: number): Promise<void>;
+  threadIgnore(taskId: number, threadId: number): Promise<void>;
+  visitDone(taskId: number): Promise<void>;
+  setCadence(sourceId: number, cadenceDays: number): Promise<Source>;
+  /** Has Claude's browser open the URL. */
+  openUrl(url: string): Promise<void>;
 }
 
 /** The calls of the Forums tab to /api, on the fetch given. */
@@ -63,7 +72,7 @@ export function createApi(fetchFn: typeof fetch): Api {
     sites: async () => ((await call('GET', '/api/sites')) as { sites: Site[] }).sites,
     places: async () =>
       ((await call('GET', '/api/places?platform=forum')) as { places: Place[] }).places,
-    view: async (taskId) => (await call('GET', `/api/tasks/${taskId}`)) as TaskView,
+    view: async (taskId) => (await call('GET', `/api/tasks/${taskId}`)) as ActiveView,
     results: async (taskId) =>
       ((await call('GET', `/api/tasks/${taskId}/results`)) as { results: TaskResult[] }).results,
     createTask: async (input) => (await call('POST', '/api/tasks', input)) as TaskView,
@@ -78,6 +87,20 @@ export function createApi(fetchFn: typeof fetch): Api {
       (await call('PATCH', `/api/places/${placeId}/counters`, counters)) as PlaceView,
     keepExample: async (taskId) => {
       await call('POST', '/api/style-examples', { taskId });
+    },
+    threadAdd: async (taskId, threadId) => {
+      await call('POST', '/api/actions', { type: 'thread-add', taskId, threadId });
+    },
+    threadIgnore: async (taskId, threadId) => {
+      await call('POST', '/api/actions', { type: 'thread-ignore', taskId, threadId });
+    },
+    visitDone: async (taskId) => {
+      await call('POST', '/api/actions', { type: 'visit-done', taskId });
+    },
+    setCadence: async (sourceId, cadenceDays) =>
+      (await call('PATCH', `/api/sources/${sourceId}`, { cadenceDays })) as Source,
+    openUrl: async (url) => {
+      await call('POST', '/api/actions', { type: 'open-url', url });
     },
   };
 }

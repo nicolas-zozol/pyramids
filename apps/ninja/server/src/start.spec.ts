@@ -87,6 +87,25 @@ describe('start', () => {
     expect((await up.app.inject({ url: '/api/places?platform=forum' })).json().places).toHaveLength(1);
   });
 
+  // R-SOURCEVISIT-81
+  it('loads the sources of the seed, and refuses to start on a source whose place is missing', async () => {
+    const sites = [{ id: 's', name: 'S', profile: 'p', sitemapUrl: 'https://s.example/sitemap.xml', utmCampaign: 'c' }];
+    const source = { placeKey: 'forum.example/forum', siteId: 's', sections: ['Bricolage'], cadenceDays: 7 };
+    const up = await start(env, {
+      migrations: MIGRATIONS_DIR,
+      ui: await uiDirectory(false),
+      seed: await seedFile({ sites, places: ['forum.example/forum'], sources: [source] }),
+    });
+    running.push(up);
+    expect((await up.app.inject({ url: '/api/tasks' })).json().tasks).toMatchObject([{ type: 'visit' }]);
+    const error = await start(env, {
+      migrations: MIGRATIONS_DIR,
+      ui: await uiDirectory(false),
+      seed: await seedFile({ sites, places: [], sources: [{ ...source, placeKey: 'ghost.example/x' }] }),
+    }).catch((e: unknown) => e);
+    expect(startupMessage(error)).toContain('ghost.example/x');
+  });
+
   it('refuses to start on an invalid seed, and names the entry', async () => {
     const seed = await seedFile({ sites: [], places: ['https://forum.example/forum'] });
     const error = await start(env, {

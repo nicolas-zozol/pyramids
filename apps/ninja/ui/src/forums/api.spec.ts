@@ -52,4 +52,21 @@ describe('createApi', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 409, code: 'task-exists', taskId: 12 });
   });
+
+  it('posts the visit actions and patches the cadence', async () => {
+    const { api, calls } = fake(201, { id: 1, cadenceDays: 3 });
+    await api.threadAdd(7, 11);
+    await api.threadIgnore(7, 12);
+    await api.visitDone(7);
+    await api.openUrl('https://forum.example/t/1');
+    expect(calls.map((c) => JSON.parse(String(c.init?.body)))).toEqual([
+      { type: 'thread-add', taskId: 7, threadId: 11 },
+      { type: 'thread-ignore', taskId: 7, threadId: 12 },
+      { type: 'visit-done', taskId: 7 },
+      { type: 'open-url', url: 'https://forum.example/t/1' },
+    ]);
+    expect(await api.setCadence(4, 3)).toEqual({ id: 1, cadenceDays: 3 });
+    expect(calls[4]).toMatchObject({ path: '/api/sources/4', init: { method: 'PATCH' } });
+    expect(JSON.parse(String(calls[4].init?.body))).toEqual({ cadenceDays: 3 });
+  });
 });

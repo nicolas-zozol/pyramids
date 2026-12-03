@@ -6,13 +6,21 @@ import type { TextDiff } from '../word-diff/index.ts';
 
 export type { TextDiff };
 
-export type TaskState = 'open' | 'published' | 'skipped';
-export type SkipReason = 'too-old' | 'answered' | 'off-topic' | 'tomorrow' | 'thread-gone';
+export type TaskState = 'open' | 'published' | 'skipped' | 'done';
+export type TaskType = 'reply' | 'visit';
+export type SkipReason =
+  | 'too-old'
+  | 'answered'
+  | 'off-topic'
+  | 'tomorrow'
+  | 'thread-gone'
+  | 'forum-asleep'
+  | 'visited-this-week';
 
 export interface Task {
   id: number;
-  type: 'reply';
-  threadUrl: string;
+  type: TaskType;
+  threadUrl?: string;
   siteId: string;
   placeId: number;
   state: TaskState;
@@ -90,6 +98,11 @@ export interface NewReplyTask {
   placeKey: string;
 }
 
+export interface NewVisitTask {
+  siteId: string;
+  placeId: number;
+}
+
 export interface TaskQueue {
   /** Resolves the place by PlaceBook.ensure; throws task-exists with the taskId. */
   create(input: NewReplyTask): Promise<TaskView>;
@@ -101,6 +114,12 @@ export interface TaskQueue {
   /** Every task whose thread key equals threadKey(threadUrl). */
   byThread(threadUrl: string): Promise<Task[]>;
   skip(taskId: number, reason: SkipReason): Promise<Task>;
+  /** An open visit task, in the queue; the visit row is the caller's. */
+  openVisit(input: NewVisitTask): Promise<Task>;
+  /** Closes a visit task as done; task-not-found or task-not-open. */
+  finish(taskId: number): Promise<Task>;
+  /** Appends a raw result to the log of the task; throws action-not-of-task. */
+  logResult(taskId: number, actionId: number, body: unknown): Promise<void>;
 }
 
 export interface ReplyResults {

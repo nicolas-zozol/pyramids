@@ -263,3 +263,56 @@
   font-family: var(--font-mono);
   font-size: var(--t-small);
 }
+
+.fr-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--sp-9), 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.fr-stat {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-2);
+}
+
+.fr-stat dt {
+  font-size: var(--t-small);
+  color: var(--fg-3);
+}
+
+.fr-stat dd {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--fg-1);
+}
+
+.fr-steps {
+  margin: 0;
+  padding-left: var(--sp-5);
+  font-size: var(--t-small);
+}
+
+.fr-thread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-3) 0;
+}
+
+.fr-thread-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.fr-thread-title {
+  font-weight: 500;
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+}

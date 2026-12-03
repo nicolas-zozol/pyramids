@@ -53,7 +53,7 @@ export async function freshPool(): Promise<Pool> {
 /** Empties every table of the app and restarts the identities; migrations stay applied. */
 export async function resetDatabase(pool: Pool): Promise<void> {
   await pool.query(
-    'TRUNCATE style_example, action_result, action, task, place, site RESTART IDENTITY CASCADE',
+    'TRUNCATE visit_thread, visit, source_thread, source, style_example, action_result, action, task, place, site RESTART IDENTITY CASCADE',
   );
 }
 

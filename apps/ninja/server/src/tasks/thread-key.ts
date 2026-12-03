@@ -15,6 +15,11 @@ export function threadKey(input: string): string {
   return `${host}${port}${path}${query === '' ? '' : `?${query}`}`;
 }
 
+/** Whether a thread key lies inside a place key: the place key followed by `/`, `?` or nothing. */
+export function isInsidePlace(placeKey: string, key: string): boolean {
+  return key.startsWith(placeKey) && ['', '/', '?'].includes(key.charAt(placeKey.length));
+}
+
 /** The URL pasted, without its fragment and its tracking parameters; the other parameters keep their order. */
 export function cleanThreadUrl(input: string): string {
   const url = parse(input);

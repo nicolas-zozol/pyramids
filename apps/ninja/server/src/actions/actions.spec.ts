@@ -213,3 +213,29 @@ describe('action loop', () => {
     expect(loop.pendingWaits()).toBe(0);
   });
 });
+
+// R-SOURCEVISIT-41, 42, 61, 62
+describe('parseNewAction, visit actions', () => {
+  it('reads thread-add and thread-ignore with their threadId, visit-done and the visit skip reasons', () => {
+    expect(parseNewAction({ type: 'thread-add', taskId: 3, threadId: 8, x: 1 })).toEqual({
+      type: 'thread-add',
+      taskId: 3,
+      threadId: 8,
+    });
+    expect(parseNewAction({ type: 'thread-ignore', taskId: 3, threadId: 8 })).toEqual({
+      type: 'thread-ignore',
+      taskId: 3,
+      threadId: 8,
+    });
+    expect(parseNewAction({ type: 'visit-done', taskId: 3 })).toEqual({ type: 'visit-done', taskId: 3 });
+    expect(parseNewAction({ type: 'task-skip', taskId: 3, reason: 'forum-asleep' })).toMatchObject({
+      reason: 'forum-asleep',
+    });
+  });
+
+  it('refuses a thread action without a valid threadId', () => {
+    expect(parseNewAction({ type: 'thread-add', taskId: 3 })).toBeUndefined();
+    expect(parseNewAction({ type: 'thread-ignore', taskId: 3, threadId: 0 })).toBeUndefined();
+    expect(parseNewAction({ type: 'visit-done' })).toBeUndefined();
+  });
+});

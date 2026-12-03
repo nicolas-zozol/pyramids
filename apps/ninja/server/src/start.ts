@@ -15,6 +15,7 @@ import { createPlaceBook } from './places/index.ts';
 import { createSiteBook, SeedError } from './sites/index.ts';
 import { createStyleExamples } from './style-examples/index.ts';
 import { createTasks } from './tasks/index.ts';
+import { createVisits } from './visits/index.ts';
 
 /** A startup failure whose message is safe to print: it names the cause, never a secret. */
 export class StartError extends Error {}
@@ -51,10 +52,13 @@ export async function start(
     const places = placesOn(pool);
     const tasks = createTasks({ pool, places: placesOn });
     const sites = createSiteBook({ db: pool, places });
+    const visits = createVisits({ pool, tasks, places: placesOn });
     await sites.loadSeed(directories.seed);
+    await visits.schedule.loadSeed(directories.seed);
     const loop = createActionLoop(createPostgresActionStore(pool));
     const app = buildServer({
       tasks,
+      visits,
       places,
       sites,
       styleExamples: createStyleExamples({ pool, tasks }),

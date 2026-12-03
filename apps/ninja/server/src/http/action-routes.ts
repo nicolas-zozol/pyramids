@@ -5,18 +5,22 @@ import type { Tasks } from '../tasks/index.ts';
 import { replyRefusal } from './errors.ts';
 import { parseCursor } from './ids.ts';
 import { inTransaction } from '../db/index.ts';
+import type { Clock, Refused, VisitSchedule, VisitThreads } from '../visits/index.ts';
+import { isRefused, refusal } from './refusal.ts';
 
 interface ActionRoutesOptions {
   loop: ActionLoop;
   longPollTimeoutMs: number;
   tasks: Tasks;
   pool: Pool;
+  visits: { schedule: VisitSchedule; threads: VisitThreads };
+  clock: Clock;
 }
 
 /** The routes of the action loop: the long-poll and the publication of an action. */
 export const actionRoutes: FastifyPluginAsync<ActionRoutesOptions> = async (
   app,
-  { loop, longPollTimeoutMs, tasks, pool },
+  { loop, longPollTimeoutMs, tasks, pool, visits, clock },
 ) => {
   app.get('/api/actions', async (request, reply) => {
     const after = parseCursor((request.query as Record<string, unknown>).after);
@@ -45,9 +49,30 @@ export const actionRoutes: FastifyPluginAsync<ActionRoutesOptions> = async (
     }
     try {
       if (action.type === 'task-skip') {
-        await inTransaction(pool, (client) =>
-          tasks.createTaskQueue(client).skip(action.taskId, action.reason),
-        );
+        const view = await tasks.createTaskQueue(pool).view(action.taskId);
+        if (view === undefined) {
+          return reply.code(404).send({ error: 'task-not-found' });
+        }
+        if (view.task.type === 'visit') {
+          const passed = await visits.schedule.pass(action.taskId, action.reason, clock.today());
+          if (isRefused(passed)) {
+            return replyRefusal(reply, refusal(passed));
+          }
+        } else {
+          await inTransaction(pool, (client) =>
+            tasks.createTaskQueue(client).skip(action.taskId, action.reason),
+          );
+        }
+      } else if (action.type === 'thread-add' || action.type === 'thread-ignore' || action.type === 'visit-done') {
+        const outcome: { status: string } | Refused =
+          action.type === 'thread-add'
+            ? await visits.threads.add(action.taskId, action.threadId)
+            : action.type === 'thread-ignore'
+              ? await visits.threads.ignore(action.taskId, action.threadId)
+              : await visits.schedule.done(action.taskId, clock.today());
+        if (isRefused(outcome)) {
+          return replyRefusal(reply, refusal(outcome));
+        }
       } else if (action.type !== 'open-url') {
         const view = await tasks.createTaskQueue(pool).view(action.taskId);
         if (view === undefined) {

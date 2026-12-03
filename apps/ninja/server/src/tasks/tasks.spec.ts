@@ -468,3 +468,49 @@ describe('parseTaskResult', () => {
     });
   });
 });
+
+// R-SOURCEVISIT-02, 21, 61
+describe('visit tasks', () => {
+  async function openVisit() {
+    const place = await placeBook().ensure('forum.example/forum');
+    return queue().openVisit({ siteId: 'robusta', placeId: place.id });
+  }
+
+  it('openVisit puts an open visit without thread in the queue', async () => {
+    const visit = await openVisit();
+    expect(visit).toMatchObject({ type: 'visit', state: 'open', siteId: 'robusta' });
+    expect(visit.threadUrl).toBeUndefined();
+    expect((await queue().open()).map((t) => t.id)).toEqual([visit.id]);
+    expect((await queue().view(visit.id))?.task.type).toBe('visit');
+  });
+
+  it('finish closes the visit as done once, and only a visit', async () => {
+    const visit = await openVisit();
+    expect((await queue().finish(visit.id)).state).toBe('done');
+    expect(await code(queue().finish(visit.id))).toBe('task-not-open');
+    expect(await code(queue().finish(999))).toBe('task-not-found');
+    const reply = await queue().create(newTask());
+    expect(await code(queue().finish(reply.task.id))).toBe('task-not-open');
+    expect(await queue().open()).toHaveLength(1);
+  });
+
+  it('skip accepts the visit reasons and keeps tomorrow open', async () => {
+    const visit = await openVisit();
+    expect((await queue().skip(visit.id, 'forum-asleep')).skipReason).toBe('forum-asleep');
+    const other = await openVisit();
+    const snoozed = await queue().skip(other.id, 'tomorrow');
+    expect(snoozed.state).toBe('open');
+    expect(snoozed.snoozedUntil).toBeDefined();
+  });
+
+  it('logResult appends the raw body for an action of the task, refuses another task', async () => {
+    const visit = await openVisit();
+    const mine = await actionOf(visit.id);
+    await queue().logResult(visit.id, mine, { kind: 'spotted', threads: [] });
+    expect(await tasks.results.results(visit.id)).toMatchObject([{ actionId: mine, body: { kind: 'spotted' } }]);
+    const reply = await queue().create(newTask());
+    const other = await actionOf(reply.task.id);
+    expect(await code(queue().logResult(visit.id, other, {}))).toBe('action-not-of-task');
+    expect(await code(queue().logResult(visit.id, 9999, {}))).toBe('action-not-of-task');
+  });
+});

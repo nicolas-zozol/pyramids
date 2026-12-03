@@ -1,15 +1,20 @@
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyPluginAsync, FastifyReply } from 'fastify';
 import type { Pool } from 'pg';
 import type { SiteBook } from '../sites/index.ts';
-import { parseTaskResult, TaskError, type Tasks } from '../tasks/index.ts';
+import { parseTaskResult, TaskError, type TaskView, type Tasks } from '../tasks/index.ts';
 import { replyRefusal } from './errors.ts';
 import { parseId } from './ids.ts';
 import { inTransaction } from '../db/index.ts';
+import { parseSpottedResult, type Clock, type VisitSchedule, type VisitThreads } from '../visits/index.ts';
+import { isRefused, refusal } from './refusal.ts';
+import { composeView } from './task-views.ts';
 
 interface TaskRoutesOptions {
   tasks: Tasks;
   sites: SiteBook;
   pool: Pool;
+  visits: { schedule: VisitSchedule; threads: VisitThreads };
+  clock: Clock;
 }
 
 const notFound = { error: 'task-not-found' };
@@ -17,7 +22,7 @@ const notFound = { error: 'task-not-found' };
 /** The routes of the reply tasks: creation, queue, view, results, target pages, copy of the draft. */
 export const taskRoutes: FastifyPluginAsync<TaskRoutesOptions> = async (
   app,
-  { tasks, sites, pool },
+  { tasks, sites, pool, visits, clock },
 ) => {
   const queue = () => tasks.createTaskQueue(pool);
 
@@ -43,6 +48,7 @@ export const taskRoutes: FastifyPluginAsync<TaskRoutesOptions> = async (
   app.get('/api/tasks', async (request, reply) => {
     const state = (request.query as Record<string, unknown>).state;
     if (state === undefined) {
+      await visits.schedule.openDue(clock.today());
       return reply.code(200).send({ tasks: await queue().open() });
     }
     if (state !== 'published' && state !== 'skipped') {
@@ -54,10 +60,16 @@ export const taskRoutes: FastifyPluginAsync<TaskRoutesOptions> = async (
   app.get<{ Params: { id: string } }>('/api/tasks/:id', async (request, reply) => {
     const id = parseId(request.params.id);
     const view = id === undefined ? undefined : await queue().view(id);
-    return view === undefined ? reply.code(404).send(notFound) : reply.code(200).send(view);
+    if (view === undefined) {
+      return reply.code(404).send(notFound);
+    }
+    return reply.code(200).send(await composeView(visits.threads, clock, view));
   });
 
   app.post<{ Params: { id: string } }>('/api/tasks/:id/results', async (request, reply) => {
+    if ((request.body as { kind?: unknown } | null)?.kind === 'spotted') {
+      return depositSpotted(request.body, request.params.id, reply);
+    }
     const parsed = parseTaskResult(request.body);
     if (parsed === undefined) {
       return reply.code(400).send({ error: 'invalid-result' });
@@ -82,6 +94,27 @@ export const taskRoutes: FastifyPluginAsync<TaskRoutesOptions> = async (
       return replyRefusal(reply, error);
     }
   });
+
+  async function depositSpotted(body: unknown, rawId: string, reply: FastifyReply) {
+    const parsed = parseSpottedResult(body);
+    if (parsed === undefined) {
+      return reply.code(400).send({ error: 'invalid-result' });
+    }
+    const id = parseId(rawId);
+    if (id === undefined) {
+      return reply.code(404).send(notFound);
+    }
+    try {
+      const outcome = await visits.threads.deposit(id, parsed.actionId, parsed.result);
+      if (isRefused(outcome)) {
+        return replyRefusal(reply, refusal(outcome));
+      }
+      const view = (await queue().view(id)) as TaskView;
+      return reply.code(201).send({ ...(await composeView(visits.threads, clock, view)), deposit: outcome });
+    } catch (error) {
+      return replyRefusal(reply, error);
+    }
+  }
 
   app.get<{ Params: { id: string } }>('/api/tasks/:id/results', async (request, reply) => {
     const id = parseId(request.params.id);

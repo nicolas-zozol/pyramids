@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, createApi, type Api } from './api.ts';
 import { commandOf, errorText, isAnswered, keepAfterRead, neighbour, shortcutOf } from './logic.ts';
-import type {
-  AccountCounters,
-  Place,
-  ReplyActionType,
-  Site,
-  SkipReason,
-  Task,
-  TaskView,
+import {
+  isVisitView,
+  type AccountCounters,
+  type ActiveView,
+  type Place,
+  type ReplyActionType,
+  type Site,
+  type SkipReason,
+  type Task,
 } from './types.ts';
 
 export type Mode = 'edit' | 'confirm' | 'skip';
@@ -25,7 +26,7 @@ export function useForums(api: Api) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
-  const [view, setView] = useState<TaskView | undefined>();
+  const [view, setView] = useState<ActiveView | undefined>();
   const [mode, setMode] = useState<Mode>('edit');
   const [awaiting, setAwaiting] = useState<Awaiting | undefined>();
   const [copied, setCopied] = useState(false);
@@ -82,7 +83,7 @@ export function useForums(api: Api) {
         if (isAnswered(awaiting.type, awaiting.actionId, results)) {
           setAwaiting(undefined);
           if (awaiting.type === 'published') {
-            setKeepExample(keepAfterRead(fresh.reply.publication));
+            setKeepExample(!isVisitView(fresh) && keepAfterRead(fresh.reply.publication));
           }
         }
       });
@@ -130,7 +131,7 @@ export function useForums(api: Api) {
     pick: (taskId: number) => guard(() => select(taskId)),
     copy: () =>
       guard(async () => {
-        if (view?.reply.draft === undefined) {
+        if (view === undefined || isVisitView(view) || view.reply.draft === undefined) {
           return;
         }
         await navigator.clipboard.writeText(view.reply.draft.text);
@@ -140,15 +141,44 @@ export function useForums(api: Api) {
       }),
     publish: () =>
       guard(async () => {
-        if (view !== undefined) {
-          await ask('published', view.task.id);
-          setMode('confirm');
+        if (view === undefined) {
+          return;
         }
+        if (isVisitView(view)) {
+          await api.visitDone(view.task.id);
+          await leave(view.task.id);
+          return;
+        }
+        await ask('published', view.task.id);
+        setMode('confirm');
       }),
-    redraft: () => guard(async () => (view === undefined ? undefined : ask('draft-request', view.task.id))),
+    redraft: () => guard(async () => (view === undefined || isVisitView(view) ? undefined : ask('draft-request', view.task.id))),
     reopen: () => guard(async () => (view === undefined ? undefined : ask('task-open', view.task.id))),
     replay: () => guard(async () => (view === undefined ? undefined : ask('published', view.task.id))),
     askSkip: async () => setMode('skip'),
+    threadAdd: (threadId: number) =>
+      guard(async () => {
+        if (view !== undefined) {
+          await api.threadAdd(view.task.id, threadId);
+          await refreshQueue();
+          setView(await api.view(view.task.id));
+        }
+      }),
+    threadIgnore: (threadId: number) =>
+      guard(async () => {
+        if (view !== undefined) {
+          await api.threadIgnore(view.task.id, threadId);
+          setView(await api.view(view.task.id));
+        }
+      }),
+    openUrl: (url: string) => guard(() => api.openUrl(url)),
+    setCadence: (cadenceDays: number) =>
+      guard(async () => {
+        if (view !== undefined && isVisitView(view)) {
+          await api.setCadence(view.visit.source.id, cadenceDays);
+          setView(await api.view(view.task.id));
+        }
+      }),
     skip: (reason: SkipReason) =>
       guard(async () => {
         if (view !== undefined) {
@@ -161,7 +191,7 @@ export function useForums(api: Api) {
         if (view === undefined) {
           return;
         }
-        if (keepExample && view.reply.publication !== undefined) {
+        if (keepExample && !isVisitView(view) && view.reply.publication !== undefined) {
           await api.keepExample(view.task.id);
         }
         await leave(view.task.id);

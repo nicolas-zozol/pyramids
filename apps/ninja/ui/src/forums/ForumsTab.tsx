@@ -2,6 +2,9 @@ import { ActiveTask } from './ActiveTask.tsx';
 import { Confirmation } from './Confirmation.tsx';
 import { NewTaskForm } from './NewTaskForm.tsx';
 import { SkipReasons } from './SkipReasons.tsx';
+import { VISIT_SKIP_REASONS } from './logic.ts';
+import { isVisitView } from './types.ts';
+import { VisitCard } from './VisitCard.tsx';
 import { TaskQueue } from './TaskQueue.tsx';
 import { useBrowserApi, useForums } from './useForums.ts';
 
@@ -24,19 +27,40 @@ export function ForumsTab() {
           <p className="fr-muted">Aucune tâche active : colle l'URL d'un fil ci-dessous.</p>
         ) : (
           <>
-            <ActiveTask
-              view={view}
-              waiting={forums.waiting && mode !== 'confirm'}
-              copied={forums.copied}
-              onCopy={commands.copy}
-              onPublish={commands.publish}
-              onRedraft={commands.redraft}
-              onSkip={commands.askSkip}
-              onReopen={commands.reopen}
-              onSaveCounters={commands.saveCounters}
-            />
-            {mode === 'skip' ? <SkipReasons onPick={commands.skip} onCancel={commands.back} /> : null}
-            {mode === 'confirm' ? (
+            {isVisitView(view) ? (
+              <VisitCard
+                view={view}
+                waiting={forums.waiting}
+                now={new Date()}
+                onLaunch={commands.reopen}
+                onDone={commands.publish}
+                onSkip={commands.askSkip}
+                onAdd={commands.threadAdd}
+                onIgnore={commands.threadIgnore}
+                onOpen={commands.openUrl}
+                onCadence={commands.setCadence}
+              />
+            ) : (
+              <ActiveTask
+                view={view}
+                waiting={forums.waiting && mode !== 'confirm'}
+                copied={forums.copied}
+                onCopy={commands.copy}
+                onPublish={commands.publish}
+                onRedraft={commands.redraft}
+                onSkip={commands.askSkip}
+                onReopen={commands.reopen}
+                onSaveCounters={commands.saveCounters}
+              />
+            )}
+            {mode === 'skip' ? (
+              <SkipReasons
+                reasons={isVisitView(view) ? VISIT_SKIP_REASONS : undefined}
+                onPick={commands.skip}
+                onCancel={commands.back}
+              />
+            ) : null}
+            {mode === 'confirm' && !isVisitView(view) ? (
               <Confirmation
                 view={view}
                 waiting={forums.waiting}
@@ -50,7 +74,7 @@ export function ForumsTab() {
           </>
         )}
       </section>
-      <TaskQueue tasks={forums.tasks} sites={forums.sites} activeId={view?.task.id} onPick={commands.pick} />
+      <TaskQueue tasks={forums.tasks} sites={forums.sites} places={forums.places} activeId={view?.task.id} onPick={commands.pick} />
       <NewTaskForm
         sites={forums.sites}
         places={forums.places}
@@ -59,7 +83,7 @@ export function ForumsTab() {
       />
       <p className="fr-muted">
         <kbd className="fr-kbd">⌃J</kbd> / <kbd className="fr-kbd">⌃K</kbd> tâche suivante ou précédente ·{' '}
-        <kbd className="fr-kbd">⌃C</kbd> copier · <kbd className="fr-kbd">⌃P</kbd> j'ai publié puis enregistrer ·{' '}
+        <kbd className="fr-kbd">⌃C</kbd> copier · <kbd className="fr-kbd">⌃P</kbd> j'ai publié puis enregistrer, ou visite faite ·{' '}
         <kbd className="fr-kbd">⌃S</kbd> passer · <kbd className="fr-kbd">⌃O</kbd> rouvrir le fil ·{' '}
         <kbd className="fr-kbd">Échap</kbd> annuler
       </p>
