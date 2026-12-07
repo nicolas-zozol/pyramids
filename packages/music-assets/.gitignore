@@ -1,0 +1,3 @@
+# Audio sources stay out of git (OQ-ROBUSTAMATH-6): sources.json lists their URLs.
+rock-8bits/*
+!rock-8bits/CREDITS.TXT
