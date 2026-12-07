@@ -7,7 +7,7 @@ import {
   urlSet,
 } from '../src/routing/url-scheme/index.ts';
 import * as seo from '../src/seo/index.ts';
-import { siteFiles } from './emit-site-files.mjs';
+import { deployCommitFile, siteFiles } from './emit-site-files.mjs';
 
 const article = (
   slug: string,
@@ -79,4 +79,18 @@ describe('siteFiles', () => {
       '(3 landing pages, 0 product pages, 3 site pages,',
     );
   });
+});
+
+// FIX-PYRAMID-3: the commit of the build, read by the ignore rule of the next production.
+describe('deployCommitFile', () => {
+  it('holds COMMIT_REF alone on its line', () => {
+    expect(deployCommitFile(' abc123\n')).toBe('abc123\n');
+  });
+
+  it.each([undefined, '', '  '])(
+    'writes nothing when COMMIT_REF is %j',
+    (ref) => {
+      expect(deployCommitFile(ref)).toBeUndefined();
+    },
+  );
 });

@@ -1,6 +1,6 @@
 # Fix : Pyramid v2
 
-**Dernière mise à jour :** 2026-11-06
+**Dernière mise à jour :** 2026-12-05
 **Owner :** pyramid-v2.epic.md
 **Infix :** PYRAMID
 **Status :** CLOSED
@@ -76,3 +76,30 @@ Le HTML prérendu ne contient plus aucun octet nul brut, et la build échoue si 
 
 - Resolution: lgtm (Nicolas, 2026-11-06) — enquête d'abord : origine, version récente de @tanstack, mesure de l'hydratation, puis correction proposée.
 - Fixed: 2026-11-06 — `@tanstack/router-core` 1.171.35 (react-router 1.170.42, react-start 1.168.61, start-static-server-functions 1.167.40) encode le `/` des ids de match en `#` : 0 NUL sur les 34 pages. `check-seo.mjs` fait échouer la build sur un NUL brut. Mesuré dans Chromium avant et après : aucune divergence d'hydratation. 717 tests du site verts.
+
+## FIX-PYRAMID-3 — Règle `ignore` : la production ne compare rien et construit toujours (P1)
+
+### Problem
+
+Une production de www.robusta.build ne devrait se publier que si un fichier du site, d'un module qu'il atteint ou de l'installation racine a changé. Elle se publie à chaque push sur `main`, même pour un commit sur `apps/api` ou `features/` seul.
+
+### Context
+
+La règle court-circuite la production (`[ "$CONTEXT" = production ] && exit 1`, issue de FIX-PYRAMID-1) : le diff n'est jamais lu. Une production coûte 15 crédits, les branches et les Deploy Previews rien ; plan Free à 300 crédits, 50 % consommés cette semaine, puis tous les sites de l'équipe sont suspendus.
+
+Le script `ignoreVerdict` compare `CACHED_COMMIT_REF..COMMIT_REF` aux chemins surveillés ; ref absente, inconnue ou égale, base hors historique first-parent, erreur : il construit.
+
+### Intended fix
+
+En production, la base de la comparaison est le commit de la production en ligne, et non le dernier commit construit sur une branche.
+
+### Resolution proposal
+
+- Retenue : la build publie `/deploy-commit.txt` (`COMMIT_REF`, `no-cache`) ; en production, le script le lit sur le site en ligne (`$URL`, sinon www.robusta.build) et en fait la base du diff.
+- Écartées par FIX-PYRAMID-1 : l'API Netlify (jeton dans la build) et la coupure des builds de branche.
+- Écartée : ignorer les `*.spec.*` et `README.md` du site ; aucun des 8 commits de `main` depuis le 2026-11-28 ne les touche seuls.
+- Contrainte : tout échec construit (réseau, délai, non-200, contenu non sha, sha inconnu, base hors first-parent) ; la 1re build après le correctif construit, un rollback reste sûr.
+- Contrainte : pas de `COMMIT_REF` (build locale), pas de fichier ; hors production, base `CACHED_COMMIT_REF` ; Node 18 chez Netlify, `fetch` natif.
+
+- Resolution: lgtm (lfg relayé par la session infra, 2026-12-05)
+- Fixed: 2026-12-05 — `netlify-ignore.mjs` lit `/deploy-commit.txt` du site en ligne (`URL`, sinon www.robusta.build, délai 10 s) et en fait la base en production ; tout échec construit. `emit-site-files.mjs` écrit le fichier quand `COMMIT_REF` est posé, `netlify.toml` le sert en `no-cache`. 1169 tests du site verts, lint vert.

@@ -1,4 +1,6 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import {
   mkdirSync,
   mkdtempSync,
@@ -10,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ignoreVerdict } from './netlify-ignore.mjs';
+import { ignoreVerdict, readLiveCommit } from './netlify-ignore.mjs';
 
 const SITE = '@robusta/robusta-build';
 const SCRIPT = join(
@@ -464,11 +466,181 @@ describe('ignoreVerdict, errors', () => {
   });
 });
 
+// FIX-PYRAMID-3: in production the base is the commit the live site publishes.
+describe('ignoreVerdict, production', () => {
+  const production = (repo: string, live: unknown, commitRef?: string) =>
+    ignoreVerdict({
+      repo,
+      site: SITE,
+      cachedRef: 'ignored-cached-ref',
+      commitRef,
+      production: true,
+      live: live as never,
+    });
+
+  it('skips when nothing since the live commit touches the site, naming the live base', () => {
+    const { repo, base } = monorepo();
+    const head = commit(repo, { 'features/a/a.story.md': '# Story v2\n' });
+
+    const verdict = production(repo, { sha: base }, head);
+
+    expect(verdict.build).toBe(false);
+    expect(verdict.reason).toContain('live production commit');
+    expect(verdict.reason).not.toContain('CACHED_COMMIT_REF');
+  });
+
+  it('builds when a commit since the live commit touches the site, whatever the cached ref', () => {
+    const { repo, base } = monorepo();
+    const head = commit(repo, {
+      'apps/robusta-build/src/index.ts': 'export const a = 1;\n',
+    });
+
+    const verdict = production(repo, { sha: base }, head);
+
+    expect(verdict.build).toBe(true);
+    expect(verdict.reason).toContain('apps/robusta-build/src/index.ts');
+    expect(verdict.reason).toContain('live production commit');
+  });
+
+  it('builds when the live commit could not be read, with its failure', () => {
+    const { repo } = monorepo();
+    const head = commit(repo, { 'ROADMAP.md': '# Roadmap v2\n' });
+
+    const verdict = production(
+      repo,
+      { failure: 'deploy-commit.txt answered 404' },
+      head,
+    );
+
+    expect(verdict).toEqual({
+      build: true,
+      reason: 'deploy-commit.txt answered 404',
+    });
+  });
+
+  it('builds when the live commit is unknown to the clone', () => {
+    const { repo } = monorepo();
+    const head = commit(repo, { 'ROADMAP.md': '# Roadmap v2\n' });
+
+    const verdict = production(repo, { sha: 'a'.repeat(40) }, head);
+
+    expect(verdict.build).toBe(true);
+    expect(verdict.reason).toContain('live production commit');
+    expect(verdict.reason).toContain('unknown to the clone');
+  });
+
+  it('builds when the live commit is off the first-parent history of COMMIT_REF', () => {
+    const { repo, base } = monorepo();
+    git(repo, 'checkout', '-q', '-b', 'side');
+    const side = commit(repo, { 'ROADMAP.md': '# side\n' }, 'side');
+    git(repo, 'checkout', '-q', 'main');
+    const head = commit(repo, { 'ROADMAP.md': '# main\n' }, 'main');
+    expect(base).not.toBe(side);
+
+    const verdict = production(repo, { sha: side }, head);
+
+    expect(verdict.build).toBe(true);
+    expect(verdict.reason).toContain('first-parent');
+  });
+
+  it('builds when the live commit equals COMMIT_REF', () => {
+    const { repo, base } = monorepo();
+
+    expect(production(repo, { sha: base }, base).build).toBe(true);
+  });
+
+  it('builds without COMMIT_REF', () => {
+    const { repo, base } = monorepo();
+
+    expect(production(repo, { sha: base }).build).toBe(true);
+  });
+});
+
+describe('readLiveCommit', () => {
+  const SHA = 'abcdef0123456789abcdef0123456789abcdef01';
+  const answering = (status: number, body: string) => {
+    const urls: string[] = [];
+    const fetchImpl = async (url: string) => {
+      urls.push(url);
+      return new Response(body, { status });
+    };
+    return { fetchImpl: fetchImpl as unknown as typeof fetch, urls };
+  };
+
+  it('reads the sha, trimmed, from /deploy-commit.txt of the given site', async () => {
+    const { fetchImpl, urls } = answering(200, `${SHA}\n`);
+
+    const live = await readLiveCommit({
+      siteUrl: 'https://deploy.example/',
+      fetchImpl,
+    });
+
+    expect(live).toEqual({ sha: SHA });
+    expect(urls).toEqual(['https://deploy.example/deploy-commit.txt']);
+  });
+
+  it('defaults to https://www.robusta.build', async () => {
+    const { fetchImpl, urls } = answering(200, SHA);
+
+    await readLiveCommit({ fetchImpl });
+
+    expect(urls).toEqual(['https://www.robusta.build/deploy-commit.txt']);
+  });
+
+  it('fails on a non-200 answer', async () => {
+    const live = await readLiveCommit({
+      fetchImpl: answering(404, SHA).fetchImpl,
+    });
+
+    expect(live).toEqual({ failure: expect.stringContaining('404') });
+  });
+
+  it.each(['', 'not a sha', 'ABCDEF', SHA.slice(1), `${SHA}0`])(
+    'fails on a body that is not a 40-hex sha: %j',
+    async (body) => {
+      const live = await readLiveCommit({
+        fetchImpl: answering(200, body).fetchImpl,
+      });
+
+      expect(live).toEqual({ failure: expect.stringContaining('40-hex') });
+    },
+  );
+
+  it('fails on a network error', async () => {
+    const fetchImpl = (async () => {
+      throw new TypeError('fetch failed');
+    }) as unknown as typeof fetch;
+
+    const live = await readLiveCommit({ fetchImpl });
+
+    expect(live).toEqual({ failure: expect.stringContaining('fetch failed') });
+  });
+
+  it('fails when the fetch outlasts the timeout', async () => {
+    const fetchImpl = ((_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () =>
+          reject(init.signal?.reason),
+        );
+      })) as unknown as typeof fetch;
+
+    const live = await readLiveCommit({ fetchImpl, timeoutMs: 20 });
+
+    expect(live).toHaveProperty('failure');
+  });
+});
+
 describe('netlify-ignore CLI', () => {
   const run = (repo: string, env: Record<string, string>) =>
     spawnSync('node', [SCRIPT, SITE], {
       cwd: repo,
-      env: { ...GIT_ENV, CACHED_COMMIT_REF: '', COMMIT_REF: '', ...env },
+      env: {
+        ...GIT_ENV,
+        CONTEXT: '',
+        CACHED_COMMIT_REF: '',
+        COMMIT_REF: '',
+        ...env,
+      },
       encoding: 'utf8',
     });
 
@@ -508,6 +680,57 @@ describe('netlify-ignore CLI', () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toMatch(/^build: [^\n]+\n$/);
     expect(result.stderr).toBe('');
+  });
+
+  it('in production, reads the live commit from URL and skips when it touches nothing', async () => {
+    const { repo, base } = monorepo();
+    const head = commit(repo, { 'ROADMAP.md': '# Roadmap v2\n' });
+    const server = createServer((_req, res) => res.end(`${base}\n`));
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const { port } = server.address() as AddressInfo;
+
+    const result = await new Promise<ReturnType<typeof run>>((done) => {
+      execFile(
+        'node',
+        [SCRIPT, SITE],
+        {
+          cwd: repo,
+          env: {
+            ...GIT_ENV,
+            CONTEXT: 'production',
+            URL: `http://127.0.0.1:${port}`,
+            CACHED_COMMIT_REF: '',
+            COMMIT_REF: head,
+          },
+        },
+        (error, stdout, stderr) =>
+          done({
+            status: error ? (error.code as number) : 0,
+            stdout,
+            stderr,
+          } as never),
+      );
+    });
+    server.close();
+
+    expect(result.status).toBe(0);
+    expect(result.stdout).toMatch(
+      /^skip: [^\n]*live production commit[^\n]*\n$/,
+    );
+  });
+
+  it('in production, builds when the live site is unreachable', () => {
+    const { repo } = monorepo();
+    const head = commit(repo, { 'ROADMAP.md': '# Roadmap v2\n' });
+
+    const result = run(repo, {
+      CONTEXT: 'production',
+      URL: 'http://127.0.0.1:1',
+      COMMIT_REF: head,
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toMatch(/^build: [^\n]*deploy-commit\.txt[^\n]*\n$/);
   });
 
   it('imports node: built-ins only', () => {

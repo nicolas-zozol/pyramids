@@ -1,0 +1,29 @@
+TXT	*	google-site-verification=61EdgdnD3l1UdV7fiREI6DMJnk29mRiKW5mifcCPMgQ	15 Minutes
+A	*.recette	13.38.197.244	15 Minutes
+A	@	75.2.60.5	15 Minutes
+TXT	@	google-site-verification=61EdgdnD3l1UdV7fiREI6DMJnk29mRiKW5mifcCPMgQ	15 Minutes
+TXT	@	v=spf1 include:spf.messagingengine.com ?all	15 Minutes
+MX	@	10 in2-smtp.messagingengine.com	15 Minutes
+MX	@	10 in1-smtp.messagingengine.com	15 Minutes
+TXT	_dmarc	v=DMARC1; p=none;	15 Minutes
+TXT	_dmarc.mail	v=DMARC1; p=none;	15 Minutes
+TXT	_twilio	twilio-domain-verification=1103d2dbba19b03fc0b99eb771b77b91	15 Minutes
+CNAME	admin	machine	15 Minutes
+CNAME	api	machine	15 Minutes
+TXT	code	google-site-verification=xZBtfd1lTlyaCW--l4EDZDbXfkgXdICRTQODtblGlDI	15 Minutes
+MX	code	1 smtp.google.com	15 Minutes
+TXT	code	v=spf1 include:_spf.google.com ~all	15 Minutes
+CNAME	fm1._domainkey	fm1.robusta.build.dkim.fmhosted.com	15 Minutes
+CNAME	fm2._domainkey	fm2.robusta.build.dkim.fmhosted.com	15 Minutes
+CNAME	fm3._domainkey	fm3.robusta.build.dkim.fmhosted.com	15 Minutes
+A	machine	35.181.143.120	15 Minutes
+CNAME	mail.theracewasgreat	send.forge.rmta.net	15 Minutes
+CNAME	mycode	x.gmtrack.net	15 Minutes
+CNAME	relay	machine	15 Minutes
+TXT	resend._domainkey.mail	p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDVOEVaCOwrzMSB+31OpbSdXouUJWNLgjb1GBt5mkra0NNuArBFuVP4qpjDET5CBvZAAjrGX0QRp99haIQYapdhUe4RHCh/qdUACg0Q10jmign8MZlA5+oBmeDv5ca02UbmsydoFuh4tclb4lUbOtOywKAImIYFlNMQvXgMWXEPbwIDAQAB	15 Minutes
+TXT	resend._domainkey.theracewasgreat	p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDugoC0eZqUJa4NdulCWNE1jWKc971rP9r1t4t8Wl+jhFV8pJq5HUxty0ufm0oy/hpNGuxT8F7FCi//J/WfQqXPRL/YNzfMkie7yzR/tTsmFFwtrgPjkzl7lk3AT6qf6AkGW/oHf6Oq0D1GIDRtoPNfrTKr6fHZ3HUK5Ky71spjUQIDAQAB	15 Minutes
+CNAME	rsend.mail	rsend-euw1.forge.rmta.net	15 Minutes
+CNAME	send.mail	send.forge.rmta.net	15 Minutes
+TXT	send.theracewasgreat	v=spf1 include:amazonses.com ~all	15 Minutes
+CNAME	stats	machine	15 Minutes
+CNAME	www	robusta-build.netlify.app	15 Minutes

@@ -1,10 +1,14 @@
 /**
- * The Netlify ignore rule of a non-production build: it skips the build when no
- * commit since the cached ref touches the site, a module it reaches, or a root
- * install file. Runs before dependency install: git and `node:` built-ins only.
+ * The Netlify ignore rule: it skips the build when no commit since its base
+ * touches the site, a module it reaches, or a root install file. The base is
+ * CACHED_COMMIT_REF, or in production the commit the live site publishes at
+ * /deploy-commit.txt. Runs before dependency install, on Node 18: git, `node:`
+ * built-ins and native `fetch` only.
  *
  * Design: features/__done/pyramid-v2-epic/__done/netlify-deploy/netlify-deploy.design.md
  * Requirements: R-NETLIFY-01, R-NETLIFY-02, R-NETLIFY-03, R-NETLIFY-04, R-NETLIFY-05, R-NETLIFY-06, R-NETLIFY-07
+ * Design: features/__done/pyramid-v2-epic/pyramid-v2.fix.md
+ * Requirements: FIX-PYRAMID-3
  */
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -22,31 +26,80 @@ const INSTALL_FILES = [
   '.yarn/releases',
   '.nvmrc',
 ];
+const DEFAULT_LIVE_SITE = 'https://www.robusta.build';
+const LIVE_COMMIT_TIMEOUT_MS = 10_000;
+const FULL_SHA = /^[0-9a-f]{40}$/;
+const CACHED_LABEL = 'CACHED_COMMIT_REF';
+const LIVE_LABEL = 'live production commit';
 const INSTALL_OWNER = 'install root';
 const EXACT_WORKSPACE = /^[^*?[\]{}!]+$/;
 const DIRECTORY_WORKSPACE = /^([^*?[\]{}!]+)\/\*$/;
 
 /**
- * @typedef {{ repo: string, site: string, cachedRef?: string, commitRef?: string }} IgnoreInput
+ * @typedef {{ sha: string } | { failure: string }} LiveCommit
+ * @typedef {{ repo: string, site: string, cachedRef?: string, commitRef?: string, production?: boolean, live?: LiveCommit }} IgnoreInput
  * @typedef {{ build: boolean, reason: string }} IgnoreVerdict
  * @typedef {{ path: string, owner: string }} WatchedPath
  */
+
+/** The commit the live site publishes at /deploy-commit.txt, or the failure that makes the build go on; never throws. */
+export async function readLiveCommit({
+  siteUrl = '',
+  fetchImpl = globalThis.fetch,
+  timeoutMs = LIVE_COMMIT_TIMEOUT_MS,
+}) {
+  const url = `${(siteUrl || DEFAULT_LIVE_SITE).replace(/\/+$/, '')}/deploy-commit.txt`;
+  try {
+    const response = await fetchImpl(url, {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (response.status !== 200)
+      return { failure: `${url} answered ${response.status}` };
+    const sha = (await response.text()).trim();
+    return FULL_SHA.test(sha)
+      ? { sha }
+      : { failure: `${url} does not hold a 40-hex commit` };
+  } catch (error) {
+    return { failure: `${url} is unreachable: ${messageOf(error)}` };
+  }
+}
 
 /**
  * Never throws: any failure is a build verdict whose reason carries the error.
  * @param {IgnoreInput} input
  * @returns {IgnoreVerdict}
  */
-export function ignoreVerdict({ repo, site, cachedRef, commitRef }) {
+export function ignoreVerdict({
+  repo,
+  site,
+  cachedRef,
+  commitRef,
+  production = false,
+  live,
+}) {
   try {
     const git = gitIn(repo);
-    const refs = judgeableRefs(git, cachedRef, commitRef);
+    const base = production
+      ? {
+          label: LIVE_LABEL,
+          ref: live && 'sha' in live ? live.sha : undefined,
+          failure:
+            live && 'failure' in live
+              ? live.failure
+              : 'the live commit was not read',
+        }
+      : {
+          label: CACHED_LABEL,
+          ref: cachedRef,
+          failure: `${CACHED_LABEL} is absent`,
+        };
+    const refs = judgeableRefs(git, base, commitRef);
     if ('reason' in refs) return { build: true, reason: refs.reason };
 
     const watched = watchedPaths(git, refs.commit, site);
     const directories = watched.length - INSTALL_FILES.length;
     const touched = firstTouched(git, refs.cached, refs.commit, watched);
-    const range = `${short(refs.cached)}..${short(refs.commit)}`;
+    const range = `${short(refs.cached)}..${short(refs.commit)}${production ? ` (base: ${LIVE_LABEL})` : ''}`;
 
     return touched
       ? {
@@ -76,23 +129,23 @@ function gitIn(repo) {
     );
 }
 
-function judgeableRefs(git, cachedRef, commitRef) {
+function judgeableRefs(git, { label, ref: cachedRef, failure }, commitRef) {
   if (!commitRef) return { reason: 'COMMIT_REF is absent' };
-  if (!cachedRef) return { reason: 'CACHED_COMMIT_REF is absent' };
+  if (!cachedRef) return { reason: failure };
 
   const commit = resolveCommit(git, commitRef);
   if (!commit)
     return { reason: `COMMIT_REF ${commitRef} is unknown to the clone` };
   const cached = resolveCommit(git, cachedRef);
   if (!cached)
-    return { reason: `CACHED_COMMIT_REF ${cachedRef} is unknown to the clone` };
+    return { reason: `${label} ${cachedRef} is unknown to the clone` };
   if (cached === commit)
-    return { reason: `CACHED_COMMIT_REF equals COMMIT_REF ${short(commit)}` };
+    return { reason: `${label} equals COMMIT_REF ${short(commit)}` };
 
   const firstParents = git('rev-list', '--first-parent', commit).split('\n');
   if (!firstParents.includes(cached)) {
     return {
-      reason: `CACHED_COMMIT_REF ${short(cached)} is not on the first-parent history of ${short(commit)}`,
+      reason: `${label} ${short(cached)} is not on the first-parent history of ${short(commit)}`,
     };
   }
   return { cached, commit };
@@ -245,17 +298,23 @@ function messageOf(error) {
   );
 }
 
-function main() {
+async function main() {
+  const production = process.env.CONTEXT === 'production';
+  const live = production
+    ? await readLiveCommit({ siteUrl: process.env.URL })
+    : undefined;
   const verdict = ignoreVerdict({
     repo: process.cwd(),
     site: process.argv[2] ?? '',
     cachedRef: process.env.CACHED_COMMIT_REF,
     commitRef: process.env.COMMIT_REF,
+    production,
+    live,
   });
   console.log(`${verdict.build ? 'build' : 'skip'}: ${verdict.reason}`);
   process.exit(verdict.build ? 1 : 0);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  main();
+  await main();
 }
