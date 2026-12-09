@@ -368,12 +368,26 @@ export interface WorkshopCopy {
 /** A run of a paragraph of the hero of RB Compound: plain text, or words set in bold. */
 export type HeroRun = string | { b: string };
 
+/** The commands that install a product in Claude Code, and what their console and its copy button say to a screen reader. */
+export interface InstallCopy {
+  /** The commands, one per line, as typed in Claude Code: the same in every Locale. */
+  commands: string[];
+  /** The name of the list of commands. */
+  label: string;
+  /** The name of the copy button. */
+  copyLabel: string;
+  /** What the status line says once the commands are copied. */
+  copied: string;
+}
+
 /** The hero of the page of RB Compound: the product, its paragraphs, the way to its code, its license, and the documents its agents write. */
 export interface ProductHeroCopy {
   kicker: string;
   title: string;
   /** The paragraphs under the title, one list of runs each. */
   body: HeroRun[][];
+  /** The commands that install the product, above the action to its code. */
+  install: InstallCopy;
   /** The action to the code on GitHub. */
   codeLabel: string;
   /** The line under the action. */
@@ -800,6 +814,15 @@ const en: PageCopy = {
           ', the better your agents get.',
         ],
       ],
+      install: {
+        commands: [
+          '/plugin marketplace add robusta-build/rb-compound',
+          '/plugin install rbc@robusta-build',
+        ],
+        label: 'Install RB Compound: two commands for Claude Code',
+        copyLabel: 'Copy the two commands',
+        copied: 'Copied',
+      },
       codeLabel: 'see the code on GitHub',
       license:
         'License PolyForm Noncommercial 1.0.0: free for noncommercial use.',
@@ -1556,6 +1579,15 @@ const fr: PageCopy = {
           ', meilleurs deviennent vos agents.',
         ],
       ],
+      install: {
+        commands: [
+          '/plugin marketplace add robusta-build/rb-compound',
+          '/plugin install rbc@robusta-build',
+        ],
+        label: 'Installer RB Compound : deux commandes pour Claude Code',
+        copyLabel: 'Copier les deux commandes',
+        copied: 'Copié',
+      },
       codeLabel: 'voir le code sur GitHub',
       license:
         'Licence PolyForm Noncommercial 1.0.0 : gratuit pour un usage non commercial.',
@@ -2318,6 +2350,15 @@ const es: PageCopy = {
           ', mejores se vuelven tus agentes.',
         ],
       ],
+      install: {
+        commands: [
+          '/plugin marketplace add robusta-build/rb-compound',
+          '/plugin install rbc@robusta-build',
+        ],
+        label: 'Instalar RB Compound: dos comandos para Claude Code',
+        copyLabel: 'Copiar los dos comandos',
+        copied: 'Copiado',
+      },
       codeLabel: 'ver el código en GitHub',
       license:
         'Licencia PolyForm Noncommercial 1.0.0: gratis para uso no comercial.',

@@ -1,5 +1,6 @@
 import { workingHardMascotSrc } from '../design-system/assets.ts';
 import type { RbCompoundCopy } from '../seopyramids.config.ts';
+import { InstallConsole } from './InstallConsole.tsx';
 import { ConsoleLines, FlowText, HeroRuns, Runs, StepDisk } from './runs.tsx';
 
 interface RbcTopProps {
@@ -29,6 +30,7 @@ export function RbcTop({ copy }: RbcTopProps) {
                 </p>
               ))}
             </div>
+            <InstallConsole install={hero.install} />
             <div className="rb-actions">
               <a className="sk-btn" href={code.href}>
                 {hero.codeLabel}
