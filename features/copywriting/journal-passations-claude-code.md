@@ -25,6 +25,8 @@ Ce journal sert à répondre vite à une question : qu'est-ce qui a changé dans
 | 28 nov. 2026, 11:57 | `prompt-code-pmf-background-2026-11-28.md` | `1795867022-5419` | non cité | S'ajoute à celui du 23, sans le remplacer. Bande pmf : dans la partie 4 de `rb-compound.css`, une tuile prérendue `assets/pmf-dirt.webp` remplace les quatre bruits SVG. |
 | 29 nov. 2026, 08:56 | `prompt-code-micro-intro-2026-11-29.md` | `1795942573-896f` | non cité | S'ajoute à ceux du 23 et du 28. A : le bandeau « new here? » sur la home, classes `.rb-hello`, à porter. B : la façon dont il disparaît, qui attend une réponse de Nicolas (trois voies). C : le drapeau anglais, `.sk-lang--en` et `assets/flag-en.svg`, à porter. Relu à la version `1795950588-644c` le 29 à 11:20, quand Claude Code l'a demandé : aucun fichier cité n'avait changé ; le prompt signale en plus le bandeau de `HomeTop.dc.html`, la page des articles à ne pas porter, et le fil `ea7a7d49`. |
 
+| 8 déc. 2026 | aucun : portage direct par Claude Code, à la demande de Nicolas | `1796767329-8c53` | non cité | La console des deux commandes d'installation de RB Compound et son bouton copier, dans le hero de la page RB Compound : `RbcInstall.dc.html` (ses cinq états), `RbcTop.dc.html`, et trois blocs ajoutés à `rb-compound.css` (`.sk-console--copy`, `.sk-copy`, `.rb-hero-cmd`). Les textes du bouton et de la ligne de statut en fr et es vivent dans le code seulement. |
+
 Les prompts sont des fichiers remis à Nicolas dans la conversation de design. Ils ne sont pas dans ce projet.
 
 ## Changements venus du code
@@ -107,6 +109,8 @@ Douze premiers caractères du SHA-256 de chaque fichier sous `project/`. Les pla
 
 Au portage du 1er décembre, à la version `1796148123-4ae8`, seule la ligne `rb-compound.css` a été relevée : elle est à `a349bfce4066`, la feuille du dépôt (99 298 octets) ; les autres lignes sont celles de `1795950588-644c`.
 
+Au portage du 8 décembre, à la version `1796767329-8c53`, trois lignes ont été relevées : `rb-compound.css`, `RbcTop.dc.html` et `RbcInstall.dc.html`, nouvelle. `ArticleC.dc.html`, `ArticlesList.dc.html`, `rb-articles.css`, `RbCompound.dc.html` et `canvas.json` ont aussi changé à cette version ; ils gardent leur ancienne empreinte, faute d'avoir été relus.
+
 Depuis la passation du 29 novembre à 08:56 (version `1795942573-896f`), voici ce qui a changé :
 
 - `ArticlesList.dc.html`, nouveau à la version `1795950588-644c`, et `rb-articles.css`, qui a gagné la marque de la catégorie courante : c'était `19538fb96ba7`.
@@ -155,14 +159,15 @@ Entre la passation du 28 novembre à 11:57 (version `1795867022-5419`) et celle 
 | `RbDocs.dc.html` | `8e4148c4da47` |
 | `RbcEnd.dc.html` | `06951767a864` |
 | `RbcPmf.dc.html` | `061e33679a25` |
-| `RbcTop.dc.html` | `8103be97817d` |
+| `RbcInstall.dc.html` | `2e87cbe64b3e` |
+| `RbcTop.dc.html` | `b4cd6f593d86` |
 | `Rooftop.dc.html` | `8336cd270f8d` |
 | `SiteMap.dc.html` | `69c170a1f068` |
 | `Waitlist.dc.html` | `ff60fcfaa5ca` |
 | `WaitlistDone.dc.html` | `c4a4822ca66d` |
 | `WaitlistField.dc.html` | `bd512101a24c` |
 | `rb-articles.css` | `736ad009b31a` |
-| `rb-compound.css` | `a349bfce4066` |
+| `rb-compound.css` | `45ddf02a5ce2` |
 | `assets/flag-en.svg` | `366ef4a7e22c` |
 | `assets/flag-fr.svg` | `146e7f58d4c0` |
 | `assets/heart.svg` | `6e03c1901e08` |
