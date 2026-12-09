@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
-import { SkButton } from '../primitives/SkButton.js';
-import { SkInput } from '../primitives/SkInput.js';
+import { SkButton } from '../primitives/SkButton.tsx';
+import type { SkLinkComponent } from '../primitives/SkLink.tsx';
+import { SkInput } from '../primitives/SkInput.tsx';
 
 export interface CTAProps {
   /** Big section headline. */
@@ -15,26 +16,29 @@ export interface CTAProps {
   footnote?: string;
   /** Path/URL for the waving-mascot SVG. Empty hides the mascot. */
   mascotSrc?: string;
+  /** Renders the section's anchors, a router link for instance; a plain `<a>` when absent. */
+  linkComponent?: SkLinkComponent;
   className?: string;
   style?: CSSProperties;
 }
 
 /**
  * Closing call-to-action: waving-tux mascot + headline + email + button.
- * The headline shares `--t-display` with the hero's — one surface, one
+ * The headline shares `--t-display` with the hero's — one section, one
  * largest text.
  *
  * Server-component-safe; consumer should wrap the email field in a client
  * form when wiring submit behavior.
  */
 export function CTA({
-  title = 'ok, ready when you are.',
-  subtitle = "first call is 30 minutes, no slides. tell us what hurts. we'll tell you whether we're the right people to help.",
-  emailPlaceholder = 'your email',
-  ctaLabel = 'book a call →',
+  title,
+  subtitle,
+  emailPlaceholder,
+  ctaLabel,
   ctaHref = '#book',
-  footnote = 'no newsletter funnel. one human reads it. promise.',
+  footnote,
   mascotSrc = '',
+  linkComponent,
   className,
   style,
 }: CTAProps) {
@@ -45,7 +49,7 @@ export function CTA({
       {mascotSrc ? (
         <img className="sk-cta__mascot" src={mascotSrc} alt="" />
       ) : null}
-      <h2 className="sk-cta__title">{title}</h2>
+      {title ? <h2 className="sk-cta__title">{title}</h2> : null}
       {subtitle ? <p className="sk-cta__subtitle">{subtitle}</p> : null}
       <div className="sk-cta__form">
         {emailPlaceholder ? (
@@ -57,7 +61,11 @@ export function CTA({
           />
         ) : null}
         {ctaLabel ? (
-          <SkButton variant="primary" href={ctaHref}>
+          <SkButton
+            variant="primary"
+            href={ctaHref}
+            linkComponent={linkComponent}
+          >
             {ctaLabel}
           </SkButton>
         ) : null}

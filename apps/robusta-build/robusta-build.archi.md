@@ -1,6 +1,7 @@
 # Architecture: robusta-build
 
-**Last updated:** 2026-08-02
+**Last updated:** 2026-12-05
+**Kind:** app
 
 ## Parent
 
@@ -8,178 +9,136 @@
 
 ## Children
 
-_None._
+- [url-scheme](src/routing/url-scheme/url-scheme.archi.md)
+- [corpus-reader](src/content/corpus-reader/corpus-reader.archi.md)
 
 ## Overview
 
-`@robusta/robusta-build` is the version 2 site of robusta.build. It was created by `bootstrap-robusta-build` as a deployable shell — it built, it deployed, it rendered the design system and carried nothing to read — and it has grown three layers since: the v2 URL scheme on 2026-07-31, the migrated article corpus on 2026-08-01, and the page that renders one of those articles on 2026-08-02.
+`@robusta/robusta-build` est le site version 2 de robusta.build, sur TanStack Start et Vite 8, publié par Netlify. `vite build` prérend dans `dist/client` la landing page, la page de RB Compound, la page de confidentialité et la page de départ de la liste d'attente de chaque Locale, la page 404 et chaque URL de contenu que le corpus dérive, et Netlify publie ce dossier tel quel : aucune fonction, aucun code exécuté sur une requête servie, les règles v1 de `_redirects`, que la build écrit, puis les quatre règles de `netlify.toml`, toute adresse de `robusta-build.netlify.app` en 301 vers la même adresse sous `www.robusta.build`, puis `/en` et `/en/*` en 301 vers la même page sans préfixe, puis `/math/*` relayé en 200 vers le site de maths sur `machine.robusta.build`. Une page prérendue s'hydrate puis navigue côté client, et ses données arrivent en fichiers que cinq server functions statiques écrivent au prérendu : la Content source n'est lue qu'au build (BR-PYRAMID-7). Le site sert trois Locales (BR-ROBUSTA-1) : `en`, la Locale par défaut, sans préfixe (BR-PYRAMID-14), `fr` et `es` sous le leur. `/` est la Landing page de `en`, `/fr` et `/es` celles des deux autres, des planches du canvas Claude Design reproduites sur sa feuille de style copiée ; `/rb-compound`, `/fr/rb-compound` et `/es/rb-compound` sont la page de RB Compound de chaque Locale ; `/privacy` et `/leave`, sous le préfixe des autres Locales, sont sa page de confidentialité et sa page de départ ; chaque Published article s'affiche en page article ; chaque page de listing, accueil du blog ou roll de Category, liste au plus 12 articles de sa Locale, du plus récent au plus ancien. L'en-tête du site et le pied de page du design system encadrent chaque document, 404 comprise ; l'en-tête lie aussi le site de maths, `/math/`, en bouton secondaire, et mène à la même page dans chaque autre Locale, ou à défaut à sa landing page, et le pied de page lie l'accueil du blog et les Categories de la Locale quand elle publie un article. Chaque page se lit dans sa Locale, sur la page copy de cette Locale que fournit la Site configuration (BR-PYRAMID-8) ; la page 404 et l'état d'échec de navigation sont en anglais, texte constant. La build signale chaque Stale translation et ne la dépublie pas. La page de départ n'est jamais indexable. Chaque page indexable déclare d'elle-même un head complet, canonical, hreflang, aperçu de partage et données structurées, et figure dans `sitemap.xml`, que nomme `robots.txt`, avec le sitemap du site de maths, `/math/symetries/sitemap.xml`. Une page indexable porte `index, follow` sur la build de production que Netlify exécute, et sur elle seule ; toute autre page, et chaque page de toute autre build, porte `noindex, nofollow`. Chaque adresse v1 répond selon sa ligne de la correspondance v1 : 301 vers sa page, 410 quand elle est retirée, 404 quand elle n'a pas de destination sous `/learn`. La popup de la liste d'attente de Rooftop, ouverte depuis la Landing page, envoie l'adresse depuis le navigateur à l'app `@robusta/api` (`POST /waitlists/rooftop`), la page de départ la sienne (`POST /waitlists/rooftop/leave`) ; le site n'exécute rien de lui-même, et il ne porte aucun web service.
 
-What it is today: a statically generated site of 25 pages, addressing eleven articles under the URL scheme `@robusta/pyramids-routing` defines, reading them at build time through `@robusta/pyramids-content`, publishing the images they reference under an asset root of its own, and mapping the whole v1 address space onto its own for the day the domain switches. Each of those eleven articles renders as an article — cover, title, date, author, tags, body, and the way out to its category and to its other locale. The landing page carries one real section, the notes preview, fed by those articles.
+## Apps, modules, packages
 
-The article page is the site's first page copy, and the only one. The blog homes, the category pages, the roll pages and the locale landing still render a route placeholder, and the home page is a wiring demonstration `robusta-landing-page` deletes. The site is `robots: noindex` site-wide until that story lifts the flag, and the v1 redirects stay dormant until `retire-robusta-v1` switches them on.
-
-It supersedes `apps/robusta`, which the epic retires.
+- package `routes` — `src/routes/**`, `src/router.tsx` et l'arbre généré `src/routeTree.gen.ts` : la route racine, `/404`, puis sous `{-$locale}` la route de layout et dix fichiers, la landing page, la page de RB Compound, `privacy.tsx`, `leave.tsx` et six formes de contenu. La route de layout, `{-$locale}/route.tsx`, résout le segment de Locale optionnel par `localeOfSegment`, `en` quand il est absent, et écarte la correspondance quand il marque `en` ou ne nomme aucune Locale du site ; `params.stringify` rend `en` à un segment absent. Le loader de la route racine lit la Locale de l'adresse par `parseUrl`, la Locale par défaut pour une adresse hors du schéma, puis, en parallèle, les contreparties de la page par `getCounterparts` et la première page de chaque roll de cette Locale par `getLocaleRolls`. La route racine rend le document : `<html lang>` de cette Locale, `noindex`, les six feuilles de style dans l'ordre que fixe `src/routes/__root.tsx`, puis le préchargement, `FONT_PRELOADS`, de la seule face IBM Plex Sans normale, en `crossOrigin` anonyme, `Header` avant le contenu et `Footer` après, qui reçoit ces rolls, et aucun script sur la page 404. Son head est le head par défaut : `head` de la page copy et `robots` `noindex, nofollow`, que seule la page 404 garde sans surcharge. Les deux routes article chargent leur page par `getArticlePage` et rendent `ArticleView` sous `articleHead` de cette page ; `{-$locale}/index.tsx` charge les `NOTES_FEED_SIZE` notes les plus récentes de sa Locale par `getNotesFeed` et rend `LandingPage` sous `landingHead` ; `{-$locale}/rb-compound.tsx` rend `RbCompoundPage` sous `rbCompoundHead` ; `privacy.tsx` rend `PrivacyPage` sous `privacyHead`, `leave.tsx` `LeavePage` sous `leaveHead` ; les quatre routes de listing chargent leur page par `getRollPage` et rendent `ListingPage`, avec la `RollUrl` de leurs params, sous `listingHead` de cette `RollUrl` et de cette page. Ces trois heads passent par `pageHead`. `getRouter()` pose `NotFoundPage` et `NavigationFailure` par défaut.
+- package `page-data` — `getArticlePage`, `getNotesFeed`, `getCounterparts`, `getRollPage` et `getLocaleRolls`, cinq server functions dont le dernier middleware est `staticFunctionMiddleware`, seul chemin d'une route vers `content`. Exécutées au prérendu seulement, elles laissent un fichier par entrée distincte sous `dist/client/__tsr/staticServerFnCache`. `ArticlePage` porte aussi `url`, la canonical URL de l'article, `description`, le résumé en texte brut, `readingMinutes`, `coverAlt`, et `related`, deux `PostCardData` par `findRelated` ; `ArticlePage.versions` liste chaque autre version publiée de l'article ; `getCounterparts` applique `counterpartsOf` aux landing pages et aux URL de contenu. `getRollPage` rend un `RollPage` : les `PostCardData` d'une page de roll, `previousUrl` et `nextUrl` pris dans le jeu d'URL, `indexable` par `isIndexable` et `versions`, la même page dans chaque autre Locale par `versionsOf`, construite et indexable ; il lève au build sur une page que le jeu d'URL ne porte pas. `getLocaleRolls` rend la première page de chaque roll d'une Locale, accueil du blog d'abord, `[]` pour une Locale sans article publié. La date d'un article ou d'une note, et `writtenUpdated` quand l'article déclare `updated`, sont écrites dans sa Locale, au build.
+- package `article` — `ArticleView` rend un `ArticlePage` sans rien lire, chaque URL arrivant calculée, l'article sous le `lang` de sa Locale : la couverture, qui porte le chemin, la teinte de la Category, les mots-clés sans lien, le titre, le résumé et la ligne « Robusta Build · durée · date » ; le texte à partir de son premier paragraphe ; `Also in`, qui nomme chaque autre version marquée de son `lang` et `hreflang` ; `Keep reading.`, deux `PostCard` ; puis `WorkshopSection`. `articleHead` déclare la page à `pageHead` : son titre, son résumé en texte brut, indexable, ses versions, sa couverture, `articleData` et `breadcrumbData` de `articleTrail` ; `articleTrail` est l'accueil du blog, la Category quand l'article en revendique une, puis l'article sans lien. `ArticleProse` porte l'unique `dangerouslySetInnerHTML` du site, dans une colonne `.sk-article` du design system, comme la tête de l'article.
+- package `listing` — `ListingPage` rend un `RollPage` et sa `RollUrl` dans un `<main>` : une couverture sans image, qui porte le titre, le chapô et les étiquettes `all` puis les Categories de la Locale, la page courante marquée ; puis une `PostCard` par article, du plus récent au plus ancien ; puis un `nav` vers la page précédente et la suivante quand l'une existe, qui ne style qu'en tokens du design system. `listingHead` rend le `title` et la `description` d'une `RollUrl`, tirés du modèle `listing.head` de sa Locale et de sa sorte de page, remplis du libellé de la Category et, dès la page 2, de `pageSuffix`, et, avec son `RollPage`, le reste de sa déclaration à `pageHead` : `indexable` et `versions` de la page, `breadcrumbData` de `rollTrail`. `rollTrail` est vide sur l'accueil du blog ; sur un roll de Category, l'accueil du blog puis la Category, liée à sa page 1 dès la page 2.
+- package `landing` — `LandingPage`, un `<main>` des planches du canvas : `HomeTop`, le héros, son immeuble et les deux portes, Rooftop sous `ROOFTOP_ANCHOR` et RB Compound ; un filet ; `MasalaSection` sous `MASALA_ANCHOR` puis `NotesSection`, et en dernier `WorkshopSection` de `components`. Chaque texte vient de la page copy de la Locale, l'e-mail de `useContactEmail`. Le panneau stonks et la mascotte du témoignage restent eager ; la capture de Rooftop, la mascotte du flux et celle de l'atelier portent `loading="lazy"` et `decoding="async"`. `WaitlistPopup`, les deux écrans de la popup de Rooftop (`WAITLIST_ANCHOR`, ouverts par `:target`), envoie le formulaire par script au client du package `waitlist`, un champ leurre `website` hors de la page par `.rb-offscreen` ; `stateAfterSubmit` (`waitlist-state.ts`) renvoie `wrong-address` sans appel quand le navigateur refuse l'adresse, le lien de la note mène à `privacyUrl`, la page de confidentialité de la Locale. `NotesSection` rend une `PostCard` par post qu'il reçoit, absente sur un flux vide. `landingHead` déclare la landing page d'une Locale à `pageHead` : `landing.head` de sa page copy, indexable, les deux autres landing pages pour versions, `organizationData`.
+- package `rb-compound` — `RbCompoundPage`, un `<main>` des planches du canvas dans son ordre : `RbcTop`, un filet, `RbcBoss`, `RbcPmf`, `RbcEnd`, chaque texte de `rbCompound` dans la page copy de la Locale. La mascotte du flux des agents et celle de la bande pmf portent `loading="lazy"` et `decoding="async"` ; celle de la bande pmf est servie en `srcSet` 560 w et 720 w sous `sizes`. `rbCompoundUrl` est l'URL de la page dans une Locale, `rbCompoundHead` sa déclaration à `pageHead` : `rbCompound.head`, indexable, la page des deux autres Locales pour versions, sans donnée structurée.
+- package `privacy` — ce que le site dit des données qu'il garde et ce qu'un visiteur peut en faire : `PrivacyPage`, la page de confidentialité, dans un `article.sk-article`, avec son contact par `useContactEmail` et un lien vers la page de départ ; `LeavePage`, la page de départ, qui envoie l'adresse au client du package `waitlist` et porte l'état d'un `LeaveView` ; `LeaveView`, ses cinq états `LeaveState` (`idle`, `sending`, `wrong-address`, `failed`, `left`), le bouton `disabled` pendant l'envoi ; `stateAfterLeave` (`leave-state.ts`), `wrong-address` sans appel quand le navigateur refuse l'adresse ; `privacyUrl` et `leaveUrl`, les chemins des deux pages par `buildUrl` ; `privacyHead`, indexable, les deux autres Locales pour versions, et `leaveHead`, `indexable: false`, à `pageHead`. Les textes viennent des blocs `privacy` et `leave` de la page copy de la Locale.
+- package `waitlist` — le client du site pour l'API de la liste d'attente : `createWaitlistClient`, `waitlistClient`, les types `WaitlistClient`, `WaitlistClientOptions`, `WaitlistResult` (`joined`, `wrong-address`, `failed`) et `LeaveResult` (`left`, `wrong-address`, `failed`). `join(email, website)` envoie `POST {origine}/waitlists/rooftop` en JSON, CORS sans credentials, délai de 10 s : 200 donne `joined`, 422 `wrong-address`, tout autre statut, erreur réseau ou délai `failed`. `leave(email)` envoie `POST {origine}/waitlists/rooftop/leave` de même : 200 donne `left`, 422 `wrong-address`, le reste `failed`. `API_ORIGIN` vient de `ROBUSTA_API_ORIGIN`, écrit en littéral à la build, `https://api.robusta.build` quand il est vide. Il n'importe rien du site.
+- package `chrome` — `Header` et `Footer`, que la route racine rend sur chaque document, dans la page copy de la Locale de la page. `Header` est l'`rb-nav` du canvas : le wordmark vers la landing page de cette Locale, les liens vers la page de RB Compound, la porte Rooftop et Masala Parser de la landing page, l'accueil du blog quand la Locale en a un, un drapeau par autre Locale, nommé par son `localeName` et marqué de son `lang` et `hreflang`, vers la contrepartie de la page ou, à défaut, la landing page de cette Locale ; sur une page d'article, seulement les Locales où l'article existe, vers lui. `articles` porte `is-here` sur les pages d'article, de liste et de catégorie. Puis l'appel au contact. `Footer` est le `SiteFooter` du design system, tagline et copyright, sans ligne de version, avec une colonne quand la Locale publie un article : l'accueil du blog, puis chaque Category de ses rolls, par ordre alphabétique de libellé selon la collation de la Locale.
+- package `components` — `SiteLink`, seul endroit où une URL de `buildUrl` devient un lien du router, et le `linkComponent` que le site passe aux sections du design system ; une URL `https:` ou `mailto:` y reste une ancre simple. `PostCard`, la carte d'un article, la même sur chaque page, qui lit la teinte de sa Category ; `WorkshopSection`, la carte des workshops de la home. `NotFoundPage`, en anglais quelle que soit l'adresse, son lien de retour vers `/` ; `useContactEmail`, `revealContactEmail` et `EMAIL_REVEAL_DELAY_MS`, l'adresse de contact que le prérendu et le premier rendu du navigateur montrent sous son leurre, `decoyEmail`, et que le navigateur remplace par la vraie après cinq secondes. `NavigationFailure`, qui recharge une fois l'adresse d'une navigation client échouée, puis rend l'état d'erreur, `FailedNavigationPage`, en anglais lui aussi.
+- package `content` — la déclaration du corpus, `corpus.ts` : racine `content/articles`, Locale lue dans le frontmatter, Asset root `public/article-images` servi sous `/article-images`. Ses accès : `getArticleIndex`, seul endroit où une violation du corpus devient fatale, `getTranslationNotices`, `getArticleBody`, `getAssetUrl`, `getExcerptText`, `getCorpusAdvice`, `findArticle` et `findRelated`, dont la règle est `relatedAmong` : même Locale, même Category ou un tag partagé, même Category d'abord, puis plus de tags partagés, puis le plus récent. L'import protection du build l'interdit côté client.
+- package `corpus-reader` dans `content` — le contrat de lecture d'un corpus markdown : un `CorpusSpec` lu en index d'articles, corps HTML, assets publiés et notices de traduction ; `updated`, optionnel, se lit et se vérifie comme `date`. Il ne porte aucune valeur du site et n'importe rien hors de son répertoire.
+- package `routing` — `scheme.ts` : `urlScheme`, dont `products` : `rb-compound`, `LOCALES`, le type `Locale`, `ROLL_SIZE`, `NOTES_FEED_SIZE` et `SITE_ORIGIN`, seul endroit où `articles`, les trois Locales, les pages du site (`sitePages` : `leave`, `privacy`) et l'origine des canonical URL sont écrits ; `contentUrls`, la dérivation unique des URL de contenu, qui lève sur une violation du schéma ; `counterpartsOf`, la même page dans chaque autre Locale qui l'a, sans repli, page de produit et page du site comprises ; `versionsOf`, la même chose, sauf qu'une page n d'un roll a pour version la page n du même roll ; `articlesListedBy`, les articles que liste une page, les `NOTES_FEED_SIZE` plus récents de sa Locale pour une landing page, sa tranche pour une page de roll ; `v1UrlMap`, la correspondance v1, écrite dans `v1-url-map.generated.json` et servie par `scripts/emit-redirects.mjs` : ses adresses v1 suivent `V1_LOCALES`, les Locales de v1 figées, `en` sans marqueur, et ses destinations `urlScheme`. `content-urls.ts`, `counterparts.ts` et `v1-url-map.ts` lisent l'index d'articles : seuls `page-data`, les specs et les scripts les importent ; `listed-articles.ts` n'en prend que le type, et `seo` l'importe aussi.
+- package `url-scheme` dans `routing` — le schéma d'URL v2 en fonctions pures : les discriminants `c`, `p` et `t`, `buildUrl`, `parseUrl`, `localeOfSegment`, `landingPages`, `productPages`, `sitePages`, `urlSet` et `validateArticles`. Une page du site, `site-page`, est le segment que `UrlScheme.sitePages` nomme sous la racine de chaque Locale. Il ne porte aucune valeur du site et n'importe rien hors de son répertoire.
+- package `seo` — ce qu'une page déclare d'elle-même à un moteur de recherche. `pageHead`, seul producteur des balises SEO d'un head, rend une `PageDeclaration` en `RouteHead` : titre et description toujours ; sur une déclaration indexable, `robots` par `robotsOf`, l'aperçu `og:*`, `og:image` seulement quand la page a une image propre, le canonical, puis, quand la page a une autre version, un `alternate` hreflang par version, elle comprise, dans l'ordre de `LOCALES`, et le x-default vers sa version `en` quand elle en a une ; enfin ses données structurées en JSON-LD. `isIndexable` : une landing page, une page de produit, la page de confidentialité et une page article, une page de roll quand `articlesListedBy` n'est pas vide, jamais une page de tag. `INDEXING_OPEN`, l'interrupteur de go-live, vrai seulement quand `process.env.NETLIFY` vaut `true` et `process.env.CONTEXT` `production`, figé au build : faux, `robotsOf` rend `noindex, nofollow` sur toute page ; `src/seo` est le seul lecteur de ces deux variables dans `src`. `articleData`, `breadcrumbData` et `organizationData`, les blocs schema.org BlogPosting, BreadcrumbList et Organization ; `absoluteUrl`, `SITE_ORIGIN` devant un chemin ; `sitemapEntries`, `sitemapXml` et `robotsTxt`, le sitemap des pages indexables, daté par leurs articles, et `robots.txt`. Il n'importe ni React ni la Site configuration ; les scripts le chargent depuis `src`.
+- package `design-system` — `wordmarkSrc` et les URL, publiées par Vite, des mascottes du design system et des deux captures de Rooftop : `presentationMascotSrc`, `stonksBillboardSrc`, `testimonialMascotSrc`, `ctaMascotSrc`, `workingHardMascotSrc`, `pmfMascotSrc`, `pmfMascotSrcSet` (le 560 px puis le 720 px de la mascotte pmf) et `rooftopShotSrcs`.
+- package `styles` — `fonts.css`, les trois polices auto-hébergées depuis Fontsource, et `globals.css`, l'entrée Tailwind 4 et le pont de tokens : les noms qu'attend shadcn, `--destructive` sur `--brand-error` compris, tous des alias de tokens du design system (BR-PYRAMID-6) ; `rb-compound.css`, la feuille du canvas copiée telle quelle, à l'empreinte `a349bfce4066`, puis `rb-tech.css`, les règles techniques propres au site, chargée en dernier (`.rb-offscreen`, la mise hors page par position du champ leurre) ; son dossier `assets/`, dont `pmf-dirt.webp`, la tuile de la bande pmf.
+- package `scripts` — les étapes Node du build : `check-source.mjs` sur le source de `src`, puis huit scripts qui chargent les modules `.ts` de `routing`, `content` et `seo` depuis `src` par le type stripping de Node : `check-translations.mjs`, `emit-v1-map.mjs`, `copy-article-images.mjs`, `prerender-pages.mjs`, la liste de prérendu que lit `vite.config.ts`, landing pages, pages de produit puis pages du site, puis, après `vite build`, `check-route-table.mjs`, `emit-site-files.mjs`, qui écrit `sitemap.xml` et `robots.txt` dans `dist/client` par `seo`, et `deploy-commit.txt` quand `COMMIT_REF` est défini, `emit-redirects.mjs`, qui écrit `_redirects` dans `dist/client` depuis `v1UrlMap`, une règle par ligne servie, et échoue sans rien écrire sur une destination qui n'est pas une page construite, et `check-seo.mjs`, l'audit SEO des pages écrites, dont `EXPECTED_PAGES`, la liste des liens tolérés vers une page pas encore construite, est vide ; `measure-performance.mjs`, la commande `measure`, qui construit la révision de référence dans un worktree temporaire, sert les deux builds en local avec gzip et mesure `/rb-compound` de chaque Locale, Lighthouse mobile, trace de défilement jusqu'à la bande pmf et poids, puis `performance-report.mjs`, ses figures, ses verdicts et son rapport, purs, sans Chrome, réseau ni disque, et `performance-budgets.json` à la racine de l'app, tous ses seuils, qu'elle lit sans l'écrire ; `netlify-build-define.mjs`, le `define` de `vite.config.ts`, qui écrit `NETLIFY`, `CONTEXT` et `ROBUSTA_API_ORIGIN` en littéraux dans chaque bundle, client et serveur ; hors du build, `netlify-ignore.mjs`, la règle d'ignore d'une build Netlify qui ne lit que git, le commit publié en production et les manifestes, sans dépendance installée.
+- package `test-support` — les helpers des specs du site : `markup.ts`, des requêtes sur le balisage d'un rendu serveur, dont `readableTexts`, ce qu'un lecteur reçoit, text nodes puis `alt`, `placeholder`, `aria-label` et `title` non vides ; `corpus-fixture.ts`, un corpus écrit dans un répertoire temporaire ; `designSystemClassNames`, les noms de classe que définissent les feuilles de style du design system ; `renderInRouter`, le rendu d'un élément dans un router. Seuls les specs l'importent.
+- `src/seopyramids.config.ts` — la Site configuration ; ses trois Locales, son `domain`, `SITE_ORIGIN`, et les quatre valeurs de sa section de contenu viennent de `routing`. Elle porte `contact`, l'e-mail et le profil LinkedIn vers lesquels mène chaque appel au contact, et `pageCopy`, un bloc par Locale, en texte brut et dans sa Locale : `localeName`, le `head` de la page 404 et de l'état d'échec de navigation, la landing page et ses deux schémas, l'en-tête, le pied de page, la couverture et la fin d'article avec leurs libellés (`Also in`, `Keep reading.`, `// More on …`, `// More articles`, `min read`, le préfixe de la date de mise à jour), `listing`, soit le titre du blog, les modèles de head, la pagination et la colonne du pied de page des pages de listing, et `categoryLabels`. `getPageCopy` et `getCategoryLabel` sont ses seuls chemins de lecture ; le second lève en nommant la Category et la Locale quand la page copy de cette Locale n'a pas de libellé, ce qui fait échouer le prérendu.
 
 ## Diagram
 
 ```
-┌──────────────────────────── apps/robusta-build ─────────────────────────────┐
-│                                                                             │
-│  content/articles/**.md ── 11 articles · 2 locales · 6 categories           │
-│      + **/images/*      ── the 44 files they reference                      │
-│         │                                                                   │
-│         │  src/content/corpus.ts ── CorpusSpec: root · localeFrom · assets  │
-│         ▼                                                                   │
-│  src/content/article-index.ts ── readCorpus, and the one place a corpus     │
-│         │                        violation fails the build                  │
-│         ▼                                                                   │
-│  src/routing/content-urls.ts ── validateArticles + urlSet                   │
-│         │                       the single derivation: 21 content URLs      │
-│         ├──────────────────────────────┬────────────────────────────────┐   │
-│         ▼                              ▼                                ▼   │
-│  src/app/** ── 14 route files    src/routing/v1-url-map.ts     src/landing/ │
-│  generateStaticParams, all       → v1-url-map.generated.json   NotesSection │
-│  force-static, dynamicParams     82 rows: 66 permanent,        → notes-feed │
-│  false                           6 gone, 10 none                            │
-│         │                              │                                    │
-│         │                              ├──► redirects() in next.config.ts   │
-│         │                              └──► src/app/learn/[...path] → 410   │
-│         │                                                                   │
-│         ├──► 4 article routes ──► src/article/ArticleView                   │
-│         │      findArticle · findTranslation · getArticleBody · getAssetUrl │
-│         │      └─ ArticleProse ── the site's one dangerouslySetInnerHTML    │
-│         ▼                                                                   │
-│  src/middleware.ts ── lowercases a path carrying an uppercase letter,       │
-│                       excluding /learn, /_next and /article-images          │
-│                                                                             │
-│  src/app/layout.tsx ─── next/font/google ──► --font-ibm-plex-sans           │
-│         │                (3 faces, self-hosted)  --font-ibm-plex-mono       │
-│         │                                        --font-caveat              │
-│         │  CSS load order is a contract:                                    │
-│         │    1. ./globals.css        (tailwind 4 + token bridge)            │
-│         │    2. …/colors_and_type.css (tokens, unlayered)                   │
-│         │    3. …/sketch.css          (.sk-* primitives)                    │
-│         ▼                                                                   │
-│  src/app/page.tsx ── placeholder + <NotesSection />                         │
-│         │                                                                   │
-│         └──► src/design-system/assets.ts ── the asset URL seam              │
-│                     │                                                       │
-└─────────────────────┼───────────────────────────────────────────────────────┘
-                      ▼
-        @robusta/pyramids-design-system   @robusta/pyramids-routing
-          ./colors_and_type.css             l · c · p · t · buildUrl
-          ./sketch.css · ./assets/*         parseUrl · urlSet
-          components                      @robusta/pyramids-content
-                                            readCorpus · copyCorpusAssets
+  Arrow = depends on. Packages of app `@robusta/robusta-build`. No loop.
+  A nested package follows its parent, in parentheses.
+
+                                routes
+     ┌──────────┬──────────┬────────┴─┬──────────┬───────────┐
+     ↓          ↓          ↓          ↓          ↓           ↓
+  article    listing    landing    chrome    components  page-data
+     │          │          │          │          ↑        │      │
+     └──────────┴──────────┴──────────┴──────────┘        │      │
+                                                          ↓      │
+                                                         seo     │
+                                                          │      │
+                                                          ↓      │
+                                          routing (url-scheme)   │
+                                             │                   │
+                                             ↓                   ↓
+                                           content (corpus-reader)
+
+  Not drawn: package `rb-compound`, beside `landing`: `routes`, `landing`
+  and `chrome` → `rb-compound`; `rb-compound` → `seo`, `routing`,
+  `design-system` and the site config; `chrome` → `landing`, anchors only;
+  `article`, `listing`, `landing` and `chrome` → `components`.
+  Omitted: `landing` → `waitlist`, `privacy`; `privacy` → `waitlist`, `components`,
+  `seo`, `routing`, the site config; `routes` → `privacy`; `article`, `listing` and `landing` → `seo`; `components` →
+  `seo`, a type only; `page-data` → `routing`; `seo` → `content`, a type
+  only; `routes`, `listing`, `landing`, `chrome` and `components` →
+  `routing`; `landing` and `chrome` → `design-system`; `article` and
+  `listing` → `page-data`, a type only; `routes` → `styles`; `routes`,
+  `article`, `listing`, `landing` and `chrome` → the site config, which →
+  `routing` and `design-system`. `scripts`, outside src/, loads `routing`,
+  `content` and `seo` from their .ts sources. Other zoom: every package
+  rendering a section → module `@robusta/pyramids-design-system`.
 ```
 
-## Key Components
-
-- `src/seopyramids.config.ts` — the per-site source of truth: domain, site name and title, mission, logo, default and other locales, and `blogConfig`. The content section's four values are read from `src/routing/scheme.ts`, so the route table and the site configuration cannot state different ones.
-- `src/routing/scheme.ts` — the site's one `UrlScheme` instance and `ROLL_SIZE`, the constant 12. `articles` is written here and nowhere else; a leaf module, because `next.config.ts` and the build scripts reach it without touching the site configuration and its bundler-only wordmark import.
-- `src/routing/content-urls.ts` — the single derivation every route pregenerates from: `validateArticles` then `urlSet` over the article index, split by page kind and by locale scope. A corpus breaking the scheme fails the build here, naming the file.
-- `src/routing/v1-url-map.ts` and `v1-url-map.generated.json` — the v1 address space mapped onto this one as a rule per class of v1 URL applied to the index. The generated file is committed so the mapping is reviewable in a diff: 82 rows, 66 permanent, 6 gone, 10 none.
-- `src/content/corpus.ts` — where this site's articles live and where the files they reference are published, declared as data: root `content/articles`, locale from the frontmatter, asset root `public/article-images` served under `/article-images`. A leaf module for the same reason `scheme.ts` is one.
-- `src/content/article-index.ts` — the seam the route table imports: `getArticleIndex` over `readCorpus`, and the one place a corpus violation becomes fatal. Called from `generateStaticParams`, from page bodies at build time and from `scripts/emit-redirects.mjs`, and from nothing else (BR-PYRAMID-7). It also holds the two other seams into the base — `getArticleBody(entry)` and `getAssetUrl(entry, reference)` — so no component imports `corpus.ts`, which would make it a second entry point into the corpus declaration.
-- `src/content/article-lookup.ts` — how a route param becomes the article it renders: `findArticle(locale, slug)`, which throws naming both when the index carries no such article, and `findTranslation(entry)`, which returns the published article of another locale sharing the entry's translation identifier, or `undefined`. Lookup ignores the category param: `validateArticles` refuses two articles sharing a slug within a locale, so it identifies nothing the slug does not.
-- `src/app/**` — fourteen route files, seven for the default locale and seven mirroring them under `l/[locale]`, every one `dynamic = 'force-static'` with `dynamicParams = false`. Plus `src/app/learn/[...path]/route.ts`, the 410 handler of the retired v1 namespace, which reads nothing.
-- `src/components/RoutePlaceholder.tsx` — what the nine routes still without copy render until the stories that own it arrive: the two blog homes, the category pages, the roll pages and the locale landing. The four article routes left it on 2026-08-02, and `/` has a placeholder of its own.
-- `src/article/ArticleView.tsx` — the single place the four article routes converge, an async server component. It reads the entry, the body, the cover URL and the translation, and renders them in one `<article>` whose `lang` states the article's own locale. Everything the four route files used to differ on is a param shape.
-- `src/article/ArticleProse.tsx` and `ArticleProse.module.css` — the one boundary where a body reaches the DOM, through the site's only `dangerouslySetInnerHTML`, and the typography that goes with it: descendant selectors under one container class, addressing elements by name, every value a design-system custom property.
-- `src/middleware.ts` — the only middleware the site carries: case normalisation, the one non-canonical family Next does not answer for free.
-- `src/landing/NotesSection.tsx` and `src/landing/notes-feed.ts` — the design system's `NotesPreview` fed by the four newest published articles of the locale, with every string it renders supplied by the site (BR-PYRAMID-8). It sits outside `src/content` because `tsconfig.routing.json` compiles that directory whole and nothing it compiles may reach the design system.
-- `src/app/layout.tsx` — loads the three stylesheets in their contractual order, self-hosts the three brand faces through `next/font/google`, and declares `robots: { index: false, follow: false }` at the root.
-- `src/app/globals.css` — the Tailwind 4 entry plus the token bridge: shadcn's expected names aliased onto design-system tokens, every entry an alias and none a literal.
-- `src/design-system/assets.ts` — the single seam that normalises what the bundler returns for an imported asset. Next hands back a `StaticImageData`, other pipelines hand back a string.
-- `src/app/page.tsx` — the wiring placeholder `robusta-landing-page` deletes, carrying one real section: `<NotesSection />`, which survives the page being rebuilt around it.
-- `scripts/` — three build scripts: `emit-redirects.mjs` writes the generated JSON `next.config.ts` reads, `copy-article-images.mjs` mirrors the referenced images into the asset root, and `check-route-table.mjs` compares the prerender manifest with the derivation after `next build`.
-
-## Data Flow — from the corpus to the built site
+## Boundaries
 
 ```
-yarn build  (apps/robusta-build)
-   │
-   ├─ emit:redirects ── tsc -p tsconfig.routing.json → .routing-dist/
-   │                    then emit-redirects.mjs → v1-url-map.generated.json
-   │                    the earliest failure: a corpus violation stops here
-   │
-   ├─ copy:assets ───── copyCorpusAssets → public/article-images/**
-   │                    44 files, the directory removed and rewritten in full
-   │
-   ├─ next build ────── generateStaticParams ← content-urls.ts ← the index
-   │                    redirects() ← the generated JSON
-   │                    25 static pages, 23 HTML files
-   │
-   └─ check-route-table.mjs ── prerender manifest ≡ the 21 content URLs
+  Arrow = from client code to the API it uses.
+
+    browsers, crawlers          root scripts, Netlify build
+            │                                │
+            │ HTTP                           │ CLI
+            ↓                                ↓
+  ┌─────────────── app `@robusta/robusta-build` ───────────────┐
+  │ HTTP: the files of dist/client, no code run on a request   │
+  │       pages, sitemap.xml, robots.txt                       │
+  │ CLI:  build · dev · check:translations · test · lint       │
+  │       test:e2e                                             │
+  │       measure                                              │
+  │       netlify-ignore, before install                       │
+  └────────────────────────────────────────────────────────────┘
 ```
 
-The 23 HTML files are the 21 content URLs — 2 blog homes, 8 category pages, 11 articles — plus the landing page and `/_not-found`. No roll page is produced in either locale: 8 English articles and 3 French against a roll size of 12.
+### HTTP API of app `@robusta/robusta-build`
 
-## Data Flow — a rendered page
+Client code : navigateurs et crawlers. Netlify sert les fichiers de `apps/robusta-build/dist/client` et n'exécute rien.
 
-```
-seopyramids.config.ts ──► layout metadata (title, description, robots)
-                     │
-next/font (3 faces) ──┼──► --font-* custom properties on <html>
-                     │              │
-design system CSS ───┴──────────────┴──► :root tokens resolve
-                                              │
-article index (build time only) ──────────────┤
-                                              ▼
-                                    server components render
-                                              │
-                                              ▼
-                                   static generation (25 pages)
-```
+- `GET /`, `/fr` et `/es` — 200, `index.html`, `fr.html` et `es.html`, la Landing page de la Locale, sous son propre `<title>` et sa propre description, sans `<form>` ni `<input>`
+- `GET /rb-compound`, `/fr/rb-compound` et `/es/rb-compound` — 200, `rb-compound.html`, `fr/rb-compound.html` et `es/rb-compound.html`, la page de RB Compound de la Locale, indexable, sous le `<title>` et la description de `rbCompound.head`
+- `GET /privacy`, `/fr/privacy` et `/es/privacy` — 200, `privacy.html`, `fr/privacy.html` et `es/privacy.html`, la page de confidentialité de la Locale, indexable, sous le `<title>` et la description de `privacy.head`, ses deux autres Locales en `alternate`
+- `GET /leave`, `/fr/leave` et `/es/leave` — 200, `leave.html`, `fr/leave.html` et `es/leave.html`, la page de départ de la liste d'attente, `noindex, nofollow` sur toute build, absente du sitemap, sous le `<title>` et la description de `leave.head`
+- `GET https://robusta-build.netlify.app/{chemin}` — 301, `Location: https://www.robusta.build/{chemin}`, par la première règle `[[redirects]]` de `netlify.toml`, forcée ; `www.robusta.build`, les déploiements de branche et les deploy previews répondent sous leur propre hôte
+- `GET /en` — 301, `Location: /` ; `GET /en/` et `/en/{reste}` — 301, `Location: /{reste}`, par les deux règles `[[redirects]]` suivantes de `netlify.toml`, sans `force` : aucun fichier n'existe sous `en`. Une cible que le site ne construit pas répond ensuite 404
+- `GET /math` et `/math/{reste}` — la réponse de `https://machine.robusta.build/math/{reste}`, relayée en 200 par la dernière règle `[[redirects]]` de `netlify.toml`, forcée : le site de maths (dépôt `nicolas-zozol/symetries`), servi par le Caddy de la machine Robusta ; l'adresse reste sous `www.robusta.build`
+- `GET` chaque URL de `urlSet` — 200, le `<path>.html` prérendu, sous `/articles` pour `en` et `/fr/articles` pour `fr` : une Locale autre que `en` n'a de section de contenu que si elle publie un article, et `/es/articles` n'est pas construite ; une page de listing porte le `<title>` et la description de `listingHead`, et `/p/{n}` n'existe que de la page 2 à la dernière
+- chaque page indexable, landing page, page de RB Compound, page de confidentialité, page article ou page de roll qui liste un article — son head porte, dans cet ordre, `<title>`, `description`, `robots`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:image` quand la page a une image propre, `<link rel="canonical">` absolu sur `SITE_ORIGIN`, quand la page a une autre version, un `<link rel="alternate" hreflang>` par version, elle comprise, dans l'ordre `en`, `fr`, `es`, puis le x-default vers la version `en` quand elle existe, puis ses données structurées en `application/ld+json` : `Organization` sur une landing page, `BlogPosting` et `BreadcrumbList` sur un article, `BreadcrumbList` sur un roll de Category, aucune sur la page de RB Compound et la page de confidentialité. Une page non indexable n'en porte que le `<title>` et la description
+- `GET /sitemap.xml` — 200, un `<urlset>` du protocole sitemap 0.9, une `<url>` par page indexable, landing pages, pages de produit, pages du site puis URL de contenu, `<loc>` absolu, `<lastmod>` la date la plus récente des articles que la page est ou liste, absent sur une page qui n'en liste aucun
+- `GET /robots.txt` — 200, `User-agent: *`, `Allow: /`, puis une ligne `Sitemap:` vers `/sitemap.xml` et une vers `/math/symetries/sitemap.xml`, le même sur chaque build
+- chaque page servie — `robots` `index, follow` sur une page indexable de la build de production Netlify, `noindex, nofollow` sur toute autre page et sur toute autre build, `<html lang>` de la Locale de son préfixe, `<header class="sk-site-header">` avant le contenu et `<footer class="sk-site-footer">` après, dont la colonne de liens est celle de sa Locale, aucune sous `/es`, celle de `en` sur `404.html`
+- `GET /__tsr/staticServerFnCache/{sha1}.json` — 200, les données d'une page article, d'un flux de notes, des contreparties d'une page, d'une page de roll ou des rolls d'une Locale, qu'une page hydratée récupère en navigation côté client
+- `GET /assets/{fichier haché}` — 200, scripts, feuilles de style, polices, wordmark, mascottes
+- `GET /article-images/{path}` — 200, le fichier ; le chemin est sensible à la casse
+- `GET` une URL de page avec un slash final, `/fr/` compris — 301 de l'hébergeur vers la forme canonique
+- `GET` une URL portant une majuscule — 301 de l'hébergeur vers sa forme en minuscules quand ce fichier existe, 404 sinon
+- `GET` un chemin canonique suivi de `.html` — 200, le même document
+- `GET` une adresse v1 que porte une ligne de `v1UrlMap`, dans la casse que v1 publiait — par une règle de `dist/client/_redirects`, que Netlify lit avant celles de `netlify.toml`, aucune forcée : une ligne permanente en 301 vers sa page, query string gardée, en deux 301 depuis `robusta-build.netlify.app` ; une ligne Gone en 410 avec le corps de `404.html`, dont la dernière règle, `/learn/*`, pour tout chemin `/learn` qu'aucune ligne ne revendique ; une ligne sans destination sous `/learn`, page de roll ou dossier d'images v1, en 404 avec le corps de `404.html`
+- tout autre `GET` : page un explicite, `/l/…`, Locale non déclarée, page absente dans sa Locale (`/articles/c/theory`), adresse v1 hors de `/learn` sans règle (`/portfolio`) — 404, `404.html`, en anglais quelle que soit l'adresse, `lang="en"`, entre l'en-tête et le pied de page, sans script client : ses liens rechargent la page
 
-No client boundary: no design-system component carries `'use client'`, so the whole page stays a server component and prerenders — the notes section included, which is why reading the index costs no request (BR-PYRAMID-7).
+### CLI API of app `@robusta/robusta-build`
 
-## The article page
+Client code : `yarn build:robusta` et `yarn dev:robusta` à la racine, et le build Netlify par `netlify.toml`, dont la clé `[build] ignore` appelle `netlify-ignore`.
 
-The four article routes — `/articles/{slug}`, `/articles/c/{category}/{slug}` and their two `l/{locale}` mirrors — hold their param shape, their `generateStaticParams` and their static flags, and render one shared view. Two of them build nothing today: every article of the corpus claims a category, so `/articles/{slug}` and its locale mirror pregenerate an empty list. They stay in the table because an article claiming no category is legal and would land there without a route change.
-
-```
-route params ──► ArticleView(locale, slug)
-                      │
-                      ├─ findArticle ─────► the index entry
-                      ├─ getArticleBody ──► readArticleBody ──► html, references resolved
-                      ├─ getAssetUrl ─────► the cover, under /article-images
-                      └─ findTranslation ─► the other locale, or nothing
-                                 │
-                                 ▼
-                  <article lang> cover · h1 · date · author · tags
-                                 ArticleProse(html)
-                                 category link · other-locale link
-```
-
-- The body arrives already servable. `readArticleBody` resolves its image references inside the base, so no module under `src/article` reaches the corpus declaration or the resolver.
-- The cover is resolved rather than imported. It is a URL computed at build time from a file under `public/article-images`, with no intrinsic dimensions to read, which is why it renders through `next/image` with `fill` and an explicit `sizes` inside a container of fixed aspect ratio. Its `alt` is empty: the corpus declares none, and repeating the title beside the `h1` announces the same words twice.
-- Both ways out are `next/link` over `buildUrl`. An article claiming no category renders no category link, and an article with no published pair renders no other-locale link rather than a dead one.
-- The page is held to a measure — `--measure`, the design system's line-length token — and declares no value of its own (BR-PYRAMID-6). Every string it renders that is not the article's own content is the site's (BR-PYRAMID-8).
-- What it deliberately leaves free: the end of the article, where seo-excellence puts related articles, and the search-engine metadata — canonical, hreflang, structured data — which belongs to the same story.
+- `build` — `check:types`, soit `tsc -p tsconfig.json --noEmit`, `check:source`, `check:translations`, `emit:v1-map`, `copy:assets`, `vite build` avec le prérendu, puis `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs` et `scripts/check-seo.mjs`. Exit 1 sur une erreur de type, une directive `'use client'` ou `'use server'`, un import local de code qui ne nomme pas le `.ts` ou le `.tsx` qu'il importe, arbre de routes généré compris, une violation du corpus ou du schéma, la route de layout ou un des sept fichiers de route de la landing page et du contenu sous `{-$locale}` manquant, une Category sans libellé dans la page copy d'une Locale, une violation d'import protection, une destination permanente de `v1UrlMap` qui n'est pas une page construite, une source v1 sans forme Netlify ou `404.html` absent, sans écrire `_redirects`, une page prérendue hors 2xx ou écrite autour d'un rendu qui a levé, une différence entre les pages écrites, `index.html` lu comme `/`, et les landing pages plus la dérivation, ou un nombre de fichiers de données autre qu'un par article, un par flux de notes demandé, un par page portant une `PageUrl`, page du site comprise, un par page de listing et un par landing page pour les rolls du pied de page ; exit 1 aussi, une ligne `{url}: {défaut}` par défaut, sur une page écrite dont le titre ou la description manque ou se répète dans sa Locale, dont le canonical manque au sitemap ou nomme une autre page, dont un lien interne ne mène à aucune page ni fichier construit, dont un `alternate` mène à une page non construite ou ne reçoit pas de lien retour, qui n'a pas exactement un `h1`, dont le `robots` diffère de `robotsOf`, ou qui contient un octet NUL brut, et sur une entrée du sitemap qu'aucune page ne déclare canonique. Sa ligne `redirects: …` compte les règles de `_redirects` par statut. Sa ligne `seo: …` finit par `indexing open` quand `NETLIFY` vaut `true` et `CONTEXT` `production`, `indexing closed` sinon.
+- `dev` — `emit:v1-map`, `copy:assets`, puis `vite dev` ; les server functions s'y exécutent à chaque appel et lisent le corpus. Ni `netlify.toml` ni `_redirects` ne s'y appliquent : `/en…` et les adresses v1 y répondent par la page 404.
+- `check:translations` — stdout : une ligne par notice de traduction, `stale-translation`, `untracked-pair` ou `missing-original`, avec l'empreinte à recopier, puis leur décompte, `translations: no notice` sans notice. Exit 0, notices ou pas ; exit 1 sur une violation du corpus.
+- `test` — `vitest run`, sur les specs de `src` et de `scripts`. Exit 1, entre autres, quand une landing page ou une page de listing, en-tête et pied de page compris, porte un texte lisible que le site ne fournit pas, ou une phrase du prototype du design system.
+- `lint` — eslint sur `src`, qu'aucun build n'exécute.
+- `test:e2e` — `emit:v1-map`, `copy:assets`, `vite build` avec `ROBUSTA_API_ORIGIN=http://localhost:8787`, puis `playwright test` (`playwright.config.ts`, `e2e/`) : le site construit servi sur 4173 par `e2e/static-server.mjs`, l'app `@robusta/api` sur 8787 et son Postgres, celui de `apps/api/docker-compose.yml`. Aucun build ne l'exécute.
+- `measure` — `node scripts/measure-performance.mjs [--css <révision git>] [--passes <n>] [--locale <en|fr|es>]`, sur le `dist/client` courant, qu'il faut avoir construit : une build plus ancienne que `src` l'arrête. Contre une build de référence de `--css`, `HEAD` par défaut, faite dans un worktree temporaire, cinq passes par Locale et par série, chacune un Lighthouse mobile et une trace de défilement jusqu'à la bande pmf ; la largeur servie d'une image est celle du fichier de son `currentSrc` dans le `srcset`. stdout : les deux séries côte à côte, un verdict par hypothèse de l'epic performance et une ligne par budget de `performance-budgets.json` ; le poids d'une police préchargée et lue par la feuille de style n'est compté qu'une fois. Exit 0 quand chaque budget est tenu, 1 sur un budget manqué, 2 quand la mesure est inutilisable : build périmée, Chrome absent de `/Applications/Google Chrome.app`, révision inconnue, 404, aucune arrivée sur la bande pmf, écart au-dessus de 10 % après un rejeu. Elle dure plusieurs minutes.
+- `node apps/robusta-build/scripts/netlify-ignore.mjs <site>` — la règle d'ignore d'une build Netlify, lancée à la racine du dépôt avant l'installation, `<site>` le nom du manifeste du site. Elle lit `COMMIT_REF` et sa base : `CACHED_COMMIT_REF`, ou en production le commit publié à `/deploy-commit.txt`, lu depuis `$URL` ou `https://www.robusta.build`. Exit 0, et Netlify saute la build, quand aucun commit de `base..COMMIT_REF` ne touche un chemin surveillé, lu au `COMMIT_REF` : le répertoire du site, celui de chaque module qu'il atteint transitivement par `dependencies`, `devDependencies`, `peerDependencies` et `optionalDependencies`, puis `package.json`, `yarn.lock`, `.yarnrc.yml`, `.yarn/releases` et `.nvmrc`. Exit 1 sinon, et sur une base absente, inconnue du clone ou égale à `COMMIT_REF`, une base hors de l'historique de premier parent de `COMMIT_REF`, un commit publié illisible, ou toute erreur. stdout : une ligne, `skip: <raison>` ou `build: <raison>`.
 
 ## Dependencies
 
-- Depends on: `@robusta/pyramids-design-system`, `@robusta/pyramids-routing` and `@robusta/pyramids-content` (all `workspace:*`) — the three workspace dependencies. Next 15.5.3, React 19.1.1, Tailwind 4.
-- Deliberately not depended on: `pyramids-layouts`, `pyramids-links` and `pyramids-ctas`, which render DaisyUI classes and are deprecated by the shadcn decision. And `packages/scribe-intel`, because BR-PYRAMID-2 forbids the v2 base from tracking visitor intents.
-- Used by: nothing. It is a deployable site.
-- Tests: vitest, `yarn workspace @robusta/robusta-build run test` — 38 tests in `src/content`, the corpus specs living in the app rather than in the base package.
-
-## Notes / Gotchas
-
-- `experimental.extensionAlias` in `next.config.ts` is what makes the repository's `.js`-suffixed local imports resolve under webpack. `moduleResolution: "Bundler"` makes them pass `tsc`, which is not the same thing — without the alias the build fails at compile with `Module not found: Can't resolve '../seopyramids.config.js'`. `apps/dakar` carries the same declaration.
-- `next.config.ts` reads generated JSON rather than importing the routing modules, because it cannot import them: Next loads it outside webpack, and the chain would die either on a `.js`-suffixed local import or on the design system's bundler-only PNG. That is what `emit:redirects` exists for.
-- The asset root is generated, never committed: `public/article-images/` is in `.gitignore` next to `.routing-dist/`, and `copy:assets` removes it and rewrites it in full on every run, so no renamed or deleted image survives as a stale public file. It runs before `next build`, which collects `public/` when it starts — the ordering is not a preference. It is not a watcher either: an image added during a `next dev` session reaches the site on the next `yarn copy:assets`.
-- The middleware matcher excludes `/article-images` for the same reason it excludes `/_next`: a filesystem is case-significant, and the asset root republishes the corpus's own file names — `theory/images/M87.jpg` is the one carrying an uppercase letter. A case-normalising rule must exclude every namespace whose paths are case-significant.
-- The image URL is derived from the file's place in the corpus, not from the page's place in the URL scheme, so an article can change category without moving a single image. v1 did the opposite with a hand-kept `public/learn/**` mirror, and that mirror had already drifted by eight files.
-- `src/content/corpus-freeze.spec.ts` reaches into `apps/robusta`, which no other file here does. It holds the eleven markdown bodies byte for byte across the two trees and is the only thing enforcing the freeze; frontmatter is excluded, so a v1 frontmatter edit turns nothing red. It dies with the v1 tree, in `retire-robusta-v1`.
-- The stylesheet order is load-bearing. Tailwind 4 emits its preflight inside `@layer base`; the design system's element rules are unlayered and therefore win. Reordering the three imports silently changes what renders.
-- Do not link `@robusta/pyramids-design-system/fonts.css` here. It is the opt-in Google Fonts path for consumers with no build step — the package's own `preview/*.html` pages. Loading it alongside `next/font` fetches every face twice and reintroduces the third-party request this site removed.
-- `BrandLogo` ships a hardcoded `/_next/static/media/…` default for its wordmark, which is wrong for every consumer. Always pass `wordmarkSrc` explicitly.
-- `NotesPreview` ships four `DEFAULT_POSTS` and default headings. They are page copy in a design system and must reach no served page (BR-PYRAMID-8), so `NotesSection` supplies every string, its own included.
-- Raw HTML written in an article renders as its text alone, and nothing reports it. remark-html sanitizes by default, which drops an `html` node whole before the sanitizer ever sees it, so `<b>C</b>` reaches the page as `C`. The corpus carries six such nodes over two articles — three fragments, every one of them inline emphasis on a word or a letter — so the migration lost no substance — but an author writing HTML tomorrow gets nothing, which is why the Articles section of the README states the rule. Recovering a vanished tag by enabling `allowDangerousHtml` is what R-ARTICLEPAGE-27 forbids.
-- `@tailwindcss/typography` is not a dependency here and must not become one. Its `prose` classes ship their own type scale and colour ramp, which is a second source of design tokens and what BR-PYRAMID-6 forbids. It is present in `apps/dakar` and `apps/robusta`, which are the DaisyUI sites.
-- A rendered body carries exactly one class the site did not put there: `language-*` on the `code` of a fenced block, which remark-html's schema lets through. A `.module.css` cannot match it without `:global(…)`, so it sits untouched in the DOM waiting for the story that adds syntax highlighting.
-- Five article pages carry a second `h1`, their body declaring one of its own. Demoting an author's headings would rewrite their content, so the corpus is where that is fixed, one article at a time.
-- `<html lang>` stays the site's default locale on every page, App Router allowing that tag in the root layout alone, where the locale is unknown. The three French articles therefore sit in an English document, with `lang` on the article element correcting what is rendered inside it.
-- The token bridge has no `--destructive`: the design system ships no error colour. A shadcn component using `bg-destructive` will render with an unresolved variable, which is deliberate and loud. The fix belongs to the design system, not to this site.
+- Depends on : le module `@robusta/pyramids-design-system`, en `workspace:*` et lu dans son `dist/`, seule dépendance workspace du site (BR-PYRAMID-13) ; TanStack Start, soit `@tanstack/react-start`, `@tanstack/react-router` et `@tanstack/start-static-server-functions` en versions exactes, montées ensemble ; React 19 ; pour `corpus-reader`, et `remark` aussi pour `content`, `gray-matter`, `remark`, `remark-html`, `unist-util-visit` et `slugify` épinglé à 1.6.6 ; Vite 8, Tailwind 4 par `@tailwindcss/vite`, vitest 5 ; `@playwright/test` 1.62.1, pour `test:e2e` seulement, et `pg` avec `@types/pg`, en dev, que `e2e/waitlist.spec.ts` lit pour relire la base de l'API ; `lighthouse` 12.8.2 et `puppeteer-core` 25.19.0, pour `measure` seulement, avec Google Chrome installé ; TypeScript 5, dont `check-source.mjs` lit l'arbre syntaxique ; Fontsource pour IBM Plex Sans, IBM Plex Mono et Caveat ; Node 22.18 ou plus, pour le type stripping des scripts.
+- Vite : la copie 8 du site est sous `apps/robusta-build/node_modules`, la racine hisse le Vite 6.4.3 du `vitest` 3 de `packages/helpers`, et `packageExtensions` dans `.yarnrc.yml` lie `@tanstack/react-start-rsc` à la copie du site.
+- Hébergement : le projet Netlify `robusta-build`, qui publie `dist/client` sans fonction, avec les règles v1 de `_redirects`, lues d'abord, puis la redirection de `robusta-build.netlify.app` vers `www.robusta.build` les deux règles de `/en…` et le relais de `/math/*`, dont la build pose `NETLIFY` et `CONTEXT`, et dont `netlify-ignore` saute les builds sans changement du site ; sa configuration est dans `netlify.toml` et dans la section Deployment du README.
+- Hors dépendances : `next`, `@netlify/vite-plugin-tanstack-start`, `pyramids-layouts`, `pyramids-links` et `pyramids-ctas`, qui rendent des classes DaisyUI, `@tailwindcss/typography` (BR-PYRAMID-6).
+- App `@robusta/api`, au runtime, en HTTP depuis le navigateur seulement : `POST /waitlists/rooftop` et `POST /waitlists/rooftop/leave`, sur `ROBUSTA_API_ORIGIN` (`https://api.robusta.build` par défaut, `https://api.recette.robusta.build` sur les branch deploys et deploy previews, par `netlify.toml`). Aucun import entre les deux.
+- Tests : aucun fichier du site, spec comprise, ne lit une autre app ; `test:e2e` en lance une, `apps/api`, comme processus.
+- Used by : rien, c'est une app déployée.

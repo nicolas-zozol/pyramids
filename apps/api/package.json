@@ -1,0 +1,24 @@
+{
+  "name": "@robusta/api",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node src/main.ts",
+    "check:types": "tsc -p tsconfig.json --noEmit",
+    "db:up": "docker compose -f docker-compose.yml up -d",
+    "db:down": "docker compose -f docker-compose.yml down",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fastify": "^5.8.0",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.12.0",
+    "@types/pg": "^8.15.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.3.2",
+    "vitest": "^5.0.3"
+  }
+}

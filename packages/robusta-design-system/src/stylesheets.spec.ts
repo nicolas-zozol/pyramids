@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { shippedStylesheets } from './test-support/package-files.js';
+import { shippedStylesheets } from './test-support/package-files.ts';
 
 const stylesheets = shippedStylesheets();
 const foundations = stylesheets['colors_and_type.css'];
@@ -90,16 +90,49 @@ describe('type scale', () => {
     );
   });
 
-  it('is what every font size of the shipped stylesheets reads', () => {
+  it('is what every font size of the shipped stylesheets reads, but an article’s own sizes and the relative ones', () => {
     const sizes = [...allCss.matchAll(/font-size\s*:\s*([^;]+);/g)].map(
       ([, value]) => value.trim(),
     );
     assert.ok(sizes.length > 0);
     assert.deepEqual(
-      sizes.filter((value) => !/^var\(--t-[a-z0-9]+\)$/.test(value)),
+      sizes.filter(
+        (value) =>
+          !/^var\(--(t-[a-z0-9]+|article-[a-z0-9-]+-size)\)$/.test(value) &&
+          !/^(inherit|[\d.]+em)$/.test(value),
+      ),
       [],
     );
-    assert.doesNotMatch(allCss, /(^|[\s;{])font\s*:/);
+    const shorthands = [
+      ...allCss.matchAll(/(?:^|[\s;{])font\s*:\s*([^;]+);/g),
+    ].map(([, value]) => value.trim());
+    assert.deepEqual(
+      shorthands.filter((value) => value !== 'inherit'),
+      [],
+    );
+  });
+});
+
+describe('article tokens', () => {
+  const rules = [
+    ...sketch
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+  ];
+
+  it('are read by .sk-article rules only', () => {
+    const readers = rules.filter(([, , body]) => /var\(--article-/.test(body));
+    assert.ok(readers.length > 0);
+    assert.deepEqual(
+      readers
+        .map(([, selectors]) => selectors.trim())
+        .filter((selectors) =>
+          selectors
+            .split(',')
+            .some((selector) => !selector.includes('.sk-article')),
+        ),
+      [],
+    );
   });
 });
 
@@ -118,31 +151,39 @@ describe('breakpoints', () => {
   });
 });
 
-describe('layout override surface', () => {
-  const SURFACE_BLOCKS = [
+describe('layout overrides', () => {
+  const SECTION_BLOCKS = [
     'sk-hero',
     'sk-site-header',
     'sk-site-footer',
     'sk-services-grid',
     'sk-flow-diagram',
     'sk-principles-list',
+    'sk-questions-list',
     'sk-notes-preview',
+    'sk-home-hero',
+    'sk-product-doors',
+    'sk-product-hero',
+    'sk-library-showcase',
+    'sk-workshop',
     'sk-cta',
+    'sk-run-chart',
+    'sk-pmf-band',
     'sk-brand-logo',
   ];
   const selectors = [...sketch.matchAll(/([^{}]+)\{[^{}]*\}/g)]
     .flatMap(([, list]) => list.split(','))
     .map((selector) => selector.trim());
-  const surfaceSelectors = selectors.filter((selector) =>
-    SURFACE_BLOCKS.some((block) =>
+  const sectionSelectors = selectors.filter((selector) =>
+    SECTION_BLOCKS.some((block) =>
       new RegExp(`\\.${block}(?![a-z-])`).test(selector),
     ),
   );
 
-  it('writes every surface rule at single-class specificity', () => {
-    assert.ok(surfaceSelectors.length > 0);
+  it('writes every section rule at single-class specificity', () => {
+    assert.ok(sectionSelectors.length > 0);
     assert.deepEqual(
-      surfaceSelectors.filter((selector) => !/^\.[a-z0-9_-]+$/.test(selector)),
+      sectionSelectors.filter((selector) => !/^\.[a-z0-9_-]+$/.test(selector)),
       [],
     );
   });

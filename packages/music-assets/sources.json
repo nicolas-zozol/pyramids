@@ -1,0 +1,17 @@
+{
+  "pack": "rock-8bits",
+  "sourceDir": "rock-8bits",
+  "outDir": "dist/rock-8bits",
+  "target": { "I": -14, "TP": -1.0, "LRA": 11 },
+  "mp3Quality": 0,
+  "tracks": [
+    { "id": "boss-battle-6-metal", "file": "Boss Battle 6 Metal V1.wav", "title": "Boss Battle #6 Metal", "author": "nene", "url": "https://opengameart.org/content/boss-battle-6-metal", "license": "CC0", "use": "Boss final (M. WON)" },
+    { "id": "last-stand-lets-go", "file": "Peachtea-LastStandLetsGo.wav", "title": "Last Stand Lets Go", "author": "Noah Cedeno aka \"Peachtea\" (You're Perfect Studio)", "url": "https://opengameart.org/content/last-stand-lets-go", "license": "CC0 (aussi CC-BY 4.0 / OGA-BY 3.0)", "use": "Menu, titre, générique" },
+    { "id": "bit-forest-dark", "file": "bit_forrest_evil.flac", "title": "Bit Forest dark", "author": "bertsz", "url": "https://opengameart.org/content/bit-forest-dark", "license": "CC0", "use": "Ambiances sombres (Cancel, Objection, Coffre)" },
+    { "id": "chiptuned-rock", "file": "chiptuned.flac", "title": "Ciptuned Rock tune", "author": "bertsz", "url": "https://opengameart.org/content/ciptuned-rock-tune", "license": "CC0", "use": "Jeux d'arcade 8-bit (Snake, Jetpack, Invaders)" },
+    { "id": "alison-night", "file": "alison_night.ogg", "title": "Alison Night", "author": "Fupi", "url": "https://opengameart.org/content/alison-night", "license": "CC0", "use": "Jeux de réflexion (2048, Coffre)" },
+    { "id": "i-am-not-trash", "file": "trash1.91_v1ext.ogg", "title": "I am not Trash, or am I?", "author": "Centurion_of_war", "url": "https://opengameart.org/content/i-am-not-trash-or-am-i", "license": "CC0", "use": "Blocus (les poubelles !)" },
+    { "id": "rb-rock-fusion", "file": "my_rb_song.wav", "title": "R&B Rock Fusion Song!", "author": "Lukarikid", "url": "https://opengameart.org/content/rb-rock-fusion-song-1", "license": "CC0", "use": "Fan Clicker, Objection" },
+    { "id": "extraterrestrial-trials", "file": "extraterrestrial_trials_asset_pack.ogg", "title": "Extraterrestrial Trials (7DaysofVGM Free Asset Pack)", "author": "LemonheadVGM", "url": "https://opengameart.org/content/7daysofvgm-free-asset-pack", "license": "CC0", "use": "Ghost Invaders, Jetpack, 2048" }
+  ]
+}

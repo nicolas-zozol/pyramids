@@ -1,12 +1,34 @@
+/**
+ * Package content — the site's corpus, declared as data, and every read of it: the article index, a body, an asset URL, an article by its address, the translation notices.
+ *
+ * Design: features/__done/pyramid-v2-epic/__done/multilingual-site/multilingual-site.design.md
+ * Requirements: R-MULTILINGUAL-05, R-MULTILINGUAL-84, R-MULTILINGUAL-86
+ * Design: features/__done/pyramid-v2-epic/__done/content-source/content-source.design.md
+ * Requirements: R-CONTENTSOURCE-01, R-CONTENTSOURCE-22, R-CONTENTSOURCE-47, R-CONTENTSOURCE-62
+ * Design: features/__done/pyramid-v2-epic/__done/migrate-learn-content/migrate-learn-content.design.md
+ * Requirements: R-MIGRATELEARN-24, R-MIGRATELEARN-82
+ * Design: features/__done/pyramid-v2-epic/__done/article-page/article-page.design.md
+ * Requirements: R-ARTICLEPAGE-06, R-ARTICLEPAGE-22
+ * Design: features/__done/pyramid-v2-epic/__done/seo-excellence/seo-excellence.design.md
+ * Requirements: R-SEOEXCELLENCE-02, R-SEOEXCELLENCE-81, R-SEOEXCELLENCE-101
+ * Design: features/__done/pyramid-v2-epic/__done/retire-robusta-v1/retire-robusta-v1.design.md
+ * Requirements: R-RETIREV1-41, R-RETIREV1-61
+ * Design: features/article-pages/article-pages.design.md
+ * Requirements: R-ARTICLECOVER-01, R-ARTICLECOVER-05, R-ARTICLECOVER-24
+ */
 import {
+  adviseOn,
   describeViolation,
+  excerptText,
   readArticleBody,
   readCorpus,
   resolveAssetUrl,
   type ArticleBody,
   type ArticleEntry,
-} from '@robusta/pyramids-content';
-import { corpus } from './corpus.js';
+  type CorpusAdvice,
+  type TranslationNotice,
+} from './corpus-reader/index.ts';
+import { corpus } from './corpus.ts';
 
 /**
  * The seam `seo-url-scheme` left and `content-source` implemented. The name the
@@ -44,6 +66,13 @@ export async function getArticleIndex(): Promise<readonly ArticleIndexEntry[]> {
   return articles;
 }
 
+/** The corpus read's translation notices, which fail nothing: `check:translations` prints them. */
+export async function getTranslationNotices(): Promise<
+  readonly TranslationNotice[]
+> {
+  return (await readCorpus(corpus)).translationNotices;
+}
+
 /** Where an article page's copy comes from, and from nowhere else (BR-PYRAMID-8). */
 export function getArticleBody(entry: ArticleIndexEntry): Promise<ArticleBody> {
   return readArticleBody(corpus, entry);
@@ -64,4 +93,14 @@ export function getAssetUrl(
   reference: string,
 ): string {
   return resolveAssetUrl(corpus, entry, reference);
+}
+
+/** The excerpt as plain text, whole; undefined when the article has none. */
+export function getExcerptText(entry: ArticleIndexEntry): string | undefined {
+  return entry.excerpt === undefined ? undefined : excerptText(entry.excerpt);
+}
+
+/** What the build advises on the published articles: never fatal, a corpus violation excepted, thrown as `getArticleIndex` does. */
+export async function getCorpusAdvice(): Promise<readonly CorpusAdvice[]> {
+  return adviseOn(corpus, await getArticleIndex());
 }

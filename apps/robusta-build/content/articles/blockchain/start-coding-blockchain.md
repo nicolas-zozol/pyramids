@@ -6,8 +6,9 @@ date: "2021-12-13"
 image: ./images/ganache-cli.png
 category: blockchain
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
+translationId: start-coding-blockchain
 ---
 
 Setup as quick as possible your professional environment for learning web3 coding.

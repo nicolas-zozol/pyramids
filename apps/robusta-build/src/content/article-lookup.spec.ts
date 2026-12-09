@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { findArticle, findTranslation } from './article-lookup.js';
+import { getArticleIndex, type ArticleIndexEntry } from './article-index.ts';
+import { findArticle, findRelated, relatedAmong } from './article-lookup.ts';
 
 /**
- * The two lookups the four article routes converge on, held against the site's
+ * The lookup the four article routes converge on, held against the site's
  * own corpus rather than a fixture: what a route receives is a param shape the
  * index itself produced, so the pair that matters is the real one.
  */
@@ -12,7 +13,7 @@ describe('findArticle', () => {
 
     expect(entry.path).toBe('privacy/leaving-gmail.md');
     expect(entry.title).toBe('Leaving Gmail');
-    expect(entry.author).toBe('Nicolas Zozol');
+    expect(entry.author).toBe('Robusta Build');
   });
 
   it('reads the slug within its locale, and never across locales', async () => {
@@ -33,40 +34,98 @@ describe('findArticle', () => {
   });
 });
 
-describe('findTranslation', () => {
-  it('returns the other locale of a translated article', async () => {
-    const english = await findArticle(
-      'en',
-      'the-source-of-yield-farming-profits',
-    );
+function fixture(
+  slug: string,
+  rest: Partial<ArticleIndexEntry> = {},
+): ArticleIndexEntry {
+  return {
+    path: `${slug}.md`,
+    slug,
+    locale: 'en',
+    title: `Title of ${slug}`,
+    date: '2022-01-01',
+    author: 'Nina',
+    tags: [],
+    excerpt: 'An excerpt.',
+    ...rest,
+  };
+}
 
-    const french = await findTranslation(english);
+/**
+ * R-SEOEXCELLENCE-81. Scenario of reference, an English index newest first:
+ * - `subject`, Category web, tags css and react
+ * - `same-category`, web, no shared tag, the oldest
+ * - `two-tags`, no Category, css and react
+ * - `one-tag`, no Category, css, newer than `two-tags`
+ * - `newer-one-tag`, no Category, react, the newest
+ * - `unrelated`, no Category, no shared tag
+ * - `french`, web, css: another Locale
+ * Expected: same Category first, then more shared tags, then newest.
+ */
+describe('relatedAmong', () => {
+  const subject = fixture('subject', {
+    category: 'web',
+    tags: ['css', 'react'],
+    date: '2022-06-01',
+  });
+  const index = [
+    fixture('newer-one-tag', { tags: ['react'], date: '2023-01-01' }),
+    fixture('french', {
+      locale: 'fr',
+      category: 'web',
+      tags: ['css'],
+      date: '2022-12-01',
+    }),
+    fixture('one-tag', { tags: ['css'], date: '2022-10-01' }),
+    subject,
+    fixture('two-tags', { tags: ['css', 'react'], date: '2022-03-01' }),
+    fixture('unrelated', { tags: ['go'], date: '2022-02-01' }),
+    fixture('same-category', { category: 'web', date: '2020-01-01' }),
+  ];
+  const slugs = (entries: readonly ArticleIndexEntry[]) =>
+    entries.map((entry) => entry.slug);
 
-    expect(french?.locale).toBe('fr');
-    expect(french?.slug).toBe(
-      'provenance-des-rendements-du-yield-farming-dans-la-blockchain',
-    );
+  it('orders the Category first, then more shared tags, then the newest, itself and another Locale excluded', () => {
+    expect(slugs(relatedAmong(subject, index, 10))).toEqual([
+      'same-category',
+      'two-tags',
+      'newer-one-tag',
+      'one-tag',
+    ]);
   });
 
-  it('pairs both ways, so either side of a pair links to the other', async () => {
-    const french = await findArticle(
-      'fr',
-      'provenance-des-rendements-du-yield-farming-dans-la-blockchain',
-    );
-
-    const english = await findTranslation(french);
-
-    expect(english?.slug).toBe('the-source-of-yield-farming-profits');
+  it('keeps `limit` at most', () => {
+    expect(slugs(relatedAmong(subject, index, 3))).toEqual([
+      'same-category',
+      'two-tags',
+      'newer-one-tag',
+    ]);
   });
 
-  /** R-ARTICLEPAGE-43: seven of the eleven articles have no pair, and no dead link is what renders. */
-  it('returns nothing for an article declaring no translation identifier', async () => {
-    const alone = await findArticle(
-      'fr',
-      'quel-langage-pour-progresser-dans-sa-carriere',
-    );
+  it('is empty for an article sharing neither Category nor tag with any other', () => {
+    expect(relatedAmong(index[5], index, 3)).toEqual([]);
+  });
+});
 
-    expect(alone.translationId).toBeUndefined();
-    expect(await findTranslation(alone)).toBeUndefined();
+describe('findRelated', () => {
+  it('finds the related articles of the corpus in the article’s Locale, three at most', async () => {
+    const french = await findArticle('fr', 'quitter-gmail');
+    const related = await findRelated(french, 3);
+
+    expect(related.length).toBeLessThanOrEqual(3);
+    expect(related.length).toBeGreaterThan(0);
+    for (const entry of related) {
+      expect(entry.locale).toBe('fr');
+      expect(entry.slug).not.toBe('quitter-gmail');
+    }
+  });
+
+  it('gives no French article an English related article', async () => {
+    const index = await getArticleIndex();
+    for (const entry of index.filter((article) => article.locale === 'fr')) {
+      for (const related of await findRelated(entry, 3)) {
+        expect(related.locale).toBe('fr');
+      }
+    }
   });
 });

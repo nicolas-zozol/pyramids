@@ -1,0 +1,13 @@
+/* The site's own technical rules, apart from the canvas's stylesheet, which is copied
+   verbatim and never edited here. */
+
+/* out of the page by position, never by display or visibility: a field set so is still
+   a field for the browser, and no wider page is scrolled to reach it. */
+.rb-offscreen {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

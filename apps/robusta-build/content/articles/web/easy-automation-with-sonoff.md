@@ -6,16 +6,15 @@ date: '2021-01-04'
 image: ./images/lili-sonoff.jpg
 category: web
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
+translationId: easy-automation-with-sonoff
 ---
 
 Turn on and off your old electric heater with code. You can save money and lower CO2 with
 a bit of Javascript.
 
 ---
-
-# Easy automation with Sonoff and Javascript
 
 ## Sonoff
 

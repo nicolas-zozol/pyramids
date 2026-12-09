@@ -3,13 +3,14 @@
   "contentRoot": "articles",
   "defaultLocale": "en",
   "otherLocales": [
-    "fr"
+    "fr",
+    "es"
   ],
   "counts": {
-    "total": 82,
-    "permanent": 66,
-    "gone": 6,
-    "none": 10
+    "total": 83,
+    "permanent": 67,
+    "gone": 5,
+    "none": 11
   },
   "rows": [
     {
@@ -23,7 +24,7 @@
       "from": "/learn/fr",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles"
       }
     },
     {
@@ -153,14 +154,14 @@
       "from": "/learn/fr/blockchain",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/blockchain"
+        "to": "/fr/articles/c/blockchain"
       }
     },
     {
       "from": "/learn/fr/blockchain/page/:n",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/blockchain"
+        "to": "/fr/articles/c/blockchain"
       },
       "note": "the page number is dropped"
     },
@@ -168,7 +169,7 @@
       "from": "/learn/fr/blockchain/ethers-js",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles"
       },
       "note": "flattened to its leaf 'ethers-js'"
     },
@@ -176,7 +177,7 @@
       "from": "/learn/fr/blockchain/ethers-js/page/:n",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles"
       },
       "note": "the page number is dropped"
     },
@@ -184,7 +185,7 @@
       "from": "/learn/fr/blockchain/solidity",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles"
       },
       "note": "flattened to its leaf 'solidity'"
     },
@@ -192,7 +193,7 @@
       "from": "/learn/fr/blockchain/solidity/page/:n",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles"
       },
       "note": "the page number is dropped"
     },
@@ -200,14 +201,14 @@
       "from": "/learn/fr/web",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles/c/web"
       }
     },
     {
       "from": "/learn/fr/web/page/:n",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles/c/web"
       },
       "note": "the page number is dropped"
     },
@@ -215,14 +216,14 @@
       "from": "/learn/fr/javascript",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/javascript"
+        "to": "/fr/articles/c/javascript"
       }
     },
     {
       "from": "/learn/fr/javascript/page/:n",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/javascript"
+        "to": "/fr/articles/c/javascript"
       },
       "note": "the page number is dropped"
     },
@@ -230,7 +231,7 @@
       "from": "/learn/fr/javascript/typescript",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles/c/typescript"
       },
       "note": "flattened to its leaf 'typescript'"
     },
@@ -238,7 +239,7 @@
       "from": "/learn/fr/javascript/typescript/page/:n",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles/c/typescript"
       },
       "note": "the page number is dropped"
     },
@@ -246,7 +247,7 @@
       "from": "/learn/fr/javascript/react",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles"
       },
       "note": "flattened to its leaf 'react'"
     },
@@ -254,7 +255,7 @@
       "from": "/learn/fr/javascript/react/page/:n",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles"
+        "to": "/fr/articles"
       },
       "note": "the page number is dropped"
     },
@@ -276,14 +277,14 @@
       "from": "/learn/blockchain/s/provenance-des-rendements-du-yield-farming-dans-la-blockchain",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain"
+        "to": "/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain"
       }
     },
     {
       "from": "/learn/fr/blockchain/s/provenance-des-rendements-du-yield-farming-dans-la-blockchain",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain"
+        "to": "/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain"
       },
       "note": "the locale-marked form; v1 published this article at the unmarked one"
     },
@@ -298,14 +299,14 @@
       "from": "/learn/javascript/s/pourquoi-jai-migre-de-gatsby-vers-nextjs",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/javascript/pourquoi-jai-migre-de-gatsby-vers-nextjs"
+        "to": "/fr/articles/c/javascript/pourquoi-jai-migre-de-gatsby-vers-nextjs"
       }
     },
     {
       "from": "/learn/fr/javascript/s/pourquoi-jai-migre-de-gatsby-vers-nextjs",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/javascript/pourquoi-jai-migre-de-gatsby-vers-nextjs"
+        "to": "/fr/articles/c/javascript/pourquoi-jai-migre-de-gatsby-vers-nextjs"
       },
       "note": "the locale-marked form; v1 published this article at the unmarked one"
     },
@@ -334,14 +335,14 @@
       "from": "/learn/theory/s/quel-langage-pour-progresser-dans-sa-carriere",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere"
+        "to": "/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere"
       }
     },
     {
       "from": "/learn/fr/theory/s/quel-langage-pour-progresser-dans-sa-carriere",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere"
+        "to": "/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere"
       },
       "note": "the locale-marked form; v1 published this article at the unmarked one"
     },
@@ -482,7 +483,7 @@
       "from": "/learn/blockchain/s/yield-farming-fr.md",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain"
+        "to": "/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain"
       }
     },
     {
@@ -510,7 +511,7 @@
       "from": "/learn/theory/quel-second-langage.md",
       "destination": {
         "kind": "permanent",
-        "to": "/l/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere"
+        "to": "/fr/articles/c/theory/quel-langage-pour-progresser-dans-sa-carriere"
       }
     },
     {
@@ -523,9 +524,9 @@
     {
       "from": "/learn/javascript/s/completes-with-fr.md",
       "destination": {
-        "kind": "gone"
-      },
-      "note": "no article carries the slug 'terminer-un-observable-rxjs-avec-un-autre': the content travels nowhere"
+        "kind": "permanent",
+        "to": "/fr/articles/c/typescript/terminer-un-observable-rxjs-avec-un-autre"
+      }
     },
     {
       "from": "/learn/javascript/s/es6-7.md",
@@ -556,7 +557,14 @@
       "note": "no article carries the slug 'solid-principles': the content travels nowhere"
     },
     {
-      "from": "/learn/:path*/images/:file",
+      "from": "/learn/images/:file",
+      "destination": {
+        "kind": "none",
+        "why": "where the images end up on v2 is migrate-learn-content’s deliverable, so they fall through to 404 rather than being declared retired"
+      }
+    },
+    {
+      "from": "/learn/:category/s/images/:file",
       "destination": {
         "kind": "none",
         "why": "where the images end up on v2 is migrate-learn-content’s deliverable, so they fall through to 404 rather than being declared retired"
@@ -581,7 +589,7 @@
       "from": "/",
       "destination": {
         "kind": "none",
-        "why": "the v2 landing serves the same URL"
+        "why": "the v2 site serves its English landing page at this same address"
       }
     },
     {
@@ -610,7 +618,7 @@
       "destination": {
         "kind": "gone"
       },
-      "note": "the namespace rule, served by the /learn route handler rather than by a redirect: it answers for every document URL no row above claimed"
+      "note": "the namespace rule, served by the last rule of _redirects: it answers for every document URL no row above claimed"
     }
   ]
 }

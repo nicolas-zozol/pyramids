@@ -8,235 +8,185 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root.js'
-import { Route as IndexRouteImport } from './routes/index.js'
-import { Route as R404RouteImport } from './routes/404.js'
-import { Route as ArticlesIndexRouteImport } from './routes/articles/index.js'
-import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug.js'
-import { Route as ArticlesPNRouteImport } from './routes/articles/p/$n.js'
-import { Route as LLocaleIndexRouteImport } from './routes/l/$locale/index.js'
-import { Route as ArticlesCCategoryIndexRouteImport } from './routes/articles/c/$category/index.js'
-import { Route as ArticlesCCategorySlugRouteImport } from './routes/articles/c/$category/$slug.js'
-import { Route as LLocaleArticlesIndexRouteImport } from './routes/l/$locale/articles/index.js'
-import { Route as LLocaleArticlesSlugRouteImport } from './routes/l/$locale/articles/$slug.js'
-import { Route as ArticlesCCategoryPNRouteImport } from './routes/articles/c/$category/p/$n.js'
-import { Route as LLocaleArticlesPNRouteImport } from './routes/l/$locale/articles/p/$n.js'
-import { Route as LLocaleArticlesCCategoryIndexRouteImport } from './routes/l/$locale/articles/c/$category/index.js'
-import { Route as LLocaleArticlesCCategorySlugRouteImport } from './routes/l/$locale/articles/c/$category/$slug.js'
-import { Route as LLocaleArticlesCCategoryPNRouteImport } from './routes/l/$locale/articles/c/$category/p/$n.js'
+import { Route as rootRouteImport } from './routes/__root.tsx'
+import { Route as R404RouteImport } from './routes/404.tsx'
+import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route.tsx'
+import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index.tsx'
+import { Route as Char123LocaleChar125LeaveRouteImport } from './routes/{-$locale}/leave.tsx'
+import { Route as Char123LocaleChar125PrivacyRouteImport } from './routes/{-$locale}/privacy.tsx'
+import { Route as Char123LocaleChar125RbCompoundRouteImport } from './routes/{-$locale}/rb-compound.tsx'
+import { Route as Char123LocaleChar125ArticlesIndexRouteImport } from './routes/{-$locale}/articles/index.tsx'
+import { Route as Char123LocaleChar125ArticlesSlugRouteImport } from './routes/{-$locale}/articles/$slug.tsx'
+import { Route as Char123LocaleChar125ArticlesPNRouteImport } from './routes/{-$locale}/articles/p/$n.tsx'
+import { Route as Char123LocaleChar125ArticlesCCategoryIndexRouteImport } from './routes/{-$locale}/articles/c/$category/index.tsx'
+import { Route as Char123LocaleChar125ArticlesCCategorySlugRouteImport } from './routes/{-$locale}/articles/c/$category/$slug.tsx'
+import { Route as Char123LocaleChar125ArticlesCCategoryPNRouteImport } from './routes/{-$locale}/articles/c/$category/p/$n.tsx'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const R404Route = R404RouteImport.update({
   id: '/404',
   path: '/404',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
-  id: '/articles/',
-  path: '/articles/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
-  id: '/articles/$slug',
-  path: '/articles/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArticlesPNRoute = ArticlesPNRouteImport.update({
-  id: '/articles/p/$n',
-  path: '/articles/p/$n',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LLocaleIndexRoute = LLocaleIndexRouteImport.update({
-  id: '/l/$locale/',
-  path: '/l/$locale/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArticlesCCategoryIndexRoute = ArticlesCCategoryIndexRouteImport.update({
-  id: '/articles/c/$category/',
-  path: '/articles/c/$category/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArticlesCCategorySlugRoute = ArticlesCCategorySlugRouteImport.update({
-  id: '/articles/c/$category/$slug',
-  path: '/articles/c/$category/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LLocaleArticlesIndexRoute = LLocaleArticlesIndexRouteImport.update({
-  id: '/l/$locale/articles/',
-  path: '/l/$locale/articles/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LLocaleArticlesSlugRoute = LLocaleArticlesSlugRouteImport.update({
-  id: '/l/$locale/articles/$slug',
-  path: '/l/$locale/articles/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArticlesCCategoryPNRoute = ArticlesCCategoryPNRouteImport.update({
-  id: '/articles/c/$category/p/$n',
-  path: '/articles/c/$category/p/$n',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LLocaleArticlesPNRoute = LLocaleArticlesPNRouteImport.update({
-  id: '/l/$locale/articles/p/$n',
-  path: '/l/$locale/articles/p/$n',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LLocaleArticlesCCategoryIndexRoute =
-  LLocaleArticlesCCategoryIndexRouteImport.update({
-    id: '/l/$locale/articles/c/$category/',
-    path: '/l/$locale/articles/c/$category/',
+const Char123LocaleChar125RouteRoute =
+  Char123LocaleChar125RouteRouteImport.update({
+    id: '/{-$locale}',
+    path: '/{-$locale}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const LLocaleArticlesCCategorySlugRoute =
-  LLocaleArticlesCCategorySlugRouteImport.update({
-    id: '/l/$locale/articles/c/$category/$slug',
-    path: '/l/$locale/articles/c/$category/$slug',
-    getParentRoute: () => rootRouteImport,
+const Char123LocaleChar125IndexRoute =
+  Char123LocaleChar125IndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
-const LLocaleArticlesCCategoryPNRoute =
-  LLocaleArticlesCCategoryPNRouteImport.update({
-    id: '/l/$locale/articles/c/$category/p/$n',
-    path: '/l/$locale/articles/c/$category/p/$n',
-    getParentRoute: () => rootRouteImport,
+const Char123LocaleChar125LeaveRoute =
+  Char123LocaleChar125LeaveRouteImport.update({
+    id: '/leave',
+    path: '/leave',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125PrivacyRoute =
+  Char123LocaleChar125PrivacyRouteImport.update({
+    id: '/privacy',
+    path: '/privacy',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125RbCompoundRoute =
+  Char123LocaleChar125RbCompoundRouteImport.update({
+    id: '/rb-compound',
+    path: '/rb-compound',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ArticlesIndexRoute =
+  Char123LocaleChar125ArticlesIndexRouteImport.update({
+    id: '/articles/',
+    path: '/articles/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ArticlesSlugRoute =
+  Char123LocaleChar125ArticlesSlugRouteImport.update({
+    id: '/articles/$slug',
+    path: '/articles/$slug',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ArticlesPNRoute =
+  Char123LocaleChar125ArticlesPNRouteImport.update({
+    id: '/articles/p/$n',
+    path: '/articles/p/$n',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ArticlesCCategoryIndexRoute =
+  Char123LocaleChar125ArticlesCCategoryIndexRouteImport.update({
+    id: '/articles/c/$category/',
+    path: '/articles/c/$category/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ArticlesCCategorySlugRoute =
+  Char123LocaleChar125ArticlesCCategorySlugRouteImport.update({
+    id: '/articles/c/$category/$slug',
+    path: '/articles/c/$category/$slug',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ArticlesCCategoryPNRoute =
+  Char123LocaleChar125ArticlesCCategoryPNRouteImport.update({
+    id: '/articles/c/$category/p/$n',
+    path: '/articles/c/$category/p/$n',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
-  '/articles/$slug': typeof ArticlesSlugRoute
-  '/articles/': typeof ArticlesIndexRoute
-  '/articles/p/$n': typeof ArticlesPNRoute
-  '/l/$locale/': typeof LLocaleIndexRoute
-  '/articles/c/$category/$slug': typeof ArticlesCCategorySlugRoute
-  '/l/$locale/articles/$slug': typeof LLocaleArticlesSlugRoute
-  '/articles/c/$category/': typeof ArticlesCCategoryIndexRoute
-  '/l/$locale/articles/': typeof LLocaleArticlesIndexRoute
-  '/articles/c/$category/p/$n': typeof ArticlesCCategoryPNRoute
-  '/l/$locale/articles/p/$n': typeof LLocaleArticlesPNRoute
-  '/l/$locale/articles/c/$category/$slug': typeof LLocaleArticlesCCategorySlugRoute
-  '/l/$locale/articles/c/$category/': typeof LLocaleArticlesCCategoryIndexRoute
-  '/l/$locale/articles/c/$category/p/$n': typeof LLocaleArticlesCCategoryPNRoute
+  '/{-$locale}/leave': typeof Char123LocaleChar125LeaveRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
+  '/{-$locale}/rb-compound': typeof Char123LocaleChar125RbCompoundRoute
+  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/articles/$slug': typeof Char123LocaleChar125ArticlesSlugRoute
+  '/{-$locale}/articles/': typeof Char123LocaleChar125ArticlesIndexRoute
+  '/{-$locale}/articles/p/$n': typeof Char123LocaleChar125ArticlesPNRoute
+  '/{-$locale}/articles/c/$category/$slug': typeof Char123LocaleChar125ArticlesCCategorySlugRoute
+  '/{-$locale}/articles/c/$category/': typeof Char123LocaleChar125ArticlesCCategoryIndexRoute
+  '/{-$locale}/articles/c/$category/p/$n': typeof Char123LocaleChar125ArticlesCCategoryPNRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/404': typeof R404Route
-  '/articles/$slug': typeof ArticlesSlugRoute
-  '/articles': typeof ArticlesIndexRoute
-  '/articles/p/$n': typeof ArticlesPNRoute
-  '/l/$locale': typeof LLocaleIndexRoute
-  '/articles/c/$category/$slug': typeof ArticlesCCategorySlugRoute
-  '/l/$locale/articles/$slug': typeof LLocaleArticlesSlugRoute
-  '/articles/c/$category': typeof ArticlesCCategoryIndexRoute
-  '/l/$locale/articles': typeof LLocaleArticlesIndexRoute
-  '/articles/c/$category/p/$n': typeof ArticlesCCategoryPNRoute
-  '/l/$locale/articles/p/$n': typeof LLocaleArticlesPNRoute
-  '/l/$locale/articles/c/$category/$slug': typeof LLocaleArticlesCCategorySlugRoute
-  '/l/$locale/articles/c/$category': typeof LLocaleArticlesCCategoryIndexRoute
-  '/l/$locale/articles/c/$category/p/$n': typeof LLocaleArticlesCCategoryPNRoute
+  '/{-$locale}/leave': typeof Char123LocaleChar125LeaveRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
+  '/{-$locale}/rb-compound': typeof Char123LocaleChar125RbCompoundRoute
+  '/{-$locale}': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/articles/$slug': typeof Char123LocaleChar125ArticlesSlugRoute
+  '/{-$locale}/articles': typeof Char123LocaleChar125ArticlesIndexRoute
+  '/{-$locale}/articles/p/$n': typeof Char123LocaleChar125ArticlesPNRoute
+  '/{-$locale}/articles/c/$category/$slug': typeof Char123LocaleChar125ArticlesCCategorySlugRoute
+  '/{-$locale}/articles/c/$category': typeof Char123LocaleChar125ArticlesCCategoryIndexRoute
+  '/{-$locale}/articles/c/$category/p/$n': typeof Char123LocaleChar125ArticlesCCategoryPNRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
-  '/articles/$slug': typeof ArticlesSlugRoute
-  '/articles/': typeof ArticlesIndexRoute
-  '/articles/p/$n': typeof ArticlesPNRoute
-  '/l/$locale/': typeof LLocaleIndexRoute
-  '/articles/c/$category/$slug': typeof ArticlesCCategorySlugRoute
-  '/l/$locale/articles/$slug': typeof LLocaleArticlesSlugRoute
-  '/articles/c/$category/': typeof ArticlesCCategoryIndexRoute
-  '/l/$locale/articles/': typeof LLocaleArticlesIndexRoute
-  '/articles/c/$category/p/$n': typeof ArticlesCCategoryPNRoute
-  '/l/$locale/articles/p/$n': typeof LLocaleArticlesPNRoute
-  '/l/$locale/articles/c/$category/$slug': typeof LLocaleArticlesCCategorySlugRoute
-  '/l/$locale/articles/c/$category/': typeof LLocaleArticlesCCategoryIndexRoute
-  '/l/$locale/articles/c/$category/p/$n': typeof LLocaleArticlesCCategoryPNRoute
+  '/{-$locale}/leave': typeof Char123LocaleChar125LeaveRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
+  '/{-$locale}/rb-compound': typeof Char123LocaleChar125RbCompoundRoute
+  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/articles/$slug': typeof Char123LocaleChar125ArticlesSlugRoute
+  '/{-$locale}/articles/': typeof Char123LocaleChar125ArticlesIndexRoute
+  '/{-$locale}/articles/p/$n': typeof Char123LocaleChar125ArticlesPNRoute
+  '/{-$locale}/articles/c/$category/$slug': typeof Char123LocaleChar125ArticlesCCategorySlugRoute
+  '/{-$locale}/articles/c/$category/': typeof Char123LocaleChar125ArticlesCCategoryIndexRoute
+  '/{-$locale}/articles/c/$category/p/$n': typeof Char123LocaleChar125ArticlesCCategoryPNRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
+    | '/{-$locale}'
     | '/404'
-    | '/articles/$slug'
-    | '/articles/'
-    | '/articles/p/$n'
-    | '/l/$locale/'
-    | '/articles/c/$category/$slug'
-    | '/l/$locale/articles/$slug'
-    | '/articles/c/$category/'
-    | '/l/$locale/articles/'
-    | '/articles/c/$category/p/$n'
-    | '/l/$locale/articles/p/$n'
-    | '/l/$locale/articles/c/$category/$slug'
-    | '/l/$locale/articles/c/$category/'
-    | '/l/$locale/articles/c/$category/p/$n'
+    | '/{-$locale}/leave'
+    | '/{-$locale}/privacy'
+    | '/{-$locale}/rb-compound'
+    | '/{-$locale}/'
+    | '/{-$locale}/articles/$slug'
+    | '/{-$locale}/articles/'
+    | '/{-$locale}/articles/p/$n'
+    | '/{-$locale}/articles/c/$category/$slug'
+    | '/{-$locale}/articles/c/$category/'
+    | '/{-$locale}/articles/c/$category/p/$n'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/404'
-    | '/articles/$slug'
-    | '/articles'
-    | '/articles/p/$n'
-    | '/l/$locale'
-    | '/articles/c/$category/$slug'
-    | '/l/$locale/articles/$slug'
-    | '/articles/c/$category'
-    | '/l/$locale/articles'
-    | '/articles/c/$category/p/$n'
-    | '/l/$locale/articles/p/$n'
-    | '/l/$locale/articles/c/$category/$slug'
-    | '/l/$locale/articles/c/$category'
-    | '/l/$locale/articles/c/$category/p/$n'
+    | '/{-$locale}/leave'
+    | '/{-$locale}/privacy'
+    | '/{-$locale}/rb-compound'
+    | '/{-$locale}'
+    | '/{-$locale}/articles/$slug'
+    | '/{-$locale}/articles'
+    | '/{-$locale}/articles/p/$n'
+    | '/{-$locale}/articles/c/$category/$slug'
+    | '/{-$locale}/articles/c/$category'
+    | '/{-$locale}/articles/c/$category/p/$n'
   id:
     | '__root__'
-    | '/'
+    | '/{-$locale}'
     | '/404'
-    | '/articles/$slug'
-    | '/articles/'
-    | '/articles/p/$n'
-    | '/l/$locale/'
-    | '/articles/c/$category/$slug'
-    | '/l/$locale/articles/$slug'
-    | '/articles/c/$category/'
-    | '/l/$locale/articles/'
-    | '/articles/c/$category/p/$n'
-    | '/l/$locale/articles/p/$n'
-    | '/l/$locale/articles/c/$category/$slug'
-    | '/l/$locale/articles/c/$category/'
-    | '/l/$locale/articles/c/$category/p/$n'
+    | '/{-$locale}/leave'
+    | '/{-$locale}/privacy'
+    | '/{-$locale}/rb-compound'
+    | '/{-$locale}/'
+    | '/{-$locale}/articles/$slug'
+    | '/{-$locale}/articles/'
+    | '/{-$locale}/articles/p/$n'
+    | '/{-$locale}/articles/c/$category/$slug'
+    | '/{-$locale}/articles/c/$category/'
+    | '/{-$locale}/articles/c/$category/p/$n'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
   R404Route: typeof R404Route
-  ArticlesSlugRoute: typeof ArticlesSlugRoute
-  ArticlesIndexRoute: typeof ArticlesIndexRoute
-  ArticlesPNRoute: typeof ArticlesPNRoute
-  LLocaleIndexRoute: typeof LLocaleIndexRoute
-  ArticlesCCategorySlugRoute: typeof ArticlesCCategorySlugRoute
-  LLocaleArticlesSlugRoute: typeof LLocaleArticlesSlugRoute
-  ArticlesCCategoryIndexRoute: typeof ArticlesCCategoryIndexRoute
-  LLocaleArticlesIndexRoute: typeof LLocaleArticlesIndexRoute
-  ArticlesCCategoryPNRoute: typeof ArticlesCCategoryPNRoute
-  LLocaleArticlesPNRoute: typeof LLocaleArticlesPNRoute
-  LLocaleArticlesCCategorySlugRoute: typeof LLocaleArticlesCCategorySlugRoute
-  LLocaleArticlesCCategoryIndexRoute: typeof LLocaleArticlesCCategoryIndexRoute
-  LLocaleArticlesCCategoryPNRoute: typeof LLocaleArticlesCCategoryPNRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/404': {
       id: '/404'
       path: '/404'
@@ -244,116 +194,126 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R404RouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/articles/': {
-      id: '/articles/'
+    '/{-$locale}': {
+      id: '/{-$locale}'
+      path: '/{-$locale}'
+      fullPath: '/{-$locale}'
+      preLoaderRoute: typeof Char123LocaleChar125RouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/{-$locale}/': {
+      id: '/{-$locale}/'
+      path: '/'
+      fullPath: '/{-$locale}/'
+      preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/leave': {
+      id: '/{-$locale}/leave'
+      path: '/leave'
+      fullPath: '/{-$locale}/leave'
+      preLoaderRoute: typeof Char123LocaleChar125LeaveRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/privacy': {
+      id: '/{-$locale}/privacy'
+      path: '/privacy'
+      fullPath: '/{-$locale}/privacy'
+      preLoaderRoute: typeof Char123LocaleChar125PrivacyRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/rb-compound': {
+      id: '/{-$locale}/rb-compound'
+      path: '/rb-compound'
+      fullPath: '/{-$locale}/rb-compound'
+      preLoaderRoute: typeof Char123LocaleChar125RbCompoundRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/articles/': {
+      id: '/{-$locale}/articles/'
       path: '/articles'
-      fullPath: '/articles/'
-      preLoaderRoute: typeof ArticlesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/articles/'
+      preLoaderRoute: typeof Char123LocaleChar125ArticlesIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/articles/$slug': {
-      id: '/articles/$slug'
+    '/{-$locale}/articles/$slug': {
+      id: '/{-$locale}/articles/$slug'
       path: '/articles/$slug'
-      fullPath: '/articles/$slug'
-      preLoaderRoute: typeof ArticlesSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/articles/$slug'
+      preLoaderRoute: typeof Char123LocaleChar125ArticlesSlugRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/articles/p/$n': {
-      id: '/articles/p/$n'
+    '/{-$locale}/articles/p/$n': {
+      id: '/{-$locale}/articles/p/$n'
       path: '/articles/p/$n'
-      fullPath: '/articles/p/$n'
-      preLoaderRoute: typeof ArticlesPNRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/articles/p/$n'
+      preLoaderRoute: typeof Char123LocaleChar125ArticlesPNRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/l/$locale/': {
-      id: '/l/$locale/'
-      path: '/l/$locale'
-      fullPath: '/l/$locale/'
-      preLoaderRoute: typeof LLocaleIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/articles/c/$category/': {
-      id: '/articles/c/$category/'
+    '/{-$locale}/articles/c/$category/': {
+      id: '/{-$locale}/articles/c/$category/'
       path: '/articles/c/$category'
-      fullPath: '/articles/c/$category/'
-      preLoaderRoute: typeof ArticlesCCategoryIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/articles/c/$category/'
+      preLoaderRoute: typeof Char123LocaleChar125ArticlesCCategoryIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/articles/c/$category/$slug': {
-      id: '/articles/c/$category/$slug'
+    '/{-$locale}/articles/c/$category/$slug': {
+      id: '/{-$locale}/articles/c/$category/$slug'
       path: '/articles/c/$category/$slug'
-      fullPath: '/articles/c/$category/$slug'
-      preLoaderRoute: typeof ArticlesCCategorySlugRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/articles/c/$category/$slug'
+      preLoaderRoute: typeof Char123LocaleChar125ArticlesCCategorySlugRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/l/$locale/articles/': {
-      id: '/l/$locale/articles/'
-      path: '/l/$locale/articles'
-      fullPath: '/l/$locale/articles/'
-      preLoaderRoute: typeof LLocaleArticlesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/l/$locale/articles/$slug': {
-      id: '/l/$locale/articles/$slug'
-      path: '/l/$locale/articles/$slug'
-      fullPath: '/l/$locale/articles/$slug'
-      preLoaderRoute: typeof LLocaleArticlesSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/articles/c/$category/p/$n': {
-      id: '/articles/c/$category/p/$n'
+    '/{-$locale}/articles/c/$category/p/$n': {
+      id: '/{-$locale}/articles/c/$category/p/$n'
       path: '/articles/c/$category/p/$n'
-      fullPath: '/articles/c/$category/p/$n'
-      preLoaderRoute: typeof ArticlesCCategoryPNRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/l/$locale/articles/p/$n': {
-      id: '/l/$locale/articles/p/$n'
-      path: '/l/$locale/articles/p/$n'
-      fullPath: '/l/$locale/articles/p/$n'
-      preLoaderRoute: typeof LLocaleArticlesPNRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/l/$locale/articles/c/$category/': {
-      id: '/l/$locale/articles/c/$category/'
-      path: '/l/$locale/articles/c/$category'
-      fullPath: '/l/$locale/articles/c/$category/'
-      preLoaderRoute: typeof LLocaleArticlesCCategoryIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/l/$locale/articles/c/$category/$slug': {
-      id: '/l/$locale/articles/c/$category/$slug'
-      path: '/l/$locale/articles/c/$category/$slug'
-      fullPath: '/l/$locale/articles/c/$category/$slug'
-      preLoaderRoute: typeof LLocaleArticlesCCategorySlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/l/$locale/articles/c/$category/p/$n': {
-      id: '/l/$locale/articles/c/$category/p/$n'
-      path: '/l/$locale/articles/c/$category/p/$n'
-      fullPath: '/l/$locale/articles/c/$category/p/$n'
-      preLoaderRoute: typeof LLocaleArticlesCCategoryPNRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$locale}/articles/c/$category/p/$n'
+      preLoaderRoute: typeof Char123LocaleChar125ArticlesCCategoryPNRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
   }
 }
 
+interface Char123LocaleChar125RouteRouteChildren {
+  Char123LocaleChar125LeaveRoute: typeof Char123LocaleChar125LeaveRoute
+  Char123LocaleChar125PrivacyRoute: typeof Char123LocaleChar125PrivacyRoute
+  Char123LocaleChar125RbCompoundRoute: typeof Char123LocaleChar125RbCompoundRoute
+  Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
+  Char123LocaleChar125ArticlesSlugRoute: typeof Char123LocaleChar125ArticlesSlugRoute
+  Char123LocaleChar125ArticlesIndexRoute: typeof Char123LocaleChar125ArticlesIndexRoute
+  Char123LocaleChar125ArticlesPNRoute: typeof Char123LocaleChar125ArticlesPNRoute
+  Char123LocaleChar125ArticlesCCategorySlugRoute: typeof Char123LocaleChar125ArticlesCCategorySlugRoute
+  Char123LocaleChar125ArticlesCCategoryIndexRoute: typeof Char123LocaleChar125ArticlesCCategoryIndexRoute
+  Char123LocaleChar125ArticlesCCategoryPNRoute: typeof Char123LocaleChar125ArticlesCCategoryPNRoute
+}
+
+const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
+  {
+    Char123LocaleChar125LeaveRoute: Char123LocaleChar125LeaveRoute,
+    Char123LocaleChar125PrivacyRoute: Char123LocaleChar125PrivacyRoute,
+    Char123LocaleChar125RbCompoundRoute: Char123LocaleChar125RbCompoundRoute,
+    Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
+    Char123LocaleChar125ArticlesSlugRoute:
+      Char123LocaleChar125ArticlesSlugRoute,
+    Char123LocaleChar125ArticlesIndexRoute:
+      Char123LocaleChar125ArticlesIndexRoute,
+    Char123LocaleChar125ArticlesPNRoute: Char123LocaleChar125ArticlesPNRoute,
+    Char123LocaleChar125ArticlesCCategorySlugRoute:
+      Char123LocaleChar125ArticlesCCategorySlugRoute,
+    Char123LocaleChar125ArticlesCCategoryIndexRoute:
+      Char123LocaleChar125ArticlesCCategoryIndexRoute,
+    Char123LocaleChar125ArticlesCCategoryPNRoute:
+      Char123LocaleChar125ArticlesCCategoryPNRoute,
+  }
+
+const Char123LocaleChar125RouteRouteWithChildren =
+  Char123LocaleChar125RouteRoute._addFileChildren(
+    Char123LocaleChar125RouteRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
   R404Route: R404Route,
-  ArticlesSlugRoute: ArticlesSlugRoute,
-  ArticlesIndexRoute: ArticlesIndexRoute,
-  ArticlesPNRoute: ArticlesPNRoute,
-  LLocaleIndexRoute: LLocaleIndexRoute,
-  ArticlesCCategorySlugRoute: ArticlesCCategorySlugRoute,
-  LLocaleArticlesSlugRoute: LLocaleArticlesSlugRoute,
-  ArticlesCCategoryIndexRoute: ArticlesCCategoryIndexRoute,
-  LLocaleArticlesIndexRoute: LLocaleArticlesIndexRoute,
-  ArticlesCCategoryPNRoute: ArticlesCCategoryPNRoute,
-  LLocaleArticlesPNRoute: LLocaleArticlesPNRoute,
-  LLocaleArticlesCCategorySlugRoute: LLocaleArticlesCCategorySlugRoute,
-  LLocaleArticlesCCategoryIndexRoute: LLocaleArticlesCCategoryIndexRoute,
-  LLocaleArticlesCCategoryPNRoute: LLocaleArticlesCCategoryPNRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

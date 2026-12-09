@@ -1,17 +1,32 @@
-import { buildUrl, type UrlScheme } from '@robusta/pyramids-routing';
-import type { ArticleIndexEntry } from '../content/article-index.js';
+import { buildUrl, type UrlScheme } from './url-scheme/index.ts';
+import type { ArticleIndexEntry } from '../content/article-index.ts';
 
 /**
  * The mapping from the v1 address space onto the v2 one.
  *
  * It is a function of the article index rather than a hand-kept table, which is
  * what keeps it from drifting: the day an article claims `solidity`, the rows
- * that mention it change without an edit. The three exported constants are the
- * v1 inventory no article index can produce — the raw markdown URLs, the tag
- * URLs, the declared category paths — read once from the v1 code and frozen.
+ * that mention it change without an edit. The exported constants are the v1
+ * inventory no article index can produce — the Locales v1 published, the raw
+ * markdown URLs, the tag URLs, the declared category paths — read once from the
+ * v1 code and frozen, the slugs of the articles v1 published among them.
+ * Every source is computed with them alone; only the
+ * destinations read the scheme of the v2 site, each in the language of its v1
+ * page.
  *
  * This module imports nothing from React on purpose: it is executed by
  * `scripts/emit-v1-map.mjs` in plain Node.
+ *
+ * Design: features/__done/pyramid-v2-epic/__done/seo-url-scheme/seo-url-scheme.design.md
+ * Requirements: R-URLSCHEME-14, R-URLSCHEME-15, R-URLSCHEME-25, R-URLSCHEME-26, R-URLSCHEME-27, R-URLSCHEME-28
+ * Design: features/__done/pyramid-v2-epic/__done/migrate-learn-content/migrate-learn-content.design.md
+ * Requirements: R-MIGRATELEARN-61
+ * Design: features/__done/pyramid-v2-epic/__done/default-locale-fr/default-locale-fr.design.md
+ * Requirements: R-DEFAULTLOCALE-21, R-DEFAULTLOCALE-22
+ * Design: features/__done/pyramid-v2-epic/__done/default-locale-at-root/default-locale-at-root.design.md
+ * Requirements: R-ROOTLOCALE-81
+ * Design: features/__done/pyramid-v2-epic/__done/restore-v1-urls/restore-v1-urls.design.md
+ * Requirements: R-RESTOREV1-41, R-RESTOREV1-42, R-RESTOREV1-43
  */
 
 export type V1Destination =
@@ -25,7 +40,13 @@ export interface V1MappingRow {
   note?: string;
 }
 
-/** From `apps/robusta/src/logic/categories/robusta-categories.ts`. */
+/** The Locales v1 published under `/learn`: `en` unmarked, `fr` under `/learn/fr`. */
+export const V1_LOCALES: Pick<UrlScheme, 'defaultLocale' | 'otherLocales'> = {
+  defaultLocale: 'en',
+  otherLocales: ['fr'],
+};
+
+/** From `6c57bc3:apps/robusta/src/logic/categories/robusta-categories.ts`. */
 export const V1_DECLARED_CATEGORY_PATHS: readonly string[][] = [
   ['blockchain'],
   ['blockchain', 'ethers-js'],
@@ -52,6 +73,25 @@ export const V1_TAG_URLS: readonly string[] = [
   '/learn/tag/react',
   '/learn/tag/rxjs',
   '/learn/tag/back',
+];
+
+/**
+ * The slugs of the eleven articles v1 published. An article of the v2 corpus
+ * outside this list, a translation written after v1, has no v1 address, so it
+ * gets no article row.
+ */
+export const V1_ARTICLE_SLUGS: readonly string[] = [
+  'ledger-versus-metamask',
+  'tooling-for-solidity-coders',
+  'provenance-des-rendements-du-yield-farming-dans-la-blockchain',
+  'the-source-of-yield-farming-profits',
+  'pourquoi-jai-migre-de-gatsby-vers-nextjs',
+  'why-i-made-the-migration-from-gatsby-toward-nextjs',
+  'completing-a-rxjs-observable-with-another',
+  'easy-automation-with-sonoff-and-javascript',
+  'quel-langage-pour-progresser-dans-sa-carriere',
+  'applying-correctly-classname-with-styled-components',
+  'leaving-gmail',
 ];
 
 /**
@@ -104,15 +144,16 @@ const V1_ARTICLE_DISCRIMINANT = 's';
 const V1_ROLL_DISCRIMINANT = 'page';
 const V1_HOME = '/learn';
 
+/** Every v1 address, led to the page `scheme` builds in the language of its v1 page. */
 export function v1UrlMap(
   scheme: UrlScheme,
   articles: readonly ArticleIndexEntry[],
 ): V1MappingRow[] {
-  const locales = [scheme.defaultLocale, ...scheme.otherLocales];
+  const locales = [V1_LOCALES.defaultLocale, ...V1_LOCALES.otherLocales];
 
   return [
     ...blogHomeRows(scheme, locales),
-    ...blogRollRows(scheme, locales),
+    ...blogRollRows(locales),
     ...categoryRows(scheme, locales, articles),
     ...articleRows(scheme, articles),
     ...tagRows(scheme, articles),
@@ -126,7 +167,7 @@ export function v1UrlMap(
 
 function blogHomeRows(scheme: UrlScheme, locales: readonly string[]): V1MappingRow[] {
   return locales.map((locale) => ({
-    from: v1Path(scheme, locale, []),
+    from: v1Path(locale, []),
     destination: {
       kind: 'permanent' as const,
       to: buildUrl(scheme, { kind: 'blog-home', locale, page: 1 }),
@@ -134,12 +175,9 @@ function blogHomeRows(scheme: UrlScheme, locales: readonly string[]): V1MappingR
   }));
 }
 
-function blogRollRows(
-  scheme: UrlScheme,
-  locales: readonly string[],
-): V1MappingRow[] {
+function blogRollRows(locales: readonly string[]): V1MappingRow[] {
   return locales.map((locale) => ({
-    from: v1Path(scheme, locale, [V1_ROLL_DISCRIMINANT, ':n']),
+    from: v1Path(locale, [V1_ROLL_DISCRIMINANT, ':n']),
     destination: {
       kind: 'none' as const,
       why: 'v1 never generated one: its corpus of 11 articles never reached the roll size of 12',
@@ -167,12 +205,12 @@ function categoryRows(
         path.length > 1 ? `flattened to its leaf '${leaf}'` : undefined;
 
       rows.push({
-        from: v1Path(scheme, locale, path),
+        from: v1Path(locale, path),
         destination: { kind: 'permanent', to },
         ...(note === undefined ? {} : { note }),
       });
       rows.push({
-        from: v1Path(scheme, locale, [...path, V1_ROLL_DISCRIMINANT, ':n']),
+        from: v1Path(locale, [...path, V1_ROLL_DISCRIMINANT, ':n']),
         destination: { kind: 'permanent', to },
         note: 'the page number is dropped',
       });
@@ -185,19 +223,20 @@ function categoryRows(
 /**
  * An article row's source is the URL the v1 build generated, which carries no
  * locale segment whatever the article's locale (R-MIGRATELEARN-61).
- * `apps/robusta/src/app/learn/[...path]/page.tsx:59` emits
+ * `6c57bc3:apps/robusta/src/app/learn/[...path]/page.tsx:59` emits
  * `path: [...post.categories, 's', post.slug]` for every article, and every blog
  * route is `force-static`, so `/learn/fr/...` 404s on the live site while
  * `/learn/{category}/s/{slug}` is what v1 published for a French article as much
  * as for an English one.
  *
- * The fixture corpus hid this: it costs nothing until an article of a
- * non-default locale exists. With the real corpus it costs three rows, whose
- * true addresses would otherwise fall through to the `/learn/:path*` namespace
- * rule and answer 410 Gone — three indexed article URLs retired by accident.
+ * The fixture corpus hid this: it costs nothing until an article of a Locale
+ * other than v1's default exists. With the real corpus it costs three rows,
+ * whose true addresses would otherwise fall through to the `/learn/:path*`
+ * namespace rule and answer 410 Gone — three indexed article URLs retired by
+ * accident.
  *
- * A non-default-locale article gets a second row at the locale-marked form,
- * reaching the same v2 URL. That costs three rows and matches what the category
+ * An article of a Locale other than v1's default gets a second row at the
+ * locale-marked form, reaching the same v2 URL. That costs three rows and matches what the category
  * class already does, AC-URLSCHEME-62 requiring `/learn/fr/javascript/page/2` to
  * have a destination.
  */
@@ -206,7 +245,10 @@ function articleRows(
   articles: readonly ArticleIndexEntry[],
 ): V1MappingRow[] {
   return articles
-    .filter((article) => article.category !== undefined)
+    .filter(
+      (article) =>
+        article.category !== undefined && V1_ARTICLE_SLUGS.includes(article.slug),
+    )
     .flatMap((article) => {
       const category = article.category as string;
       const tail = [
@@ -225,12 +267,12 @@ function articleRows(
       };
 
       const rows: V1MappingRow[] = [
-        { from: v1Path(scheme, scheme.defaultLocale, tail), destination },
+        { from: v1Path(V1_LOCALES.defaultLocale, tail), destination },
       ];
 
-      if (article.locale !== scheme.defaultLocale) {
+      if (article.locale !== V1_LOCALES.defaultLocale) {
         rows.push({
-          from: v1Path(scheme, article.locale, tail),
+          from: v1Path(article.locale, tail),
           destination,
           note: `the locale-marked form; v1 published this article at the unmarked one`,
         });
@@ -242,7 +284,8 @@ function articleRows(
 
 /**
  * A tag reaches the category page of the same name when that category has a
- * page, and the blog home otherwise. A tag is never promoted to a category to
+ * page, and the blog home otherwise, both in v1's default Locale: v1 published
+ * its tag pages unmarked. A tag is never promoted to a category to
  * make a redirect land: an article carries at most one category
  * (BR-PYRAMID-9), and the address a tag page would take is reserved and unbuilt.
  */
@@ -256,7 +299,7 @@ function tagRows(
       from: url,
       destination: {
         kind: 'permanent' as const,
-        to: categoryOrHome(scheme, scheme.defaultLocale, tag, articles),
+        to: categoryOrHome(scheme, V1_LOCALES.defaultLocale, tag, articles),
       },
     };
   });
@@ -301,14 +344,13 @@ function rawMarkdownRows(
 }
 
 function imageRows(): V1MappingRow[] {
+  const destination = {
+    kind: 'none' as const,
+    why: 'where the images end up on v2 is migrate-learn-content’s deliverable, so they fall through to 404 rather than being declared retired',
+  };
   return [
-    {
-      from: `${V1_HOME}/:path*/images/:file`,
-      destination: {
-        kind: 'none',
-        why: 'where the images end up on v2 is migrate-learn-content’s deliverable, so they fall through to 404 rather than being declared retired',
-      },
-    },
+    { from: `${V1_HOME}/images/:file`, destination },
+    { from: `${V1_HOME}/:category/${V1_ARTICLE_DISCRIMINANT}/images/:file`, destination },
   ];
 }
 
@@ -328,7 +370,7 @@ function portfolioRows(): V1MappingRow[] {
 function developmentLeftoverRows(): V1MappingRow[] {
   const why = 'development leftover with no editorial value';
   return [
-    { from: '/', destination: { kind: 'none', why: 'the v2 landing serves the same URL' } },
+    { from: '/', destination: { kind: 'none', why: 'the v2 site serves its English landing page at this same address' } },
     { from: '/prosemirror/:path*', destination: { kind: 'none', why } },
     { from: '/test/:path*', destination: { kind: 'none', why } },
     { from: '/_design-test', destination: { kind: 'none', why } },
@@ -340,7 +382,7 @@ function namespaceRows(): V1MappingRow[] {
     {
       from: `${V1_HOME}/:path*`,
       destination: { kind: 'gone' },
-      note: 'the namespace rule, served by the /learn route handler rather than by a redirect: it answers for every document URL no row above claimed',
+      note: 'the namespace rule, served by the last rule of _redirects: it answers for every document URL no row above claimed',
     },
   ];
 }
@@ -367,8 +409,8 @@ function v1CategoryPath(category: string): string[] {
   return declared === undefined ? [category] : [...declared];
 }
 
-function v1Path(scheme: UrlScheme, locale: string, tail: readonly string[]): string {
+function v1Path(locale: string, tail: readonly string[]): string {
   const segments =
-    locale === scheme.defaultLocale ? [...tail] : [locale, ...tail];
+    locale === V1_LOCALES.defaultLocale ? [...tail] : [locale, ...tail];
   return segments.length === 0 ? V1_HOME : `${V1_HOME}/${segments.join('/')}`;
 }

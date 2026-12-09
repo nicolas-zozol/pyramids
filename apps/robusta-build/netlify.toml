@@ -2,16 +2,123 @@
 # The base directory is unset, so install and build run at the repository root:
 # every path below is relative to it, and the root .nvmrc picks Node 22.
 #
-# Netlify publishes the prerendered client output and nothing else: no function,
-# no redirect rule, no header rule, no plugin.
+# Netlify publishes the prerendered client output. The one edge function,
+# hello-visits, runs before the cache on the home of each Locale: it reads the
+# cookies rb_visits and rb_seen, serves the home with or without its hello band
+# (the second version is prerendered at /no-hello, /fr/no-hello, /es/no-hello)
+# and sets the cookies after the cache. It declares no cache, so the files it asks
+# for are cached, one per version, and the response of the function is not. The
+# build has no plugin. The first redirect rule, forced and matching the Netlify
+# subdomain alone, leads every path of robusta-build.netlify.app permanently to
+# the same path on www.robusta.build; www, branch deploys and deploy previews
+# answer under their own host and are not redirected.
+#
+# The default Locale is served unprefixed, `/` being its landing page, an
+# index.html like any other page. Two redirect rules lead a page marked with the
+# default Locale permanently to the same page unmarked: `/en` to `/`, `/en/{rest}`
+# to `/{rest}`. Without `force`, and no file existing under `en`, they always
+# apply; a target the site does not build answers 404.
+#
+# /math and everything under it is the math site (repository
+# nicolas-zozol/symetries), served by the Caddy of the Robusta machine on
+# machine.robusta.build. A forced proxy rule, status 200, keeps its pages under
+# www.robusta.build; the rule also matches /math alone.
+#
+# The build also writes dist/client/_redirects, the v1 addresses of the v1 map
+# (scripts/emit-redirects.mjs). Netlify reads it before the rules below, so a v1
+# address on robusta-build.netlify.app takes two redirects. None of its rules is
+# forced: every page the site builds keeps its answer.
 
 [build]
   command = "node --version && yarn --version && yarn config get yarnPath && yarn build:robusta"
   publish = "apps/robusta-build/dist/client"
-  # Exit 0 skips the build. A change under these paths exits 1, an unknown
-  # cached ref exits 128, and both build.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/robusta-build packages/pyramids-routing packages/pyramids-content packages/robusta-design-system package.json yarn.lock .yarnrc.yml .nvmrc"
+  edge_functions = "apps/robusta-build/netlify/edge-functions"
+  # Exit 0 skips the build. scripts/netlify-ignore.mjs exits 0 only when no
+  # commit of base..COMMIT_REF touches the site, a module it reaches through the
+  # four dependency fields of the manifests at COMMIT_REF, or a root install file.
+  # The base is CACHED_COMMIT_REF, except in production: the cached ref is the
+  # last commit built on any branch and would hide from main the code a branch
+  # deploy already built (FIX-PYRAMID-1), so the base is the commit the live site
+  # publishes at /deploy-commit.txt, read from $URL or www.robusta.build
+  # (FIX-PYRAMID-3). An absent, unknown or equal base, a base off the first-parent
+  # history of COMMIT_REF, an unreadable live commit and any error exit 1 and
+  # build. It prints one line, `skip: <reason>` or `build: <reason>`.
+  ignore = "node apps/robusta-build/scripts/netlify-ignore.mjs @robusta/robusta-build"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/fr"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/fr/"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/es"
+
+[[edge_functions]]
+  function = "hello-visits"
+  path = "/es/"
+
+# The internal address of the home without its band is never indexed.
+[[headers]]
+  for = "/no-hello"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/fr/no-hello"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/es/no-hello"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+# The commit of the live build, read by the ignore rule of the next production.
+[[headers]]
+  for = "/deploy-commit.txt"
+  [headers.values]
+    Cache-Control = "no-cache"
 
 [build.environment]
   # Netlify's default, --ignore-optional, is an unknown option to yarn 4.
   YARN_FLAGS = "--immutable"
+
+[[redirects]]
+  from = "https://robusta-build.netlify.app/*"
+  to = "https://www.robusta.build/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/en/*"
+  to = "/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/math/*"
+  to = "https://machine.robusta.build/math/:splat"
+  status = 200
+  force = true
+
+# The waiting list popup calls the API of Robusta Build. Production and a local
+# build without the variable call https://api.robusta.build. Branch deploys and
+# deploy previews call the recette API, which answers a deploy preview only if its
+# origin is listed in CORS_ORIGINS of apps/api/deploy/env/recette.env.
+[context.branch-deploy.environment]
+  ROBUSTA_API_ORIGIN = "https://api.recette.robusta.build"
+
+[context.deploy-preview.environment]
+  ROBUSTA_API_ORIGIN = "https://api.recette.robusta.build"

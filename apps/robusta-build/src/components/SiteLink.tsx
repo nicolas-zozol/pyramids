@@ -1,24 +1,38 @@
-import { Link } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import type { SkLinkProps } from '@robusta/pyramids-design-system';
+import { Link, useRouterState } from '@tanstack/react-router';
+import { urlScheme } from '../routing/scheme.ts';
+import { parseUrl } from '../routing/url-scheme/index.ts';
 
-interface SiteLinkProps {
-  /** A URL `buildUrl` produced. */
-  href: string;
-  hrefLang?: string;
-  lang?: string;
-  children: ReactNode;
+const CURRENT_PAGE_ONLY = { exact: true, includeSearch: false };
+const NO_ACTIVE_CLASS = {};
+
+/** True when a link to `href` loads the document from the server: its path is a landing page, unless it is a fragment of the landing page it stands on. */
+export function reloadsDocument(href: string, currentPath: string): boolean {
+  const hashAt = href.indexOf('#');
+  const path = hashAt === -1 ? href : href.slice(0, hashAt);
+  const target = parseUrl(urlScheme, path);
+  if (target?.kind !== 'landing') {
+    return false;
+  }
+  const current = parseUrl(urlScheme, currentPath);
+  const sameLanding =
+    current?.kind === 'landing' && current.locale === target.locale;
+  return !(hashAt !== -1 && sameLanding);
 }
 
-const CURRENT_PAGE_ONLY = { exact: true };
+/** The one place a built URL becomes a router link, and the link component the site hands the design system; a landing page is a full navigation, so the server counts the visit and chooses the version. */
+export function SiteLink({ href, children, ...anchor }: SkLinkProps) {
+  const currentPath = useRouterState({
+    select: (state) => state.location.pathname,
+  });
 
-/** The one place a built URL becomes a router link, so no route path is composed elsewhere. */
-export function SiteLink({ href, hrefLang, lang, children }: SiteLinkProps) {
   return (
     <Link
+      {...anchor}
+      reloadDocument={reloadsDocument(href, currentPath)}
       to={href}
-      hrefLang={hrefLang}
-      lang={lang}
       activeOptions={CURRENT_PAGE_ONLY}
+      activeProps={NO_ACTIVE_CLASS}
     >
       {children}
     </Link>

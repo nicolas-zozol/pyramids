@@ -1,111 +1,83 @@
 # Ubiquitous Language
 
-The shared vocabulary of Pyramids. Every story, design doc and business rule uses these terms and no synonyms. A term that does not appear here is either implementation detail or a term still to be agreed — propose it before using it in a rule.
+Le vocabulaire partagé de Pyramids.
 
-Bootstrapped on 2026-07-29 from the existing code and from the pyramid-v2 epic. Terms marked _v1_ describe the legacy site and are expected to disappear with v2. Three terms were added on 2026-07-30 by `bulkman resolve` as delegated registrar, from arbitrations C4 and LANDING Open Question 1 of `pyramid-v2.bulk.md`: Page copy, Indexable page, Related articles. Four more on 2026-07-31 by the same path, from Gaps 2 and 3 of `seo-url-scheme.design.md` and Gaps 2 and 3 of `unblock-build.design.md`: Tag, Content root, Clean checkout, Green set. The same day, epicman as registrar added Canonical URL and corrected the roll-size clause of Blog roll, from Gaps 1 and 2 of `seo-url-scheme.story.md`, then added Published article and Translation identifier from Gap 1 of `content-source.design.md`. Published article closes a term the glossary had been using without defining, in its Related articles entry. On 2026-08-01, epicman as registrar added Asset root, from the arbitration of Gap 2 of `migrate-learn-content.design.md`: the four tests route a definition to the glossary rather than to `business-rules.md`, and the registrar records the wording the arbitration supplied rather than coining one. On 2026-08-02, the same registrar corrected Content source, which still announced an open point of the v2 epic: both halves of that point are closed — request time by BR-PYRAMID-7, recorded on 2026-07-30, and build time by the measurement of `content-source.story.md`, dated 2026-07-31 and shipped as `82c154f`, which found one read per build process and none on a served request. The entry cites the rule by identifier rather than restating it, and nothing is recorded in `business-rules.md`: the correction is a definition, and the rule that settles the question already exists.
+## Produit
 
-## Product
+Pyramid : L'ensemble des modules qui peuvent servir à plusieurs sites (BR-PYRAMID-12). Ce n'est pas un site.
 
-Pyramid
-: The reusable base that turns content plus a design system into a deployable SEO site. It is not a site itself; it is what several sites are built from.
+Site : Un domaine déployé, robusta.build ou dakar.surf. Un site porte un design system, qu'il peut partager avec d'autres sites (BR-PYRAMID-3). Ce qu'il est seul à utiliser lui appartient, schéma d'URL et lecture du corpus compris (BR-PYRAMID-12), sauf son design system, qui reste un module même quand il est seul à l'employer (BR-PYRAMID-13).
 
-Site
-: One deployed domain built on the pyramid — robusta.build, dakar.surf. A site owns its content, its design system and its configuration; it borrows everything else.
+Site configuration : La source de vérité propre à chaque site : domaine, nom du site, logo, Locale par défaut et autres Locales, réglages du blog, contact, et la page copy de chaque Locale. Elle vit dans `src/seopyramids.config.ts`, à l'intérieur du site.
 
-Site configuration
-: The per-site source of truth: domain, site name and title, mission, logo, default locale, other locales, blog settings. Lives in `src/seopyramids.config.ts` inside the site.
+Design system : Chaque site en porte un (BR-PYRAMID-3). C'est l'identité visuelle d'un site : les tokens de couleur et de typographie, les assets de marque, et les primitives et les sections construites dessus. Un design system est un module, que plusieurs sites peuvent partager en tout ou en partie.
 
-Design system
-: The visual identity of one site: colour and typography tokens, brand assets, and the primitives and page surfaces built on them. One design system per site; they are not shared between sites.
+Section : Un bloc pleine largeur d'une page, rendu par un composant du design system : `SiteHeader`, `Hero`, `ServicesGrid`, `FlowDiagram`, `PrinciplesList`, `NotesPreview`, `CTA`, `SiteFooter`. Une section est faite de primitives, et son texte est la page copy que le site lui passe (BR-PYRAMID-8). La partie d'un article qu'ouvre un titre `h2` n'est pas une section.
 
-Design token
-: A named visual value (colour, font, spacing) exposed as a CSS variable and consumed by components. Tokens are the only sanctioned way for a component to know a colour.
+Design token : Une valeur visuelle nommée (couleur, police, espacement), exposée comme variable CSS et consommée par les composants. Les tokens sont le seul moyen admis pour qu'un composant connaisse une couleur.
 
-Landing page
-: The home page of a site, built from the site's design system. It is a marketing surface, distinct from any content page.
+Breakpoint : Une largeur d'écran à partir de laquelle la mise en page d'une section change. Le design system d'un site les fixe ; celui de robusta.build en a cinq, `sm`, `md`, `lg`, `xl` et `2xl` : 40, 48, 64, 80 et 96rem. 320 px, la largeur minimale que tiennent les sections, n'en est pas un.
 
-Page copy
-: The wording a visitor reads on a page, supplied by the site that publishes it.
+Landing page : La page d'accueil d'une Locale, faite de sections et distincte de toute page de contenu. Chaque Locale a la sienne, même sans article publié : `/` est celle de la Locale par défaut, `en` sur robusta.build, et chaque autre Locale a la sienne à son marqueur, `/fr`, `/es`.
 
-## Content
+Page copy : Le texte qu'un visiteur lit sur une page, fourni par le site qui la publie. Un texte dessiné dans un asset de marque, comme le wordmark, n'en est pas : il appartient au design system.
 
-Article
-: A piece of written content published on a site, addressed by its slug. The v2 term. _v1_ called the same thing a post and served it under `/learn`.
+RB Compound : Le nom sous lequel robusta.build présente le workflow Compound et l'offre de services de Nicolas aux équipes et aux responsables techniques qui produisent du logiciel avec des agents IA, en deux versions : open source et gratuite, ou complète, seulement avec un accompagnement payant.
 
-Published article
-: An article a site serves, which it does only when the article declares itself published (BR-PYRAMID-10); an article that does not is written and kept, and carries no page.
+## Contenu
 
-Category
-: The classification an article belongs to. An article claims at most one (BR-PYRAMID-9), which is what makes a category readable in an article's address, and a category is exactly one segment: categories do not nest. Each category has its own page. _v1_ declared nested paths such as `javascript/typescript`; on v2 such a path names its leaf.
+Article : Un contenu écrit publié sur un site, adressé par son slug. C'est le terme v2. La _v1_ appelait la même chose un post et la servait sous `/learn`.
 
-Tag
-: A classification an article may carry freely, any number of them, alongside the single category it may claim (BR-PYRAMID-9). A tag is metadata: it has no page of its own today, and the URL scheme reserves an address for the tag page it must stay able to grow.
+Published article : Un article qu'un site sert, ce qu'il ne fait que si l'article se déclare publié (BR-PYRAMID-10) ; un article qui ne le fait pas est écrit et conservé, et n'a pas de page.
 
-Blog roll
-: The paginated list of articles shown on a category or blog home page. Its length per page is the roll size, a constant of 12 rather than a per-site setting: a site configuration exposes the value, it does not choose it.
+Category : La classification à laquelle appartient un article. Un article en revendique au plus une (BR-PYRAMID-9), ce qui rend une category lisible dans l'adresse d'un article, et une category tient en exactement un segment : les categories ne s'imbriquent pas. Chaque category a sa propre page. La _v1_ déclarait des chemins imbriqués comme `javascript/typescript` ; en v2, un tel chemin désigne sa feuille.
 
-Slug
-: The stable, URL-safe identifier of an article or category. A slug never changes once published — changing it breaks indexed URLs.
+Tag : Une classification qu'un article peut porter librement, en nombre quelconque, à côté de la seule category qu'il peut revendiquer (BR-PYRAMID-9). Un tag est une métadonnée : il n'a pas de page propre aujourd'hui, et le schéma d'URL réserve une adresse pour la page de tag qu'il doit pouvoir accueillir.
 
-Locale
-: The language a page is served in. A site has one default locale, which carries no marker in the URL, and zero or more other locales, which do.
+Blog roll : La liste paginée d'articles affichée sur une page de category ou sur l'accueil du blog. Sa longueur par page est la roll size, une constante de 12 et non un réglage par site : une site configuration expose la valeur, elle ne la choisit pas.
 
-Translation identifier
-: The durable value shared by the locale versions of one article, which is what makes them linkable to each other.
+Slug : L'identifiant stable d'un article ou d'une category, utilisable tel quel dans une URL. Un slug ne change jamais une fois publié — le changer casse des URL indexées.
 
-Content source
-: Where a site's articles come from — today, markdown files shipped with the site, in a tree the site declares and the shared base knows how to read. It is read while a site builds, once per build process, and never while a site serves a request (BR-PYRAMID-7).
+Locale : La langue dans laquelle une page est servie. Un site a une Locale par défaut, qui ne porte aucun marqueur dans l'URL (BR-PYRAMID-14), et zéro ou plusieurs autres Locales, qui portent chacune le sien en premier segment, `/fr`, `/es`.
 
-Content root
-: The single segment under which a site publishes its content section, named by the site configuration. `articles` for robusta.build; another site names its own.
+Translation identifier : La valeur durable que partagent les versions d'un même article dans chaque locale, et qui permet de les relier entre elles.
 
-Asset root
-: The URL prefix under which a site publishes the files its articles reference. It is not the content root: it carries no page, it addresses files rather than pages, and a site names its own.
+Original : La version publiée d'un article dont une autre version est la traduction. Un article qui ne se déclare la traduction d'aucun autre est son propre original, y compris quand deux versions partagent un translation identifier sans original déclaré. Une traduction dont l'original n'est pas publié reste servie, sans lien vers lui.
 
-Discriminant
-: A segment of a URL that states what kind of page follows. The v2 set is four — `l` for the locale, `c` for a category, `p` for a roll page, and `t`, which reserves the address of a tag page the scheme keeps possible without building it. They belong to the shared base, they are reserved words at every level of the scheme, and they exist so pages can be pregenerated at build time instead of resolved at runtime. _v1_ used the locale, `page` for the blog roll and `s` for a post.
+Stale translation : Une traduction qui se déclare publiée dont l'original a changé de titre, d'excerpt ou de corps depuis qu'elle a été déclarée à jour. Un site la publie (BR-PYRAMID-15), et la build la signale. Un changement de category, de tags, de date, de couverture ou de blancs seuls n'en fait pas une, une traduction non publiée non plus (BR-PYRAMID-10).
 
-Canonical URL
-: The single form of a URL under which a site serves a page — the form the scheme itself produces. Every other form addressing the same page, such as an explicit first roll page, a marked default locale, a trailing slash or a different letter case, redirects to it permanently. Canonicality is the property of being that form, not a second term.
+Content source : L'origine des articles d'un site : une arborescence de fichiers markdown que le site déclare et lit. Elle est lue pendant la build d'un site, une fois par processus de build, et jamais pendant qu'un site sert une requête (BR-PYRAMID-7).
 
-Indexable page
-: A page a site offers to search engines. A page is indexable when it is addressed by a URL of its own and carries content of its own; a page that only routes, redirects, or repeats what another page already holds is not.
+Content root : Le segment unique sous lequel un site publie son contenu, nommé par la site configuration. `articles` pour robusta.build ; un autre site nomme le sien.
 
-Related articles
-: The articles a site offers a reader at the end of an article, chosen among published articles of the same locale from the categories and tags they share. An article with nothing relevant to offer has no related articles, and the set is then empty.
+Asset root : Le préfixe d'URL sous lequel un site publie les fichiers que ses articles référencent. Ce n'est pas le content root : il ne porte aucune page, il adresse des fichiers et non des pages, et chaque site nomme le sien.
 
-## Delivery
+Discriminant : Un segment d'URL qui indique quel type de page suit. Le schéma d'URL du site en compte trois : `c` pour une category, `p` pour une page de roll, et `t`, qui réserve l'adresse d'une page de tag sans la construire. Ce sont des mots réservés du schéma d'URL du site, et ils existent pour que les pages puissent être prégénérées à la build au lieu d'être résolues au runtime. La _v1_ utilisait la locale, `page` pour le blog roll et `s` pour un post.
 
-Workspace
-: One yarn package in the monorepo. Three kinds: an app (a deployable site or demo), a package (a shared library), a service (a backend process).
+Canonical URL : La forme d'une URL que produit le schéma, la seule que le site construit pour une page : sans préfixe pour une page de la Locale par défaut, et sans barre finale, sauf `/`. Une autre forme reçoit une redirection permanente de l'hébergeur pour `/en`, `/en/…` et une barre finale, `/fr/` compris ; pour une majuscule, une redirection permanente quand la forme minuscule existe, un 404 sinon ; un 404 pour une première page de roll explicite, une adresse sous `/l/` ou une Locale que le site ne déclare pas. Une redirection ne promet pas de page : sa cible peut répondre 404. La canonicité est la propriété d'être cette forme, pas un second terme.
 
-Build chain
-: The ordered rebuild of the shared packages that must complete before any site builds. A site never reads a package's sources, only its build output.
+Indexable page : Une page qu'un site propose aux moteurs de recherche. Une page est indexable quand elle est adressée par une URL qui lui est propre et porte un contenu qui lui est propre ; une page qui ne fait que router, rediriger, ou répéter ce qu'une autre page contient déjà ne l'est pas.
 
-Clean checkout
-: A checkout carrying no installed dependency and no build output anywhere in its ancestry. A git worktree beside an installed repository is not one.
+Related articles : Les articles qu'un site propose à un lecteur à la fin d'un article, choisis parmi les published articles de la même locale d'après les categories et les tags qu'ils partagent. Un article qui n'a rien de pertinent à proposer n'a pas de related articles, et l'ensemble est alors vide.
 
-Green set
-: The named collection of workspaces that must build from a clean checkout: the build chain plus every site the repository claims to ship.
+## Livraison
 
-Watcher
-: A rebuild loop kept running during development so a package edit reaches the running site. Without it, the site keeps serving the previous build output.
+Workspace : L'ensemble du code et de la documentation du projet.
 
-## Observability
+Module : Du code qui a son propre manifeste de build et dont des apps ou d'autres modules dépendent ; il vit sous `packages/`. App, module et package sont définis dans `CLAUDE.md`, vocabulaire des composants.
 
-Telemetry
-: Structured logs and spans emitted by a site and shipped to the collector. Available in the base, deliberately switched off for the v2 site.
+Build chain : La reconstruction ordonnée des modules, qui doit aboutir avant la build de tout site. « Package » y désigne un répertoire d'une app ou d'un module. Un site ne lit d'un module que ce que son manifeste exporte, construit ou non.
 
-Intent
-: A named, hierarchical, lifecycle-tracked visitor action — the product-analytics unit of the intel tool. Two client implementations exist; both are stubs today.
+Clean checkout : Un checkout sans aucune dépendance installée ni build output nulle part dans son ascendance. Un worktree git à côté d'un dépôt déjà installé n'en est pas un.
 
-## Method
+Green set : L'ensemble nommé des apps et des modules qui doivent se construire depuis un clean checkout : la build chain plus chaque site que le dépôt prétend livrer.
 
-Epic
-: A body of work grouping several stories, recorded in `features/<epic>/<epic>.epic.md`.
+## Inscriptions
 
-Story
-: One feature, recorded in `features/<epic>/<feature>/<feature>.story.md`, active until landed. The unit of work.
+Liste d'attente (waiting list) : La liste des adresses qui attendent l'ouverture d'un produit, aujourd'hui Rooftop. Une adresse y figure une seule fois, en minuscules et sans espaces de bord ; la liste est stockée par `apps/api`.
 
-Business rule
-: A constraint the business can decide on, stated in the terms above and independent of any solution. Registry: `business-rules.md`.
+Champ leurre (honeypot) : Le champ `website` du formulaire, hors de l'écran pour un visiteur. Un bot qui le remplit fait rejeter son inscription : rien n'entre dans la liste et la soumission part en quarantaine.
+
+Page de départ (leave page) : La page où l'inscrit saisit son adresse pour la retirer de la liste d'attente, dans chaque Locale (`/leave`, `/fr/leave`, `/es/leave`). Elle est `noindex`.
+
+Jeton de sortie : Le jeton aléatoire délivré à chaque adresse inscrite. Il sort l'adresse de la liste quand il est présenté à `DELETE`, mais aucun envoi d'email ne le porte encore : la sortie se fait par l'adresse saisie sur la page de départ (BR-ROBUSTA-3).

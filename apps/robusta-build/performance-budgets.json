@@ -1,0 +1,12 @@
+{
+  "budgets": { "minScore": 90, "maxLongPaintTasks": 0 },
+  "longPaintTaskMs": 50,
+  "maxSpread": 0.1,
+  "hypotheses": {
+    "pmf-background": { "confirmedAt": 0.5, "dismissedBelow": 0.1 },
+    "mascot": { "confirmedAt": 2, "dismissedBelow": 1.25 },
+    "blocking-css": { "confirmedAt": 300, "dismissedBelow": 100 },
+    "static-js": { "confirmedAt": 200, "dismissedBelow": 100 },
+    "fonts": { "confirmedAt": 150, "dismissedBelow": 75 }
+  }
+}

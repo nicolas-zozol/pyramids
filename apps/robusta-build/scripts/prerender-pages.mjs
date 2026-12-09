@@ -1,19 +1,32 @@
 /**
- * The page list the prerender walks: `/`, `/404`, then every URL the corpus
- * derives, built with the scheme's single builder. It reads the seams compiled
- * under `.routing-dist`, and refuses a route tree that does not follow the
- * configured content root.
+ * The page list the prerender walks: the landing page of every Locale, `/`
+ * first, written as `index.html`, then the internal address of each landing
+ * page (the home without its hello band), then `/404`, then every URL the
+ * corpus derives, built with the scheme's single builder. It loads the `.ts` seams
+ * under `src` through Node type stripping, and refuses a route tree that does
+ * not follow the configured content root.
  *
- * Design: features/pyramid-v2-epic/tanstack-start-migration/tanstack-start-migration.design.md
+ * Design: features/__done/pyramid-v2-epic/__done/default-locale-at-root/default-locale-at-root.design.md
+ * Requirements: R-ROOTLOCALE-24
+ * Design: features/__done/pyramid-v2-epic/__done/tanstack-start-migration/tanstack-start-migration.design.md
  * Requirements: R-TANSTACK-21, R-TANSTACK-23, R-TANSTACK-26
+ * Design: features/__done/pyramid-v2-epic/__done/multilingual-site/multilingual-site.design.md
+ * Requirements: R-MULTILINGUAL-04
+ * Design: features/leavelist/leavelist.design.md
+ * Requirements: R-LEAVELIST-23
+ * Design: features/micro-intro-visits/micro-intro-visits.design.md
+ * Requirements: R-HELLOVISITS-41, R-HELLOVISITS-44
  */
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const compiled = join(app, '.routing-dist');
+const source = join(app, 'src');
 
+const LOCALE_SEGMENT = '{-$locale}';
+const LAYOUT_ROUTE = `${LOCALE_SEGMENT}/route.tsx`;
+const LANDING_ROUTE = `${LOCALE_SEGMENT}/index.tsx`;
 const CONTENT_SHAPES = [
   'index.tsx',
   'p/$n.tsx',
@@ -23,30 +36,60 @@ const CONTENT_SHAPES = [
   'c/$category/$slug.tsx',
 ];
 
-/** `/`, `/404`, then every URL contentUrls derives (R-URLSCHEME-30 checked first). */
+/** The landing pages, `/` first, the product pages, the site pages, the internal addresses, `/404`, then the content URLs; route files checked first. */
 export async function prerenderPages() {
-  const { buildUrl } = await import('@robusta/pyramids-routing');
-  const { urlScheme } = await import(join(compiled, 'routing/scheme.js'));
-  const { contentUrls } = await import(
-    join(compiled, 'routing/content-urls.js')
+  const { buildUrl, landingPages, productPages, sitePages } = await import(
+    join(source, 'routing/url-scheme/index.ts')
   );
+  const { urlScheme } = await import(join(source, 'routing/scheme.ts'));
+  const { internalAddressOf } = await import(
+    join(source, 'hello-visits/index.ts')
+  );
+  const { contentUrls } = await import(join(source, 'routing/content-urls.ts'));
 
   assertRouteFilesFollow(join(app, 'src/routes'), urlScheme.contentRoot);
 
-  const urls = (await contentUrls()).map((page) => buildUrl(urlScheme, page));
-  return pageList(urls);
+  const landings = [
+    ...landingPages(urlScheme),
+    ...productPages(urlScheme),
+    ...sitePages(urlScheme),
+  ].map((page) => buildUrl(urlScheme, page));
+  const content = (await contentUrls()).map((page) =>
+    buildUrl(urlScheme, page),
+  );
+  const internal = landingPages(urlScheme).map((page) =>
+    internalAddressOf(buildUrl(urlScheme, page)),
+  );
+  return pageList(landings, content, internal);
 }
 
-/** The landing page and the not-found page, then the content URLs in order. */
-export function pageList(contentUrls) {
-  return ['/', '/404', ...contentUrls].map((path) => ({ path }));
+/** The landing pages, the internal addresses, the not-found page, then the content URLs, in order; throws when an internal address is already another page. */
+export function pageList(
+  landingUrls,
+  contentUrls,
+  internalUrls = /** @type {string[]} */ ([]),
+) {
+  const others = new Set([...landingUrls, '/404', ...contentUrls]);
+  for (const path of internalUrls) {
+    if (others.has(path)) {
+      throw new Error(
+        `internal address ${path} collides with a page of the site`,
+      );
+    }
+  }
+  return [...landingUrls, ...internalUrls, '/404', ...contentUrls].map(
+    (path) => ({ path }),
+  );
 }
 
-/** The route files the content root expects under `routesDirectory` and does not find. */
+/** The layout route and the seven route files under `{-$locale}` that `routesDirectory` lacks. */
 export function missingRouteFiles(routesDirectory, contentRoot) {
   const expected = [
-    ...CONTENT_SHAPES.map((shape) => `${contentRoot}/${shape}`),
-    ...CONTENT_SHAPES.map((shape) => `l/$locale/${contentRoot}/${shape}`),
+    LAYOUT_ROUTE,
+    LANDING_ROUTE,
+    ...CONTENT_SHAPES.map(
+      (shape) => `${LOCALE_SEGMENT}/${contentRoot}/${shape}`,
+    ),
   ];
   return expected.filter((file) => !existsSync(join(routesDirectory, file)));
 }

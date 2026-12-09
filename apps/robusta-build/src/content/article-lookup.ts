@@ -1,13 +1,13 @@
-import { getArticleIndex, type ArticleIndexEntry } from './article-index.js';
+import { getArticleIndex, type ArticleIndexEntry } from './article-index.ts';
 
 /**
- * How a route turns its params into the article it renders. Both lookups read
+ * How a route turns its params into the article it renders. The lookup reads
  * `getArticleIndex`, which is where a corpus violation becomes fatal, so a page
  * is never built from an index the schema refused.
  *
- * The module stays free of React and of the design system: `tsconfig.routing.json`
- * includes `src/content` whole and compiles it with plain `tsc`, with no `jsx`
- * option, so the plain-Node build scripts can run it.
+ * The module stays free of React and of the design system, like the rest of
+ * `src/content`: the plain-Node build scripts load that package through Node
+ * type stripping, which reads no JSX.
  */
 
 /**
@@ -36,24 +36,51 @@ export async function findArticle(
   return found;
 }
 
-/**
- * The published article of another locale sharing this one's translation
- * identifier, and `undefined` when the entry declares none or no pair exists —
- * which is what renders no link rather than a dead one (R-ARTICLEPAGE-43).
- *
- * At most one entry can match: `duplicate-translation-id` refuses two articles
- * sharing an identifier within one locale, and the scheme declares two locales.
- */
-export async function findTranslation(
+/** Published, same Locale, sharing the Category or a tag, itself excluded; same Category first, then more shared tags, then newest; `limit` at most. */
+export async function findRelated(
   entry: ArticleIndexEntry,
-): Promise<ArticleIndexEntry | undefined> {
-  if (entry.translationId === undefined) {
-    return undefined;
-  }
+  limit: number,
+): Promise<ArticleIndexEntry[]> {
+  return relatedAmong(entry, await getArticleIndex(), limit);
+}
 
-  return (await getArticleIndex()).find(
-    (other) =>
-      other.translationId === entry.translationId &&
-      other.locale !== entry.locale,
-  );
+/** `findRelated` among the articles of an index, newest first as the index gives them. */
+export function relatedAmong(
+  entry: ArticleIndexEntry,
+  articles: readonly ArticleIndexEntry[],
+  limit: number,
+): ArticleIndexEntry[] {
+  return articles
+    .filter(
+      (other) =>
+        other.locale === entry.locale &&
+        other.path !== entry.path &&
+        (sameCategory(entry, other) || sharedTags(entry, other) > 0),
+    )
+    .sort(
+      (a, b) =>
+        Number(sameCategory(entry, b)) - Number(sameCategory(entry, a)) ||
+        sharedTags(entry, b) - sharedTags(entry, a) ||
+        newestFirst(a, b),
+    )
+    .slice(0, limit);
+}
+
+function sameCategory(
+  entry: ArticleIndexEntry,
+  other: ArticleIndexEntry,
+): boolean {
+  return entry.category !== undefined && other.category === entry.category;
+}
+
+function sharedTags(
+  entry: ArticleIndexEntry,
+  other: ArticleIndexEntry,
+): number {
+  return other.tags.filter((tag) => entry.tags.includes(tag)).length;
+}
+
+function newestFirst(a: ArticleIndexEntry, b: ArticleIndexEntry): number {
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+  return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
 }

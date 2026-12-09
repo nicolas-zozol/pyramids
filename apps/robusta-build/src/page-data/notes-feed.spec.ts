@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { notesFeed } from './notes-feed.js';
+import { notesFeed } from './notes-feed.ts';
 
 /**
  * The notes section's posts, selected from the site's own corpus: the index is
@@ -11,10 +11,10 @@ describe('notesFeed', () => {
     const french = await notesFeed({ locale: 'fr', limit: 4 });
 
     expect(english).toHaveLength(4);
-    expect(french).toHaveLength(3);
+    expect(french).toHaveLength(4);
   });
 
-  it('points each post at its canonical article URL, tagged with its category', async () => {
+  it('gives each card its canonical article URL, its date in three parts, its whole summary and its category slug', async () => {
     const french = await notesFeed({ locale: 'fr', limit: 4 });
     const yieldFarming = french.find((post) =>
       post.title.startsWith('Provenance des rendements'),
@@ -22,9 +22,45 @@ describe('notesFeed', () => {
 
     expect(yieldFarming).toEqual({
       title: 'Provenance des rendements du Yield Farming dans la blockchain',
-      href: '/l/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain',
-      tag: 'blockchain',
-      date: 'nov 30',
+      url: '/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain',
+      category: 'blockchain',
+      date: { month: 'nov.', day: '30', year: '2021' },
+      summary: expect.any(String),
+    });
+    expect(yieldFarming?.summary).not.toMatch(/[<>*_`[\]]/);
+    expect(yieldFarming?.summary).not.toContain('…');
+  });
+
+  it('feeds the French landing page, four places wide, the four newest French articles under /fr', async () => {
+    const landing = await notesFeed({ locale: 'fr', limit: 4 });
+
+    expect(landing.map((post) => post.url)).toEqual([
+      '/fr/articles/c/blockchain/ledger-contre-metamask',
+      '/fr/articles/c/blockchain/les-bons-outils-pour-coder-en-solidity',
+      '/fr/articles/c/blockchain/provenance-des-rendements-du-yield-farming-dans-la-blockchain',
+      '/fr/articles/c/javascript/pourquoi-jai-migre-de-gatsby-vers-nextjs',
+    ]);
+  });
+
+  it('feeds the Spanish landing page nothing while no Spanish article is published', async () => {
+    expect(await notesFeed({ locale: 'es', limit: 4 })).toEqual([]);
+  });
+
+  it('writes a note’s date as the feed’s Locale writes it, from the calendar date', async () => {
+    const french = await notesFeed({ locale: 'fr', limit: 11 });
+    const english = await notesFeed({ locale: 'en', limit: 11 });
+    const dateOf = (posts: typeof french, url: string) =>
+      posts.find((post) => post.url.endsWith(url))?.date;
+
+    expect(dateOf(french, '/les-bons-outils-pour-coder-en-solidity')).toEqual({
+      month: 'déc.',
+      day: '13',
+      year: '2021',
+    });
+    expect(dateOf(english, '/ledger-versus-metamask')).toEqual({
+      month: 'Jan',
+      day: '20',
+      year: '2022',
     });
   });
 

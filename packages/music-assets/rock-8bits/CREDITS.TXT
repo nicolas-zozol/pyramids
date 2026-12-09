@@ -1,0 +1,177 @@
+###############################################
+OpenGameArt.org automatically generated credits file notice:
+
+THIS FILE IS FOR INFORMATIONAL PURPOSES ONLY.  NO WARRANTY OF ANY KIND IS EXPRESSED OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL OPENGAMEART.ORG BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE USE OF THIS FILE OR THE INFORMATION IN IT.
+
+In plain English:  This credits file is automatically generated to the best of our ability, but it remains YOUR RESPONSIBILITY as a game developer to ensure that the art you use is attributed properly.  That is, we can't be held liable even if all of the information in this file is completely wrong.   In addition, some of the art listed in this file may have SPECIAL ATTRIBUTION INSTRUCTIONS that ask that you credit the artist in a particular way, rather than a verbatim copyright notice.  In those cases, you will probably need to hand-edit this file to comply with their instructions.  In some older art, attribution instructions may be included in the art description itself.  Please check the art page to be sure.
+
+We recommend that you delete this notice when you're sure the information here is correct and the attribution instructions are properly followed.  If you aren't the game developer and you're seeing this notice here in the credits, it probably means that the developer hasn't properly verified the attribution information contained herein even though it said they were supposed to do it right on the page where they downloaded this file.  
+###############################################
+
+Title:
+    Boss Battle #6 Metal
+
+Author:
+    nene
+
+URL:
+    https://opengameart.org/content/boss-battle-6-metal
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+File(s):
+    * Boss Battle 6 Metal V1.wav
+    * Boss Battle 6 Metal V2.wav
+
+----------------------------------------
+
+Title:
+    Last Stand Lets Go
+
+Author:
+    You're Perfect Studio
+
+URL:
+    https://opengameart.org/content/last-stand-lets-go
+
+License(s):
+    * CC-BY 4.0 ( https://creativecommons.org/licenses/by/4.0/legalcode )
+    * OGA-BY 3.0 ( http://static.opengameart.org/OGA-BY-3.0.txt )
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+Copyright/Attribution Notice:
+    Last Stand Lets Go by Noah Cedeno aka "Peachtea"
+
+File(s):
+    * Peachtea-LastStandLetsGo.ogg
+    * Peachtea-LastStandLetsGo.mp3
+    * Peachtea-LastStandLetsGo.wav
+    * Peachtea-LastStandLetsGo_AAC.zip
+
+----------------------------------------
+
+Title:
+    Bit Forest dark
+
+Author:
+    bertsz
+
+URL:
+    https://opengameart.org/content/bit-forest-dark
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+File(s):
+    * bit_forrest_evil.flac
+
+----------------------------------------
+
+Title:
+    Ciptuned Rock tune
+
+Author:
+    bertsz
+
+URL:
+    https://opengameart.org/content/ciptuned-rock-tune
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+File(s):
+    * chiptuned.flac
+
+----------------------------------------
+
+Title:
+    Alison Night
+
+Author:
+    Fupi
+
+URL:
+    https://opengameart.org/content/alison-night
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+File(s):
+    * alison_night.ogg
+
+----------------------------------------
+
+Title:
+    I am not Trash, or am I?
+
+Author:
+    Centurion_of_war
+
+URL:
+    https://opengameart.org/content/i-am-not-trash-or-am-i
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+File(s):
+    * trash1.91_v1ext.ogg
+
+----------------------------------------
+
+Title:
+    R&B Rock Fusion Song!
+
+Author:
+    Lukarikid
+
+URL:
+    https://opengameart.org/content/rb-rock-fusion-song-1
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+File(s):
+    * rb_rock_song.ogg
+    * my_rb_song.wav
+
+----------------------------------------
+
+Title:
+    7DaysofVGM Free Asset Pack
+
+Author:
+    LemonheadVGM
+
+URL:
+    https://opengameart.org/content/7daysofvgm-free-asset-pack
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+File(s):
+    * extraterrestrial_trials_asset_pack.ogg
+    * blast_off_asset_pack.ogg
+    * cosmic_combatants_asset_pack.ogg
+    * upgrades_menu_asset_pack.ogg
+
+----------------------------------------
+
+Title:
+    7 Pop-Punk Chiptune tracks
+
+Author:
+    3xBlast
+
+URL:
+    https://opengameart.org/content/7-pop-punk-chiptune-tracks
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+File(s):
+    * 3xblast_-_7_pop-punk_chiptune_tracks.zip
+
+----------------------------------------
+
+

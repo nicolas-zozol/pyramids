@@ -1,0 +1,21 @@
+# Postgres 16 of the machines, for local work and the tests of apps/api: nothing else.
+# Host port 5442, bound to the loopback, so it never meets another project's 5432.
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - '127.0.0.1:5442:5432'
+    environment:
+      POSTGRES_USER: robusta
+      POSTGRES_PASSWORD: robusta
+      POSTGRES_DB: robusta_build
+    volumes:
+      - robusta-api-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U robusta -d robusta_build']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  robusta-api-postgres:

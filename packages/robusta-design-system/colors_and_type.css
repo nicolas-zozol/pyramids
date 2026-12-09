@@ -5,17 +5,13 @@
 
 /* -------- webfont delivery: not here --------
    This stylesheet loads no font. The package owns the families and their
-   fallback order (see --font-sans / --font-script / --font-mono below); the
-   consuming site supplies the loaded face through three custom properties:
-   --font-ibm-plex-sans, --font-ibm-plex-mono, --font-caveat.
+   fallback order (see --font-sans / --font-script / --font-mono below). Each
+   token reads a custom property, --font-ibm-plex-sans, --font-ibm-plex-mono or
+   --font-caveat, then falls back to the face name, then to a system stack.
 
-   A Next.js site sets them with next/font, which self-hosts the faces and
-   issues no third-party request. A consumer with no build step opts into the
-   Google Fonts delivery by also linking
-   `@robusta/pyramids-design-system/fonts.css`.
-
-   A consumer that supplies nothing still resolves a valid family: each token
-   falls back to the face name, then to a system stack. */
+   The robusta site sets no property: it self-hosts the faces from Fontsource
+   under those face names. A consumer with no build step opts into the Google
+   Fonts delivery by also linking `@robusta/pyramids-design-system/fonts.css`. */
 
 :root {
   /* -------- color: paper + ink -------- */
@@ -26,6 +22,10 @@
   --ink-soft:     #2b2b2b;   /* body text */
   --ink-mute:     #6b6b66;   /* secondary captions */
   --ink-faint:    #a8a59a;   /* tertiary, dotted lines */
+  --paper-dot:    #dcd9d0;   /* the dots of dotted-grid paper: 1.35:1 on paper, far under any text */
+  --night:        var(--brand-primary-deep);   /* the ground of the console, the one dark surface: plainly plum, the ink stamp shows behind it */
+  --night-mute:   #b9adc6;   /* notes and the prompt in the console (6.9:1 on night); not text on paper (2:1) */
+  --night-rule:   #57486a;   /* dashed rules between console lines: decoration only */
 
   /* -------- brand: luxury palette --------
      primary   = royal purple (Robusta plum)
@@ -33,7 +33,7 @@
      accent    = signal blue, used sparingly for links / focus rings */
   --brand-primary:        #562571;
   --brand-primary-soft:   #e7d8f0;   /* tints — highlighter wash */
-  --brand-primary-deep:   #3a1850;   /* hover / pressed */
+  --brand-primary-deep:   #3a1850;   /* hover / pressed; the console's ground, the one dark surface: never a section or a page */
   --brand-secondary:      #FFCC3F;
   --brand-secondary-soft: #fff1c2;
   --brand-secondary-deep: #d6a624;
@@ -75,6 +75,35 @@
   --border:      var(--ink);
   --border-soft: var(--ink-faint);
 
+  /* -------- articles: the figures of blog articles --------
+     read by the .sk-figure classes of sketch.css only, never outside a figure. */
+  --chart-text:       var(--ink);              /* title, names and values of a figure */
+  --chart-text-mute:  var(--ink-mute);         /* subtitle, source, tick labels; never under 14px */
+  --chart-axis:       var(--ink);              /* the axis line and every box outline, at the pen line */
+  --chart-grid:       var(--ink-faint);        /* gridlines and ticks: decoration, never a value alone */
+  --chart-data:       var(--ink-mute);         /* the neutral series, gray first */
+  --chart-accent:     var(--brand-primary);    /* the one thing the title talks about; one per figure */
+  --chart-accent-alt: var(--brand-secondary);  /* a second highlighted category: a fill inside a chart-axis outline only */
+  --chart-wash:       var(--paper-2);          /* a waiting cell, a quiet zone: inside a chart-axis outline */
+  --chart-alert:      #c2410c;                 /* the error state of a figure only, with a cross or a label; never beside chart-accent */
+  --chart-roughness-frame: 0.8;                /* Rough.js roughness of the boxes and long annotation lines, one stroke */
+  --chart-roughness-data:  0;                  /* data marks are plain svg shapes, never passed through Rough.js */
+  --chart-seed:            7;                  /* Rough.js seed of a figure's first shape, +1 per shape */
+
+  /* -------- articles: the text of blog articles --------
+     read by the .sk-article classes of sketch.css only, never outside an article. fixed sizes,
+     not the fluid --t-* steps: an article is read for minutes, and on a phone the column
+     narrows, the type does not. */
+  --article-measure:          640px;  /* the width of the text: about 77 characters a line at 18px */
+  --article-wide:             720px;  /* the column, and what breaks out of the text: figures, code, testimonials */
+  --article-title-size:       40px;   /* the h1, from sm */
+  --article-title-phone-size: 32px;   /* the h1 under sm */
+  --article-lede-size:        22px;   /* the standfirst, .sk-article-lede */
+  --article-h2-size:          28px;
+  --article-h3-size:          22px;
+  --article-body-size:        18px;   /* running text, lists and quotations; never smaller */
+  --article-body-leading:     1.6;
+
   /* -------- type families --------
      IBM Plex Sans is the single family for body, headings, UI.
      Caveat is reserved for the logo wordmark and rare hand-drawn accents.
@@ -99,7 +128,7 @@
      No component of this package declares a font size. Every size it
      renders reads one of these ten names, which is what makes the scale
      worth having — a scale nothing consumes changes nothing. */
-  --t-display: clamp(34px, 21.9px + 3.78vw, 80px);  /* the largest text of a surface */
+  --t-display: clamp(34px, 21.9px + 3.78vw, 80px);  /* the largest text of a section */
   --t-h1:      clamp(28px, 20.63px + 2.3vw, 56px);  /* a section headline */
   --t-h2:      clamp(24px, 19.79px + 1.32vw, 40px);
   --t-h3:      clamp(20px, 17.89px + 0.66vw, 28px);
@@ -179,7 +208,7 @@ html, body {
 /* dotted-grid paper, like a bullet journal */
 .paper-grid {
   background-color: var(--paper);
-  background-image: radial-gradient(var(--ink-faint) 1px, transparent 1px);
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
   background-size: 22px 22px;
   background-position: 11px 11px;
   opacity: 1;

@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { CSSProperties, ReactNode } from 'react';
-import * as designSystem from './index.js';
+import * as designSystem from './index.ts';
 import {
   BrandLogo,
   CTA,
   FlowDiagram,
   Hero,
   NotesPreview,
+  PmfBand,
   PrinciplesList,
+  RunChart,
   ServicesGrid,
   SiteFooter,
   SiteHeader,
@@ -17,19 +19,19 @@ import {
   SkCallout,
   SkInput,
   SkTag,
-} from './index.js';
-import { componentSources, packageFile } from './test-support/package-files.js';
+} from './index.ts';
+import { componentSources, packageFile } from './test-support/package-files.ts';
 import {
   hostElements,
   renderStatic,
   textNodes,
-} from './test-support/render-static.js';
+} from './test-support/render-static.ts';
 
 const MASCOT = '/assets/crystal-tux.svg';
 const LOCKUP_GLYPHS = ['💪', '🏗'];
 
 const EVERY_COMPONENT: ReactNode[] = [
-  <BrandLogo key="full" size="full" />,
+  <BrandLogo key="full" size="full" tagline="x" />,
   <BrandLogo key="compact" size="compact" />,
   <BrandLogo key="mark" size="mark" />,
   <SkButton key="button">x</SkButton>,
@@ -45,17 +47,26 @@ const EVERY_COMPONENT: ReactNode[] = [
   <PrinciplesList key="principles" />,
   <NotesPreview key="notes" />,
   <CTA key="cta" mascotSrc={MASCOT} />,
+  <RunChart key="runs" />,
+  <PmfBand key="pmf" mascotSrc={MASCOT} />,
 ];
 
 describe('the package', () => {
-  it('exports the six primitives and the eight surfaces it had, and no other component', () => {
+  it('exports the six primitives and the sixteen sections, and no other component', () => {
     assert.deepEqual(Object.keys(designSystem).sort(), [
       'BrandLogo',
       'CTA',
       'FlowDiagram',
       'Hero',
+      'HomeHero',
+      'LibraryShowcase',
       'NotesPreview',
+      'PmfBand',
       'PrinciplesList',
+      'ProductDoors',
+      'ProductHero',
+      'QuestionsList',
+      'RunChart',
       'ServicesGrid',
       'SiteFooter',
       'SiteHeader',
@@ -64,6 +75,7 @@ describe('the package', () => {
       'SkCallout',
       'SkInput',
       'SkTag',
+      'Workshop',
     ]);
   });
 
@@ -83,9 +95,25 @@ describe('the package', () => {
     );
   });
 
-  it('keeps every component server-component-safe', () => {
+  it('carries no client or server directive and reads no viewport in JavaScript', () => {
     for (const [path, source] of Object.entries(componentSources())) {
-      assert.doesNotMatch(source, /['"]use client['"]/, path);
+      assert.doesNotMatch(source, /['"]use (client|server)['"]/, path);
+      assert.doesNotMatch(
+        source,
+        /\bwindow\b|matchMedia|innerWidth|visualViewport/,
+        path,
+      );
+    }
+  });
+
+  it('imports no router and creates no React context, its links injected by prop alone', () => {
+    for (const [path, source] of Object.entries(componentSources())) {
+      assert.doesNotMatch(source, /createContext|useContext/, path);
+      assert.doesNotMatch(
+        source,
+        /from ['"](@tanstack\/|next\/|react-router)/,
+        path,
+      );
     }
   });
 

@@ -6,9 +6,12 @@ date: "2021-11-30"
 image: ./images/aave-small.png
 category: blockchain
 published: true
-author: Nicolas Zozol
+author: Robusta Build
 featured: true
 translationId: yield-farming
+original:
+  locale: "fr"
+  fingerprint: "bba7d0482dcb"
 ---
 
 The Blockchain is not just a Ponzi scheme. This article explains where the money that fuels DeFi actually comes from.
@@ -17,7 +20,7 @@ The Blockchain is not just a Ponzi scheme. This article explains where the money
 
 This article provides information, not financial advice. Only invest your *fun money*: the amount you can afford to lose without worry!
 
-# Yield Farming in cryptocurrencies: where does the “magical DeFi money” come from?
+## Yield Farming in cryptocurrencies: where does the “magical DeFi money” come from?
 
 Yield farming is a process that aims to generate more assets from an initial portfolio. This process can use very aggressive strategies or more passive ones.
 

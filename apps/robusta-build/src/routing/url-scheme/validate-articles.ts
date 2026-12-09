@@ -1,0 +1,57 @@
+import { isReservedSegment } from './discriminants.ts';
+import {
+  knownLocales,
+  type AddressableArticle,
+  type SchemeViolation,
+  type UrlScheme,
+} from './scheme.ts';
+
+/** Lowercase ASCII words joined by single hyphens — the shape a slug and a category take today. */
+const CANONICAL_SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Returns violations, it never throws. The caller decides that a non-empty
+ * result fails the build, which is what the site does (R-URLSCHEME-11 and 12).
+ */
+export function validateArticles(
+  scheme: UrlScheme,
+  articles: readonly AddressableArticle[],
+): SchemeViolation[] {
+  const violations: SchemeViolation[] = [];
+  const locales = knownLocales(scheme);
+  const seen = new Set<string>();
+  const reported = new Set<string>();
+
+  for (const article of articles) {
+    const { slug, locale, category } = article;
+
+    // A nested category is reported as such and not also as non-canonical: the
+    // slash is the whole finding, and one violation names one problem.
+    const nested = category !== undefined && category.includes('/');
+    if (nested) {
+      violations.push({ code: 'nested-category', category: category as string, slug });
+    }
+
+    const segments = category === undefined || nested ? [slug] : [slug, category];
+    for (const segment of segments) {
+      if (isReservedSegment(segment)) {
+        violations.push({ code: 'reserved-segment', segment, slug });
+      } else if (!CANONICAL_SEGMENT.test(segment)) {
+        violations.push({ code: 'non-canonical-segment', segment, slug });
+      }
+    }
+
+    if (!locales.includes(locale)) {
+      violations.push({ code: 'unknown-locale', locale, slug });
+    }
+
+    const address = `${locale}\u0000${slug}`;
+    if (seen.has(address) && !reported.has(address)) {
+      violations.push({ code: 'duplicate-slug', slug, locale });
+      reported.add(address);
+    }
+    seen.add(address);
+  }
+
+  return violations;
+}

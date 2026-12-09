@@ -1,29 +1,48 @@
-import { buildUrl } from '@robusta/pyramids-routing';
+import { buildUrl } from '../routing/url-scheme/index.ts';
 import {
   getArticleBody,
   getAssetUrl,
-  type ArticleIndexEntry,
-} from '../content/article-index.js';
-import { findArticle, findTranslation } from '../content/article-lookup.js';
-import { urlScheme } from '../routing/scheme.js';
-import { articleUrl } from './article-url.js';
-import type { ArticleKey, ArticlePage, TranslationLink } from './types.js';
+  getExcerptText,
+} from '../content/article-index.ts';
+import type { ArticleIndexEntry } from '../content/article-index.ts';
+import { findArticle, findRelated } from '../content/article-lookup.ts';
+import { urlScheme } from '../routing/scheme.ts';
+import { articlePageUrl, articleUrl } from './article-url.ts';
+import { pageCounterparts } from './page-counterparts.ts';
+import { postCard } from './post-card.ts';
+import { readingMinutes } from './reading-minutes.ts';
+import type { ArticleKey, ArticlePage } from './types.ts';
 
-/** Everything one article page renders, read from the seams at build. */
+const RELATED_LIMIT = 2;
+
+/** Everything one article page renders and declares, read from the seams at build. */
 export async function articlePage({
   locale,
   slug,
 }: ArticleKey): Promise<ArticlePage> {
   const article = await findArticle(locale, slug);
-  const [{ html }, translation] = await Promise.all([
+  const [{ html }, versions, related] = await Promise.all([
     getArticleBody(article),
-    findTranslation(article),
+    pageCounterparts(articlePageUrl(article)),
+    findRelated(article, RELATED_LIMIT),
   ]);
 
   return {
     article,
+    url: articleUrl(article),
+    description: descriptionOf(article),
     html,
+    readingMinutes: readingMinutes(html),
+    coverAlt: article.imageAlt ?? '',
     writtenDate: writtenDate(article.date, article.locale),
+    ...(article.updated === undefined
+      ? {}
+      : { writtenUpdated: writtenDate(article.updated, article.locale) }),
+    related: related.map(postCard),
+    versions: versions.map((version) => ({
+      locale: version.locale,
+      url: buildUrl(urlScheme, version),
+    })),
     ...(article.image === undefined
       ? {}
       : { coverUrl: getAssetUrl(article, article.image) }),
@@ -37,18 +56,12 @@ export async function articlePage({
             page: 1,
           }),
         }),
-    ...(translation === undefined
-      ? {}
-      : { translation: translationLink(translation) }),
   };
 }
 
-function translationLink(translation: ArticleIndexEntry): TranslationLink {
-  return {
-    url: articleUrl(translation),
-    locale: translation.locale,
-    label: languageName(translation.locale),
-  };
+/** The excerpt as plain text, whole; the title for an article with no excerpt, unique in its Locale. */
+export function descriptionOf(article: ArticleIndexEntry): string {
+  return getExcerptText(article) ?? article.title;
 }
 
 function writtenDate(date: string, locale: string): string {
@@ -57,9 +70,4 @@ function writtenDate(date: string, locale: string): string {
     dateStyle: 'long',
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00:00Z`));
-}
-
-function languageName(locale: string): string {
-  const display = new Intl.DisplayNames([locale], { type: 'language' });
-  return display.of(locale) ?? locale;
 }

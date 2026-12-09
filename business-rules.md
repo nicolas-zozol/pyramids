@@ -1,32 +1,29 @@
-# Business Rules
+# Règles métier
 
-The durable registry of the constraints the business decides on. A rule is stated with the terms of `ubiquitous-language.md`, says what must hold and never how, and stays independent of any solution.
+## PYRAMID — construire des sites SEO sur la base partagée
 
-Registrar: epicman is the sole writer of this file, with `bulkman resolve` acting as delegated registrar for arbitrations settled in a bulk. Other agents cite a rule by its identifier; a missing or contradictory rule becomes an Open Question, never a silent addition here.
+- BR-PYRAMID-1 — L'URL d'une page doit indiquer le type de page qu'elle adresse, pour qu'un site puisse la résoudre sans consulter sa content source.
+- BR-PYRAMID-2 — Un site construit sur la base v2 ne doit pas suivre les intents de ses visiteurs.
+- BR-PYRAMID-3 — Chaque site doit porter un design system. Ce design system peut être réutilisé par plusieurs sites, soit directement, soit par une forme d'héritage ou de composition.
+- BR-PYRAMID-5 — La build chain d'un site doit aboutir depuis un clean checkout du dépôt.
+- BR-PYRAMID-6 — Les design tokens et les breakpoints d'un site doivent provenir de son seul design system.
+- BR-PYRAMID-7 — Un site ne doit pas lire sa content source pendant qu'il sert une requête.
+- BR-PYRAMID-8 — Un site doit fournir la page copy de chaque page qu'il publie ; son design system ne doit fournir aucune page copy.
+- BR-PYRAMID-9 — Un article porte au plus une category et un nombre quelconque de tags.
+- BR-PYRAMID-10 — Un site ne publie un article que si cet article se déclare publié.
+- BR-PYRAMID-12 — Un module doit pouvoir servir à plusieurs sites construits sur la pyramid ; ce qu'un seul site utilise appartient à ce site.
+- BR-PYRAMID-13 — Le design system d'un site peut rester un module même quand ce site est le seul à l'utiliser.
+- BR-PYRAMID-14 — Un site doit servir les pages de sa Locale par défaut sans marqueur de Locale dans leur URL.
+- BR-PYRAMID-15 — Un site doit publier une stale translation qui se déclare publiée.
 
-Bootstrapped on 2026-07-29 by `/start` from the rules the epic author wrote in  `features/pyramid-v2-epic/pyramid-v2.epic.md`, and confirmed the same day by epicman: the four tests were re-applied to each entry, one entry was routed out, two were reworded.
+BR-PYRAMID-4 est retiré : cet identifiant n'est jamais réutilisé.
 
-Numbering: the bootstrap draft carried four entries. Closing the gap left by the routed-out entry, draft 3 and draft 4 became BR-PYRAMID-2 and BR-PYRAMID-3. BR-PYRAMID-1 is the only identifier that had been cited outside this file (`ROADMAP.md`) and it did not move. The identifiers below are final and never change again; only wording may evolve, after human validation.
+BR-PYRAMID-11 est retiré, remplacé par BR-ROBUSTA-1 : cet identifiant n'est jamais réutilisé.
 
-Reconciled on 2026-07-30 by `bulkman resolve` as delegated registrar, arbitration C1 of `pyramid-v2.bulk.md`. Two entries added by hand on 2026-07-29 at 19:16, outside the registrar path, were re-run through the four tests and both failed: "We embrace the constraints of Vercel, React Server Component and shadcn" fails the vocabulary test on three tool names absent from `ubiquitous-language.md` and the declarative test on its phrasing, and "We focus on SEO best practices" states an intention rather than an invariant. BR-PYRAMID-2 therefore goes back to the wording the registrar recorded on 2026-07-29 — the one five live citations point at — and BR-PYRAMID-4 is removed. The identifier 4 is retired and never reused: it was cited under two different meanings in two days, and a third would make every past citation unreadable. Rules recorded on 2026-07-30 start at 5.
+## ROBUSTA — le site robusta.build
 
-Recorded on 2026-07-31 by `bulkman resolve` as delegated registrar, from the arbitration of Gap 2 of `seo-url-scheme.design.md`: BR-PYRAMID-9. The four tests pass — the product owner decides how many classifications an article carries, the wording holds on glossary terms once `Tag` exists, it states an invariant rather than a sequence, and it is one rule rather than a ladder. `Tag` was added to `ubiquitous-language.md` in the same pass, together with `Content root`, `Clean checkout` and `Green set`, the last two closing the vocabulary test BR-PYRAMID-5 was still owed. 9 is the next free identifier: 4 stays retired.
+robusta.build est un des sites de la base Pyramids.
 
-Recorded on 2026-07-31 by epicman as registrar, from the arbitration of Open Question 3 of `content-source.design.md`: BR-PYRAMID-10, after `Published article` entered `ubiquitous-language.md` under Gap 1 of the same document. The four tests pass — the publisher decides which articles a site serves and could decide to serve its whole corpus, the wording holds on glossary terms only, it states an invariant rather than a sequence, and it is one rule rather than a ladder. What a missing declaration costs — an article absent from the index, and its v1 addresses answering Gone — is enforcement and sequencing, deliberately left out of the rule. The glossary entry for `Published article` restates the rule in its explanatory clause and cites it rather than duplicating it silently; unlike the indexable-page rule refused on 2026-07-30, this one stays violable, since it constrains what a site serves rather than defining a property of the thing served. 10 is the next free identifier: 9 was the highest recorded and 4 stays retired.
-
-Recorded on 2026-10-06 by epicman as registrar, from the arbitration of OQ-PYRAMID-2 of `features/pyramid-v2-epic/pyramid-v2.epic.md`, which has the English articles translated rather than kept: BR-PYRAMID-11. The four tests pass — the publisher decides the languages a site speaks and can reverse it, the wording holds on the glossary terms Site and Locale, it states what holds rather than a sequence, and it is one rule rather than a ladder. How the site gets there — the default locale switched to French, the English articles translated — is work, not rule. 12 is the next free identifier: 4 stays retired.
-
-## PYRAMID — building SEO sites on the shared base
-
-- BR-PYRAMID-1 — The URL of a page must state the kind of page it addresses, so that a site can resolve it without consulting its content source.
-- BR-PYRAMID-2 — A site built on the version 2 base must not track visitor intents.
-- BR-PYRAMID-3 — Each site must carry its own design system, which no other site may reuse.
-- BR-PYRAMID-5 — The build chain of a site must complete from a clean checkout of the repository.
-- BR-PYRAMID-6 — A site's design tokens must come from its design system alone.
-- BR-PYRAMID-7 — A site must not read its content source while serving a request.
-- BR-PYRAMID-8 — A site must supply the page copy of every page it publishes; its design system must supply no page copy.
-- BR-PYRAMID-9 — An article carries at most one category and any number of tags.
-- BR-PYRAMID-10 — A site publishes an article only if that article declares itself published.
-- BR-PYRAMID-11 — robusta.build must have no locale other than French.
-
-BR-PYRAMID-4 is retired: see the reconciliation note above. Nothing is recorded under that identifier again.
+- BR-ROBUSTA-1 — robusta.build doit servir ses pages dans plusieurs locales, l'anglais étant sa locale par défaut.
+- BR-ROBUSTA-2 — La collecte d'une adresse n'emploie aucun service tiers, aucun script externe et aucun cookie ; la décision d'inscrire une adresse se prend côté serveur.
+- BR-ROBUSTA-3 — Une adresse sort d'une liste d'attente quand on la saisit sur la page de départ ; n'importe qui peut retirer une adresse.

@@ -12,12 +12,20 @@
     "./sketch.css": "./sketch.css",
     "./colors_and_type.css": "./colors_and_type.css",
     "./fonts.css": "./fonts.css",
-    "./assets/crystal-tux.svg": "./assets/crystal-tux.svg",
-    "./assets/crystal-tux.png": "./assets/crystal-tux.png",
-    "./assets/crystal-tux-head.svg": "./assets/crystal-tux-head.svg",
-    "./assets/crystal-tux-waving.svg": "./assets/crystal-tux-waving.svg",
-    "./assets/crystal-tux-thinking.svg": "./assets/crystal-tux-thinking.svg",
-    "./assets/robusta-build-wordmark.png": "./assets/robusta-build-wordmark.png"
+    "./assets/niktux-furious-at-computer.webp": "./assets/niktux-furious-at-computer.webp",
+    "./assets/niktux-pack-ice.webp": "./assets/niktux-pack-ice.webp",
+    "./assets/niktux-gangster.webp": "./assets/niktux-gangster.webp",
+    "./assets/niktux-gangster-560.webp": "./assets/niktux-gangster-560.webp",
+    "./assets/niktux-presentation.webp": "./assets/niktux-presentation.webp",
+    "./assets/niktux-stonks.webp": "./assets/niktux-stonks.webp",
+    "./assets/niktux-thinks.webp": "./assets/niktux-thinks.webp",
+    "./assets/niktux-thinks-centered.webp": "./assets/niktux-thinks-centered.webp",
+    "./assets/niktux-throw-money.webp": "./assets/niktux-throw-money.webp",
+    "./assets/niktux-working-hard.webp": "./assets/niktux-working-hard.webp",
+    "./assets/rooftop-batches.webp": "./assets/rooftop-batches.webp",
+    "./assets/rooftop-stories.webp": "./assets/rooftop-stories.webp",
+    "./assets/robusta-build-wordmark.svg": "./assets/robusta-build-wordmark.svg",
+    "./assets/decor/*": "./assets/decor/*"
   },
   "files": [
     "dist",
@@ -39,6 +47,7 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "eslint": "8.57.0",
     "react": "^19.1.1",
     "typescript": "^5"
   }

@@ -6,7 +6,8 @@ date: "2020-11-05"
 image: ../images/styled-logo.png
 category: javascript
 published: true
-author: Nicolas Zozol
+author: Robusta Build
+translationId: styled-components
 ---
 
 Styled component is a technology that scales css. It's great, but there are some 

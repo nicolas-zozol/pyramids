@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 interface FontFace {
   family: string;
+  style: string;
   weight: string;
   display: string;
   url: string;
@@ -13,6 +14,8 @@ interface FontFace {
 
 const PLEX_SANS_FILE =
   '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2';
+const PLEX_SANS_ITALIC_FILE =
+  '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-italic.woff2';
 const CAVEAT_FILE =
   '@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2';
 
@@ -24,14 +27,15 @@ const descriptor = (block: string, name: string): string =>
 const faces: FontFace[] = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(
   ([, block]) => ({
     family: descriptor(block, 'font-family').replaceAll("'", ''),
+    style: descriptor(block, 'font-style'),
     weight: descriptor(block, 'font-weight'),
     display: descriptor(block, 'font-display'),
     url: /url\('([^']+)'\)/.exec(block)?.[1] ?? '',
   }),
 );
 
-const facesOf = (family: string) =>
-  faces.filter((face) => face.family === family);
+const facesOf = (family: string, style = 'normal') =>
+  faces.filter((face) => face.family === family && face.style === style);
 
 /**
  * The faces the v1 Next build rendered: Google serves IBM Plex Sans and Caveat
@@ -49,6 +53,17 @@ describe('fonts.css', () => {
     ]);
     expect(
       facesOf('IBM Plex Sans').every((face) => face.url === PLEX_SANS_FILE),
+    ).toBe(true);
+  });
+
+  it('declares the italic of IBM Plex Sans at 400 and 600, the weights the design system imports, on Fontsource’s variable latin italic file', () => {
+    expect(
+      facesOf('IBM Plex Sans', 'italic').map((face) => face.weight),
+    ).toEqual(['400', '600']);
+    expect(
+      facesOf('IBM Plex Sans', 'italic').every(
+        (face) => face.url === PLEX_SANS_ITALIC_FILE,
+      ),
     ).toBe(true);
   });
 
