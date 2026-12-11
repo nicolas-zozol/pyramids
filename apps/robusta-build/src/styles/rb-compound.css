@@ -1321,6 +1321,8 @@
   text-decoration: none;
 }
 .rb-logo-mark { font-size: 30px; line-height: 1; white-space: nowrap; }
+/* the drawn mark, in the place of the two emoji: 1.4 times the size of the mark, 42px, then 34px on a narrow screen */
+.rb-logo-mark > img { display: block; width: auto; height: 1.4em; }
 .rb-logo-word { display: block; width: auto; height: 46px; }
 .rb-nav-links {
   display: flex;

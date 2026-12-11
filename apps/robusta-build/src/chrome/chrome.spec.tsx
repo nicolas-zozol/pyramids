@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ArticleIndexEntry } from '../content/article-index.ts';
-import { wordmarkSrc } from '../design-system/assets.ts';
+import { logoMarkSrc, wordmarkSrc } from '../design-system/assets.ts';
 import { localeRolls } from '../page-data/locale-rolls.ts';
 import { pageCounterparts } from '../page-data/page-counterparts.ts';
 import { counterpartsOf } from '../routing/counterparts.ts';
@@ -82,6 +82,17 @@ describe('Header', () => {
       expect(anchorsTo(html, landing)).toHaveLength(1);
       expect(html).toContain(`src="${wordmarkSrc}"`);
     }
+  });
+
+  it('draws its mark from the design system’s drawn logo, silent to a screen reader, in the place of the two emoji', async () => {
+    const html = await renderInRouter(
+      <Header locale="en" counterparts={[]} />,
+    );
+
+    expect(html).toContain(
+      `<span class="rb-logo-mark" aria-hidden="true"><img src="${logoMarkSrc}" alt="" width="148" height="84"/></span>`,
+    );
+    expect(html).not.toMatch(/💪|🏗/);
   });
 
   it('carries the links to RB Compound, Rooftop, the math site and Masala Parser, one flag per other Locale, named in its own language by its page copy, then the contact call to action of its Locale', async () => {
