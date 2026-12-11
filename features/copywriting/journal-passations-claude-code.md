@@ -36,8 +36,9 @@ Le code fait référence : le canvas est aligné sur lui, il n'y a rien à porte
 | Date (UTC) | Version du canvas | Fichier | Changement |
 |---|---|---|---|
 | 28 nov. 2026, 22:10 | `1795903839-9a63` | `HomeEnd.dc.html` | Texte alternatif de l'image de `.rb-workshop-host`, sans prénom : « Niktux, the Robusta Build penguin, in glasses and a white hoodie, with handwritten notes around him: 25 years of coding, sees the big picture, flexible frontend, solid foundations ». Avant, il disait « Niktux, Nicolas as a penguin… » et « …around him: Nicolas, 25 years of coding… ». Rien d'autre ne change dans le fichier. |
+| 11 déc. 2026 | pas encore aligné | en-tête `rb-nav` de toutes les planches, `rb-compound.css` | La marque de l'en-tête n'est plus le texte « 💪🏗️ » mais le logo dessiné de Nicolas, le bras et la grue : `<img src="assets/logo-robusta.webp" alt="" width="148" height="84">` dans `.rb-logo-mark`, qui garde son `aria-hidden`. Le fichier vient de `packages/robusta-design-system/assets/logo-robusta.png`, rogné à son dessin et réduit à 148 × 84 px en WebP (7 Ko). Une règle est ajoutée sous `.rb-logo-mark` : `.rb-logo-mark > img { display: block; width: auto; height: 1.4em; }`, soit 42 px, puis 34 px sous 640 px ; les règles existantes ne changent pas. La feuille du dépôt est à `80b17f60f9fe`. Le pied de page (`BrandLogo` du design system) garde ses emoji. |
 
-Règle du site donnée avec ce changement : le site ne cite plus le prénom de Nicolas dans ses résumés et ses textes alternatifs, seulement Robusta Build. La tournure est celle du billboard de `HomeTop.dc.html`, « Niktux, the Robusta Build penguin, … ». L'adresse `nicolas@robusta.build` reste. Les versions fr et es de ces textes vivent dans le code seulement.
+Règle du site donnée avec le changement du 28 novembre : le site ne cite plus le prénom de Nicolas dans ses résumés et ses textes alternatifs, seulement Robusta Build. La tournure est celle du billboard de `HomeTop.dc.html`, « Niktux, the Robusta Build penguin, … ». L'adresse `nicolas@robusta.build` reste. Les versions fr et es de ces textes vivent dans le code seulement.
 
 ## Dans le canvas, pas encore passé à Claude Code
 
