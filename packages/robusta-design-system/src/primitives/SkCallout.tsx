@@ -7,7 +7,7 @@ export interface SkCalloutProps {
 }
 
 /**
- * Speech-bubble framing for emphasized notes. Wraps the `.sk-callout`
+ * The frame of an emphasized note. Wraps the `.sk-callout`
  * class from `sketch.css`.
  */
 export function SkCallout({ children, className = '', style }: SkCalloutProps) {

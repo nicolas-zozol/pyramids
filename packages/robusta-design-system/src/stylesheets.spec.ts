@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
-import { shippedStylesheets } from './test-support/package-files.ts';
+import {
+  packageFile,
+  shippedStylesheets,
+} from './test-support/package-files.ts';
 
 const stylesheets = shippedStylesheets();
 const foundations = stylesheets['colors_and_type.css'];
@@ -211,5 +215,31 @@ describe('error ramp', () => {
 
   it('is consumed by no rule of the package', () => {
     assert.doesNotMatch(sketch, /--brand-error/);
+  });
+});
+
+describe('hand-drawn edges', () => {
+  it('have their three bands as tokens', () => {
+    assert.deepEqual(
+      [...customProperties(foundations, '--edge-')],
+      [
+        ['--edge-sm', '6px'],
+        ['--edge-md', '8px'],
+        ['--edge-lg', '12px'],
+      ],
+    );
+  });
+
+  it('are the block tools/gen_edges.py writes, byte for byte: no drawing is edited by hand', () => {
+    const sheet = packageFile('sketch.css');
+    const last = '.sk-edge-lg { --sk-edge-size: var(--edge-lg, 12px); }\n';
+    const block = sheet.slice(
+      sheet.indexOf('/* ---------- hand-drawn edges ----------'),
+      sheet.indexOf(last) + last.length,
+    );
+    assert.equal(
+      createHash('sha256').update(block).digest('hex'),
+      '9b2a33d90a33926f49717b560ac9f537cf1c0202528a49c6abacd21fcb827035',
+    );
   });
 });

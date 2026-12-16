@@ -159,6 +159,15 @@ An article page ends on `Keep reading.`, two linked articles, `findRelated(artic
 
 `scripts/emit-site-files.mjs` runs after `vite build`, which empties `dist/client`, and writes `dist/client/sitemap.xml`, `dist/client/robots.txt` and, when `COMMIT_REF` is set, `dist/client/deploy-commit.txt`. The sitemap lists the indexable pages, landing pages first, then the content URLs: 33 entries, 3 landing pages, 13 listing pages and 17 articles. An article's `lastmod` is its `updated`, its `date` otherwise; a landing or roll page takes the most recent of the articles it lists, and a page listing none, `/es`, has no `lastmod`. `robots.txt` allows everything and names the sitemap, then the one of the math site, `/math/symetries/sitemap.xml`.
 
+### llms.txt and llms-full.txt
+
+`scripts/emit-llms-files.mjs` writes two Markdown files for language models, in English, in the format of [llmstxt.org](https://llmstxt.org):
+
+- `dist/client/llms.txt`, the short one: `content/llms.md`, written by hand, its `{articles}` line replaced by the English articles of the corpus, newest first. It opens on the license of RB Compound, and its spec holds its price and its install commands to the page copy.
+- `dist/client/llms-full.txt`, the long one: the same text, then `README.md`, `docs/agents.md` and `docs/boss.md` of `robusta-build/rb-compound`, read on its `main` branch, their relative links made absolute.
+
+It runs last in the build and is the only step that needs the network: a document that does not answer after three attempts fails the build, and the live site stays. A change of these documents alone does not deploy the site: `llms-full.txt` takes it at the next build.
+
 ### The SEO audit
 
 `scripts/check-seo.mjs` reads the `.html` files of `dist/client` and the sitemap, and fails the build with one line `{url}: {defect}` per defect:
@@ -222,7 +231,7 @@ yarn dev:robusta       # the site's dev
 
 The site's own scripts:
 
-- `build` — `check:types`, `check:source`, `check:translations`, `check:corpus`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs`, `scripts/check-seo.mjs` and `scripts/check-page-assets.mjs`.
+- `build` — `check:types`, `check:source`, `check:translations`, `check:corpus`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs`, `scripts/check-seo.mjs`, `scripts/check-page-assets.mjs` and `scripts/emit-llms-files.mjs`.
 - `dev` — `emit:v1-map`, `copy:assets`, then `vite dev`. On the dev server the page-data functions run on each call and read the corpus. Neither `netlify.toml`, `_redirects` nor the edge function applies there: `/en…` and the v1 addresses answer the not-found page.
 - `check:types` — `tsc -p tsconfig.json --noEmit`.
 - `check:source` — fails on a `'use client'` or `'use server'` directive, or on a local import, `vi.mock` paths included, that does not name its `.ts` or `.tsx` file exactly, anywhere under `src`, the generated route tree included. Each offence names the file, the line and, when the file exists, the expected specifier. An asset or a `.mjs` keeps its extension.

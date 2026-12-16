@@ -953,7 +953,7 @@ const en: PageCopy = {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
         rloq: 'rloq:',
-        resolution: 'Resolution:',
+        resolution: 'Answer:',
       },
       entries: [
         {
@@ -992,7 +992,9 @@ const en: PageCopy = {
           {
             strong: 'blocking',
           },
-          ': boss does not answer it. It stops there, and the pipeline waits for your line.',
+          ': boss stops there, and the pipeline waits for your line. Unless you run it in ',
+          { code: 'atw' },
+          ': then boss decides, and signs.',
         ],
       },
     },
@@ -1112,8 +1114,8 @@ const en: PageCopy = {
         'Niktux in a black suit and tie, glaring, his revolver pointed at you',
       lines: [
         {
-          agent: 'boss',
-          command: 'pmf on',
+          agent: 'pmf',
+          command: 'on',
           note: [
             'boss runs in pmf until ',
             {
@@ -1123,8 +1125,7 @@ const en: PageCopy = {
         },
         {
           agent: 'boss',
-          command: 'atw all epics',
-          note: ['runs the epics one after the other, each to the push'],
+          note: ['takes the next unblocked epic and runs it to the push'],
         },
       ],
       facts: [
@@ -1214,12 +1215,6 @@ const en: PageCopy = {
             strong: 'free for noncommercial use',
           },
           ', with no time limit.',
-        ],
-        [
-          {
-            strong: '30 days at work',
-          },
-          ' to evaluate it on your real code, before you pay.',
         ],
         [
           {
@@ -1718,7 +1713,7 @@ const fr: PageCopy = {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
         rloq: 'rloq:',
-        resolution: 'Resolution:',
+        resolution: 'Answer:',
       },
       entries: [
         {
@@ -1757,7 +1752,9 @@ const fr: PageCopy = {
           {
             strong: 'bloquante',
           },
-          ' : boss n’y répond pas. Il s’arrête là, et le pipeline attend votre ligne.',
+          ' : boss s’arrête là, et le pipeline attend votre ligne. Sauf si vous le lancez en ',
+          { code: 'atw' },
+          ' : alors boss tranche, et signe.',
         ],
       },
     },
@@ -1878,8 +1875,8 @@ const fr: PageCopy = {
         'Niktux en costume noir et cravate, l’œil mauvais, son revolver pointé sur vous',
       lines: [
         {
-          agent: 'boss',
-          command: 'pmf on',
+          agent: 'pmf',
+          command: 'on',
           note: [
             'boss tourne en pmf jusqu’à ',
             {
@@ -1889,9 +1886,8 @@ const fr: PageCopy = {
         },
         {
           agent: 'boss',
-          command: 'atw all epics',
           note: [
-            'enchaîne les epics l’une après l’autre, chacune jusqu’au push',
+            'prend la prochaine epic non bloquée et la mène jusqu’au push',
           ],
         },
       ],
@@ -1982,12 +1978,6 @@ const fr: PageCopy = {
             strong: 'gratuit pour un usage non commercial',
           },
           ', sans limite de durée.',
-        ],
-        [
-          {
-            strong: '30 jours au travail',
-          },
-          ' pour l’évaluer sur votre vrai code, avant de payer.',
         ],
         [
           {
@@ -2485,7 +2475,7 @@ const es: PageCopy = {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
         rloq: 'rloq:',
-        resolution: 'Resolution:',
+        resolution: 'Answer:',
       },
       entries: [
         {
@@ -2524,7 +2514,9 @@ const es: PageCopy = {
           {
             strong: 'bloqueante',
           },
-          ': boss no la responde. Se detiene ahí, y el pipeline espera tu línea.',
+          ': boss se detiene ahí, y el pipeline espera tu línea. Salvo si lo lanzas en ',
+          { code: 'atw' },
+          ': entonces boss decide, y firma.',
         ],
       },
     },
@@ -2645,8 +2637,8 @@ const es: PageCopy = {
         'Niktux con traje negro y corbata, la mirada fulminante, apuntándote con su revólver',
       lines: [
         {
-          agent: 'boss',
-          command: 'pmf on',
+          agent: 'pmf',
+          command: 'on',
           note: [
             'boss funciona en pmf hasta ',
             {
@@ -2656,8 +2648,9 @@ const es: PageCopy = {
         },
         {
           agent: 'boss',
-          command: 'atw all epics',
-          note: ['ejecuta los epics uno tras otro, cada uno hasta el push'],
+          note: [
+            'toma el siguiente epic no bloqueado y lo lleva hasta el push',
+          ],
         },
       ],
       facts: [
@@ -2747,12 +2740,6 @@ const es: PageCopy = {
             strong: 'gratis para uso no comercial',
           },
           ', sin límite de tiempo.',
-        ],
-        [
-          {
-            strong: '30 días en el trabajo',
-          },
-          ' para evaluarlo con tu código real, antes de pagar.',
         ],
         [
           {

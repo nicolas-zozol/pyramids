@@ -311,7 +311,9 @@ describe('the install commands of the hero of the page of RB Compound', () => {
       expect(button, locale).toContain(
         `aria-label="${htmlText(install.copyLabel)}"`,
       );
-      expect(button, locale).toContain(`title="${htmlText(install.copyLabel)}"`);
+      expect(button, locale).toContain(
+        `title="${htmlText(install.copyLabel)}"`,
+      );
       expect(top, locale).toContain(
         '<span class="sk-copy" aria-hidden="true"></span><span class="sk-check" aria-hidden="true"></span></button><span class="rb-sr" role="status"></span>',
       );
@@ -557,7 +559,7 @@ describe('the pmf band of the page of RB Compound', () => {
           ...runTexts(pmf.lede),
           ...pmf.lines.flatMap((line) => [
             line.agent,
-            line.command,
+            line.command ?? '',
             ...runTexts(line.note),
           ]),
           ...pmf.facts,

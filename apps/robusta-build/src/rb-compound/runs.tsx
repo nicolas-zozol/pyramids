@@ -13,6 +13,14 @@ export function stepTone(n: number): (typeof TONES)[number] {
   return TONES[(n - 1) % TONES.length];
 }
 
+/** The drawing of each side of the `i`-th box of a row whose boxes stand alone in their own parents, where the turn of `sketch.css` gives them all the same outline. */
+export function edgesOfRank(i: number): string {
+  const drawing = (i % 4) + 1;
+  return ['t', 'r', 'b', 'l']
+    .map((side) => `sk-edge-${side}-${drawing}`)
+    .join(' ');
+}
+
 /** The runs of one sentence: plain text, `<strong>`, `<code>`, or a word under the yellow highlighter. */
 export function Runs({ runs }: { runs: TextRun[] }) {
   return runs.map((run, i) => (
@@ -66,7 +74,7 @@ export function ConsoleLines({
         <li key={i} className="sk-console-line">
           <code className="sk-console-cmd">
             <strong className="sk-console-agent">{line.agent}</strong>
-            {line.command.length > 0 && (
+            {line.command !== undefined && line.command.length > 0 && (
               <>
                 {' '}
                 {typeof line.command === 'string' ? (

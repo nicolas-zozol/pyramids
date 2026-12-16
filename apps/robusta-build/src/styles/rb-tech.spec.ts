@@ -32,11 +32,11 @@ describe('rb-tech.css', () => {
 });
 
 describe('rb-compound.css', () => {
-  it('stays the canvas copy at the fingerprint 6be23b0832c7', async () => {
+  it('stays the canvas copy at the fingerprint e104ebcc079b', async () => {
     const digest = createHash('sha256')
       .update(await readFile('src/styles/rb-compound.css'))
       .digest('hex');
 
-    expect(digest.slice(0, 12)).toBe('6be23b0832c7');
+    expect(digest.slice(0, 12)).toBe('e104ebcc079b');
   });
 });

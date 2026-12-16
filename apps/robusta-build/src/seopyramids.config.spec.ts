@@ -382,6 +382,24 @@ describe('the copy of the landing page and of the page of RB Compound in every L
       );
   });
 
+  it('turns pmf on by typing `pmf on`, then `boss` alone, in every Locale', () => {
+    for (const locale of LOCALES)
+      expect(
+        getPageCopy(locale).rbCompound.pmf.lines.map((line) =>
+          [line.agent, line.command].filter(Boolean).join(' '),
+        ),
+        locale,
+      ).toEqual(['pmf on', 'boss']);
+  });
+
+  it('announces no trial period, which the license does not grant, in any Locale', () => {
+    for (const locale of LOCALES)
+      expect(
+        strings(getPageCopy(locale).rbCompound).join('\n'),
+        locale,
+      ).not.toMatch(/\b30 (days|jours|días)\b/i);
+  });
+
   it('shows two open questions in every Locale, one taken with lgtm and one answered in the reader’s words', () => {
     for (const locale of LOCALES) {
       const { entries, labels } = getPageCopy(locale).rbCompound.openQuestions;
@@ -390,7 +408,7 @@ describe('the copy of the landing page and of the page of RB Compound in every L
         proposition: 'Proposition:',
         rationale: 'Rationale:',
         rloq: 'rloq:',
-        resolution: 'Resolution:',
+        resolution: 'Answer:',
       });
       expect(
         entries.map((entry) => entry.rloq),

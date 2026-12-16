@@ -1,7 +1,14 @@
 import { workingHardMascotSrc } from '../design-system/assets.ts';
 import type { RbCompoundCopy } from '../seopyramids.config.ts';
 import { InstallConsole } from './InstallConsole.tsx';
-import { ConsoleLines, FlowText, HeroRuns, Runs, StepDisk } from './runs.tsx';
+import {
+  ConsoleLines,
+  edgesOfRank,
+  FlowText,
+  HeroRuns,
+  Runs,
+  StepDisk,
+} from './runs.tsx';
 
 interface RbcTopProps {
   copy: RbCompoundCopy;
@@ -164,7 +171,7 @@ export function RbcTop({ copy }: RbcTopProps) {
                   <strong>{entry.name}</strong> {entry.say}
                 </span>
               </p>
-              <article className="sk-box sk-sticker rb-oq">
+              <article className={`sk-box sk-sticker rb-oq ${edgesOfRank(i)}`}>
                 <h3 className="rb-oq-q">
                   <code className="rb-oq-key">{entry.key}</code>{' '}
                   {entry.question}
@@ -210,7 +217,7 @@ export function RbcTop({ copy }: RbcTopProps) {
 /** One document of the cascade: its step's disk, its name, the agent that writes it. */
 function Sheet({ n, name, who }: { n: number; name: string; who: string }) {
   return (
-    <li className="sk-box rb-sheet">
+    <li className="sk-box sk-edge-md rb-sheet">
       <StepDisk n={n} />
       <span className="rb-sheet-name">{name}</span>
       <span className="rb-sheet-who">{who}</span>

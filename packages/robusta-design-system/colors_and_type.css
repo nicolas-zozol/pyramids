@@ -179,6 +179,13 @@
   --stroke:        2px;
   --stroke-bold:   3px;
   --stroke-heavy:  4px;
+
+  /* -------- edges -------- *
+     the band a hand-drawn edge of sketch.css is drawn in: the pen line runs in its middle,
+     and wobbles more in a wider one. */
+  --edge-sm:  6px;    /* a label, a chip, any box under about 40px tall */
+  --edge-md:  8px;    /* a callout, a box under about 80px tall */
+  --edge-lg: 12px;    /* a panel */
 }
 
 /* =========================================================

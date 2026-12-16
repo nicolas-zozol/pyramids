@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
 import { renderRuns, type TextRun } from './text-runs.tsx';
 
-/** One command of the band's console: the agent, the rest of the command, and its note. */
+/** One command of the band's console: the agent, the rest of the command when there is one, and its note. */
 export interface PmfLine {
   agent: string;
-  command: string;
+  command?: string;
   note: TextRun[];
 }
 
