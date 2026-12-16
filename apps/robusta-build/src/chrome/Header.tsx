@@ -1,6 +1,6 @@
 import { SiteLink } from '../components/SiteLink.tsx';
 import { useContactEmail } from '../components/use-contact-email.ts';
-import { wordmarkSrc } from '../design-system/assets.ts';
+import { logoMarkSrc, wordmarkSrc } from '../design-system/assets.ts';
 import { MASALA_ANCHOR, ROOFTOP_ANCHOR } from '../landing/LandingPage.tsx';
 import { rbCompoundUrl } from '../rb-compound/index.ts';
 import { LOCALES, urlScheme } from '../routing/scheme.ts';
@@ -47,7 +47,7 @@ export function Header({
           aria-label={header.homeLabel}
         >
           <span className="rb-logo-mark" aria-hidden="true">
-            💪🏗️
+            <img src={logoMarkSrc} alt="" width="148" height="84" />
           </span>
           <img className="rb-logo-word" src={wordmarkSrc} alt="Robusta Build" />
         </SiteLink>

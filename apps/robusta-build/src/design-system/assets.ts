@@ -10,6 +10,7 @@
  * Design: features/performance-epic/image-loading/image-loading.design.md
  * Requirements: R-IMAGELOADING-42
  */
+import logoMark from '@robusta/pyramids-design-system/assets/logo-robusta.webp';
 import gangster from '@robusta/pyramids-design-system/assets/niktux-gangster.webp';
 import gangster560 from '@robusta/pyramids-design-system/assets/niktux-gangster-560.webp';
 import presentationMascot from '@robusta/pyramids-design-system/assets/niktux-presentation.webp';
@@ -27,6 +28,9 @@ import rooftopStories from '@robusta/pyramids-design-system/assets/rooftop-stori
  * every consumer passes this export explicitly.
  */
 export const wordmarkSrc: string = wordmark;
+
+/** `logo-robusta.webp`, the flexed arm and the crane drawn, the mark before the wordmark in the header, 148 × 84 px, at the URL the bundler published it under. */
+export const logoMarkSrc: string = logoMark;
 
 /** `niktux-presentation.webp`, Nicolas as Niktux with his handwritten notes, at the URL the bundler published it under. */
 export const presentationMascotSrc: string = presentationMascot;

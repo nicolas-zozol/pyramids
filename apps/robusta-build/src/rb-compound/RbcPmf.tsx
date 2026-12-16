@@ -52,7 +52,10 @@ export function RbcPmf({ pmf }: RbcPmfProps) {
               <ol className="rb-pmf-steps" aria-label={pmf.lane.label}>
                 {pmf.lane.steps.map((step) =>
                   step.kept ? (
-                    <li key={step.n} className="sk-box rb-sheet rb-pmf-kept">
+                    <li
+                      key={step.n}
+                      className="sk-box sk-edge-md rb-sheet rb-pmf-kept"
+                    >
                       <span className={`sk-step sk-step--${stepTone(step.n)}`}>
                         {step.n}
                       </span>

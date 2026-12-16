@@ -20,6 +20,7 @@ import { getPageCopy, getSeoPyramidsConfig } from '../seopyramids.config.ts';
 import { hrefs, htmlText, readableTexts } from '../test-support/markup.ts';
 import { renderInRouter } from '../test-support/render-in-router.tsx';
 import { RbCompoundPage, rbCompoundHead, rbCompoundUrl } from './index.ts';
+import { copyCommands } from './InstallConsole.tsx';
 
 const { contact } = getSeoPyramidsConfig();
 const MAILTO = `mailto:${contact.decoyEmail}`;
@@ -191,26 +192,30 @@ describe('RbCompoundPage', () => {
 });
 
 describe('the hero of the page of RB Compound', () => {
-  it('presents RB Compound, its title in the one heading, then its code and its license, and neither Nicolas nor an image', () => {
+  it('presents RB Compound in the one heading, its name under its marker then its tagline, then its install commands, and no link, no Nicolas and no image', () => {
     for (const locale of LOCALES) {
-      const { hero, code, head } = getPageCopy(locale).rbCompound;
+      const { hero, head } = getPageCopy(locale).rbCompound;
       const { hero: top } = boardsOf(pages[locale]);
       const cascade = top.slice(top.indexOf('<ol class="rb-cascade"'));
 
-      expect(readableTexts(top.slice(0, top.indexOf('<ol')))).toEqual(
+      expect(
+        readableTexts(top.slice(0, top.indexOf('<ol class="rb-cascade"'))),
+      ).toEqual(
         written([
-          hero.kicker,
           hero.title,
+          hero.tagline,
           ...hero.body.flatMap(runTexts),
-          hero.codeLabel,
-          hero.license,
+          ...hero.install.commands,
+          hero.install.label,
+          hero.install.copyLabel,
+          hero.install.copyLabel,
         ]),
       );
       expect(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(pages[locale])?.[1]).toBe(
-        htmlText(hero.title),
+        `<span class="rb-hero-marker">RB Compound</span> <span class="rb-hero-tagline">${htmlText(hero.tagline)}</span>`,
       );
-      expect(hero.title).toMatch(/^RB Compound\b/);
-      expect(hrefs(top)).toEqual([code.href]);
+      expect(hero.title).toBe('RB Compound');
+      expect(hrefs(top)).toEqual([]);
       expect(readableTexts(top).join(' ')).not.toMatch(
         /Nicolas|Niktux|I’m|je suis|soy/i,
       );
@@ -255,6 +260,91 @@ describe('the hero of the page of RB Compound', () => {
         ]),
       );
     }
+  });
+});
+
+describe('the install commands of the hero of the page of RB Compound', () => {
+  it('sit under the paragraphs, one line each, under the name of their list', () => {
+    for (const locale of LOCALES) {
+      const { install } = getPageCopy(locale).rbCompound.hero;
+      const { hero: top } = boardsOf(pages[locale]);
+      const block = between(
+        top,
+        '<div class="sk-console sk-console--compact sk-console--copy rb-hero-cmd">',
+        '<ol class="rb-cascade"',
+      );
+
+      expect(top.indexOf('rb-hero-body'), locale).toBeLessThan(
+        top.indexOf('rb-hero-cmd'),
+      );
+      expect(block, locale).toContain(
+        `<ol class="sk-console-lines" aria-label="${htmlText(install.label)}">`,
+      );
+      expect(
+        [
+          ...block.matchAll(
+            /<li class="sk-console-line"><code class="sk-console-cmd">([^<]*)<\/code><\/li>/g,
+          ),
+        ].map(([, command]) => command),
+        locale,
+      ).toEqual(written(install.commands));
+    }
+  });
+
+  it('are the two commands that add the marketplace of RB Compound, then install rbc, the same in every Locale', () => {
+    for (const locale of LOCALES)
+      expect(getPageCopy(locale).rbCompound.hero.install.commands).toEqual([
+        '/plugin marketplace add robusta-build/rb-compound',
+        '/plugin install rbc@robusta-build',
+      ]);
+  });
+
+  it('write the copy button hidden, named in the Locale, and an empty status line, until the script runs', () => {
+    for (const locale of LOCALES) {
+      const { install } = getPageCopy(locale).rbCompound.hero;
+      const { hero: top } = boardsOf(pages[locale]);
+      const button = /<button\b[^>]*>/.exec(top)?.[0] ?? '';
+
+      expect(button, locale).toMatch(/\sclass="sk-console-copy"/);
+      expect(button, locale).toMatch(/\stype="button"/);
+      expect(button, locale).toMatch(/\shidden=""/);
+      expect(button, locale).toContain(
+        `aria-label="${htmlText(install.copyLabel)}"`,
+      );
+      expect(button, locale).toContain(
+        `title="${htmlText(install.copyLabel)}"`,
+      );
+      expect(top, locale).toContain(
+        '<span class="sk-copy" aria-hidden="true"></span><span class="sk-check" aria-hidden="true"></span></button><span class="rb-sr" role="status"></span>',
+      );
+    }
+  });
+});
+
+describe('copyCommands', () => {
+  const commands = ['/plugin marketplace add a/b', '/plugin install c@d'];
+
+  it('puts the commands on the clipboard, one per line, without prompts', async () => {
+    const pasted: string[] = [];
+    const clipboard = {
+      writeText: async (text: string) => {
+        pasted.push(text);
+      },
+    };
+
+    expect(await copyCommands(commands, clipboard)).toBe(true);
+    expect(pasted).toEqual([
+      '/plugin marketplace add a/b\n/plugin install c@d',
+    ]);
+  });
+
+  it('reports a failure when the browser has no clipboard or refuses it', async () => {
+    const refusing = {
+      writeText: () => Promise.reject(new Error('NotAllowedError')),
+    };
+
+    expect(await copyCommands(commands, undefined)).toBe(false);
+    expect(await copyCommands(commands, refusing)).toBe(false);
   });
 });
 
@@ -308,10 +398,14 @@ describe('the agents and their open questions', () => {
     }
   });
 
-  it('give tddman the mascot at its laptop in the place of its number, and lead to the code on GitHub', () => {
+  it('give tddman the mascot at its laptop in the place of its number, and lead to the code on GitHub, its mark behind the license', () => {
     for (const locale of LOCALES) {
       const { agents, code } = getPageCopy(locale).rbCompound;
       const section = boardsOf(pages[locale]).agents;
+
+      expect(section).toContain(
+        '<p class="sk-callout rb-offer-github"><span class="sk-github" aria-hidden="true"></span>',
+      );
 
       expect(section).toContain(
         `src="${htmlText(workingHardMascotSrc)}" width="720" height="720" loading="lazy" decoding="async" alt="${htmlText(agents.mascotAlt)}"`,
@@ -465,7 +559,7 @@ describe('the pmf band of the page of RB Compound', () => {
           ...runTexts(pmf.lede),
           ...pmf.lines.flatMap((line) => [
             line.agent,
-            line.command,
+            line.command ?? '',
             ...runTexts(line.note),
           ]),
           ...pmf.facts,

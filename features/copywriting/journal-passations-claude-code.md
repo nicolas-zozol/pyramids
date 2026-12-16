@@ -25,6 +25,8 @@ Ce journal sert à répondre vite à une question : qu'est-ce qui a changé dans
 | 28 nov. 2026, 11:57 | `prompt-code-pmf-background-2026-11-28.md` | `1795867022-5419` | non cité | S'ajoute à celui du 23, sans le remplacer. Bande pmf : dans la partie 4 de `rb-compound.css`, une tuile prérendue `assets/pmf-dirt.webp` remplace les quatre bruits SVG. |
 | 29 nov. 2026, 08:56 | `prompt-code-micro-intro-2026-11-29.md` | `1795942573-896f` | non cité | S'ajoute à ceux du 23 et du 28. A : le bandeau « new here? » sur la home, classes `.rb-hello`, à porter. B : la façon dont il disparaît, qui attend une réponse de Nicolas (trois voies). C : le drapeau anglais, `.sk-lang--en` et `assets/flag-en.svg`, à porter. Relu à la version `1795950588-644c` le 29 à 11:20, quand Claude Code l'a demandé : aucun fichier cité n'avait changé ; le prompt signale en plus le bandeau de `HomeTop.dc.html`, la page des articles à ne pas porter, et le fil `ea7a7d49`. |
 
+| 8 déc. 2026 | aucun : portage direct par Claude Code, à la demande de Nicolas | `1796767329-8c53` | non cité | La console des deux commandes d'installation de RB Compound et son bouton copier, dans le hero de la page RB Compound : `RbcInstall.dc.html` (ses cinq états), `RbcTop.dc.html`, et trois blocs ajoutés à `rb-compound.css` (`.sk-console--copy`, `.sk-copy`, `.rb-hero-cmd`). Les textes du bouton et de la ligne de statut en fr et es vivent dans le code seulement. |
+
 Les prompts sont des fichiers remis à Nicolas dans la conversation de design. Ils ne sont pas dans ce projet.
 
 ## Changements venus du code
@@ -34,8 +36,12 @@ Le code fait référence : le canvas est aligné sur lui, il n'y a rien à porte
 | Date (UTC) | Version du canvas | Fichier | Changement |
 |---|---|---|---|
 | 28 nov. 2026, 22:10 | `1795903839-9a63` | `HomeEnd.dc.html` | Texte alternatif de l'image de `.rb-workshop-host`, sans prénom : « Niktux, the Robusta Build penguin, in glasses and a white hoodie, with handwritten notes around him: 25 years of coding, sees the big picture, flexible frontend, solid foundations ». Avant, il disait « Niktux, Nicolas as a penguin… » et « …around him: Nicolas, 25 years of coding… ». Rien d'autre ne change dans le fichier. |
+| 11 déc. 2026 | pas encore aligné | en-tête `rb-nav` de toutes les planches, `rb-compound.css` | La marque de l'en-tête n'est plus le texte « 💪🏗️ » mais le logo dessiné de Nicolas, le bras et la grue : `<img src="assets/logo-robusta.webp" alt="" width="148" height="84">` dans `.rb-logo-mark`, qui garde son `aria-hidden`. Le fichier vient de `packages/robusta-design-system/assets/logo-robusta.png`, rogné à son dessin et réduit à 148 × 84 px en WebP (7 Ko). Une règle est ajoutée sous `.rb-logo-mark` : `.rb-logo-mark > img { display: block; width: auto; height: 1.4em; }`, soit 42 px, puis 34 px sous 640 px ; les règles existantes ne changent pas. La feuille du dépôt est à `80b17f60f9fe`. Le pied de page (`BrandLogo` du design system) garde ses emoji. |
+| 12 déc. 2026 | pas encore aligné | `RbcTop.dc.html`, `rb-compound.css` | Hero de la page RB Compound allégé : plus de kicker, plus de bouton GitHub ni de ligne de licence ; restent le titre, les deux paragraphes, la console d'installation et la cascade. Le h1 tient en deux spans : « RB Compound » dans `<span class="rb-hero-marker">`, sous un trait de marqueur or (`--brand-secondary`, le jaune du bouton math de l'en-tête), puis « Enterprise grade agents suite » dans `<span class="rb-hero-tagline">`, sur sa ligne, à la moitié de la taille, sans trait. Au-dessus de 1024 px, la cascade se colle au bord droit. Après « you approve » : « then code, test & review » (fr « puis code, tests & revue », es « luego código, tests y revisión »). L'encart de licence sous l'exemple porte la classe `rb-offer-github` et un `.sk-github` du design system en fond, à 10 % d'opacité. Règles ajoutées : `.rb-hero-marker` et son `::before`, `.rb-hero-tagline`, `.rb-offer-github`, et `.rb-hero > .rb-cascade` dans la requête de conteneur à 1024 px. La feuille du dépôt est à `6be23b0832c7`. |
+| 16 déc. 2026 | pas encore aligné | `RbcTop.dc.html`, `RbcPmf.dc.html`, `RbcEnd.dc.html` | Page RB Compound alignée sur la documentation du dépôt `rb-compound`. Questions ouvertes : le champ `Resolution:` s'appelle `Answer:`. Console pmf : la première ligne est `pmf on` (`pmf` en or), la seconde `boss` seul, « takes the next unblocked epic and runs it to the push » ; avant, `boss pmf on` et `boss atw all epics`. Prix : la ligne « 30 days at work » est retirée, la licence n'accorde pas d'essai. RLOQ : boss s'arrête dessus, sauf en `atw`, où il tranche et signe ; avant, la phrase disait que boss n'y répond jamais. |
+| 16 déc. 2026 | pas encore aligné | `RbcTop.dc.html`, `RbcPmf.dc.html`, `rb-compound.css` | Bordures du design system à quatre traits (version `1797369790-027c`). `.sk-callout--label` prend `--sk-edge-size: var(--edge-sm, 6px)`. Les feuilles `.rb-sheet`, hautes de 46 px, prennent `.sk-edge-md`. Les deux cartes `.rb-oq`, que le tour de rôle ne distingue pas, prennent leurs côtés par leur rang : `.sk-edge-t-1` … `-l-1` pour la première, `-2` pour la seconde. La feuille du dépôt est à `e104ebcc079b`. |
 
-Règle du site donnée avec ce changement : le site ne cite plus le prénom de Nicolas dans ses résumés et ses textes alternatifs, seulement Robusta Build. La tournure est celle du billboard de `HomeTop.dc.html`, « Niktux, the Robusta Build penguin, … ». L'adresse `nicolas@robusta.build` reste. Les versions fr et es de ces textes vivent dans le code seulement.
+Règle du site donnée avec le changement du 28 novembre : le site ne cite plus le prénom de Nicolas dans ses résumés et ses textes alternatifs, seulement Robusta Build. La tournure est celle du billboard de `HomeTop.dc.html`, « Niktux, the Robusta Build penguin, … ». L'adresse `nicolas@robusta.build` reste. Les versions fr et es de ces textes vivent dans le code seulement.
 
 ## Dans le canvas, pas encore passé à Claude Code
 
@@ -107,6 +113,8 @@ Douze premiers caractères du SHA-256 de chaque fichier sous `project/`. Les pla
 
 Au portage du 1er décembre, à la version `1796148123-4ae8`, seule la ligne `rb-compound.css` a été relevée : elle est à `a349bfce4066`, la feuille du dépôt (99 298 octets) ; les autres lignes sont celles de `1795950588-644c`.
 
+Au portage du 8 décembre, à la version `1796767329-8c53`, trois lignes ont été relevées : `rb-compound.css`, `RbcTop.dc.html` et `RbcInstall.dc.html`, nouvelle. `ArticleC.dc.html`, `ArticlesList.dc.html`, `rb-articles.css`, `RbCompound.dc.html` et `canvas.json` ont aussi changé à cette version ; ils gardent leur ancienne empreinte, faute d'avoir été relus.
+
 Depuis la passation du 29 novembre à 08:56 (version `1795942573-896f`), voici ce qui a changé :
 
 - `ArticlesList.dc.html`, nouveau à la version `1795950588-644c`, et `rb-articles.css`, qui a gagné la marque de la catégorie courante : c'était `19538fb96ba7`.
@@ -155,14 +163,15 @@ Entre la passation du 28 novembre à 11:57 (version `1795867022-5419`) et celle 
 | `RbDocs.dc.html` | `8e4148c4da47` |
 | `RbcEnd.dc.html` | `06951767a864` |
 | `RbcPmf.dc.html` | `061e33679a25` |
-| `RbcTop.dc.html` | `8103be97817d` |
+| `RbcInstall.dc.html` | `2e87cbe64b3e` |
+| `RbcTop.dc.html` | `b4cd6f593d86` |
 | `Rooftop.dc.html` | `8336cd270f8d` |
 | `SiteMap.dc.html` | `69c170a1f068` |
 | `Waitlist.dc.html` | `ff60fcfaa5ca` |
 | `WaitlistDone.dc.html` | `c4a4822ca66d` |
 | `WaitlistField.dc.html` | `bd512101a24c` |
 | `rb-articles.css` | `736ad009b31a` |
-| `rb-compound.css` | `a349bfce4066` |
+| `rb-compound.css` | `45ddf02a5ce2` |
 | `assets/flag-en.svg` | `366ef4a7e22c` |
 | `assets/flag-fr.svg` | `146e7f58d4c0` |
 | `assets/heart.svg` | `6e03c1901e08` |

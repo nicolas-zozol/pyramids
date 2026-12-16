@@ -47,7 +47,7 @@ function ignoreVerdict(input: IgnoreInput): IgnoreVerdict;
 Client code, `netlify.toml` :
 
 ```toml
-ignore = "[ \"$CONTEXT\" = production ] && exit 1; node apps/robusta-build/scripts/netlify-ignore.mjs @robusta/robusta-build"
+ignore = "node apps/robusta-build/scripts/netlify-ignore.mjs @robusta/robusta-build"
 ```
 
 Inchangés : `yarn build:robusta` et `yarn build:deps`, la clé `[build] command`, le reste de `netlify.toml`, le site et ses modules.
@@ -73,11 +73,11 @@ Inchangés : `yarn build:robusta` et `yarn build:deps`, la clé `[build] command
 - R-NETLIFY-04 : une ref absente, vide, inconnue du clone ou égale à l'autre fait construire.
 - R-NETLIFY-05 : une ref en cache absente de l'historique de premier parent de `COMMIT_REF` fait construire.
 - R-NETLIFY-06 : toute erreur fait construire, avec exit 1 et la ligne `build:` qui la nomme ; `ignoreVerdict` ne lève jamais.
-- R-NETLIFY-07 : le script n'importe que des modules `node:` et n'appelle que `git`, sans réseau ni jeton.
+- R-NETLIFY-07 : le script n'importe que des modules `node:`, n'appelle que `git` et, en production, lit le commit publié par le site par `fetch` natif ; aucun jeton.
 
 ### Configuration Netlify
 
-- R-NETLIFY-21 : `[build] ignore` garde `[ "$CONTEXT" = production ] && exit 1;` en tête et appelle le script à la place du `git diff --quiet` ; le commentaire au-dessus de la clé décrit la nouvelle règle. `yarn build:robusta`, `yarn build:deps` et le reste de `netlify.toml` ne changent pas.
+- R-NETLIFY-21 : `[build] ignore` appelle le script, sans garde sur `CONTEXT`, à la place du `git diff --quiet` ; le commentaire au-dessus de la clé décrit la règle. `yarn build:robusta`, `yarn build:deps` et le reste de `netlify.toml` ne changent pas.
 
 ### README
 

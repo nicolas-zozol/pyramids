@@ -232,6 +232,7 @@
    a document takes its .sk-file in front of its name. */
 .sk-callout--yellow { background: var(--brand-secondary-soft); }
 .sk-callout--label {
+  --sk-edge-size: var(--edge-sm, 6px); /* the narrow band: a label is about 34px tall */
   padding: var(--sp-2) var(--sp-3);
   font: 600 14px/1.3 var(--font-sans);
   color: var(--ink);
@@ -445,6 +446,74 @@
   text-decoration-thickness: var(--stroke-thin);
 }
 
+/* ---------- console with a copy button ----------
+   commands that are typed somewhere else: the reader copies them. the console is then a
+   block that holds the list of the commands and, on its right, one small button that copies
+   them all at once, one command per line, without the prompts.
+     <div class="sk-console sk-console--compact sk-console--copy">
+       <ol class="sk-console-lines" aria-label="What the commands do">
+         <li class="sk-console-line"><code class="sk-console-cmd">the first command</code></li>
+         <li class="sk-console-line"><code class="sk-console-cmd">the second command</code></li>
+       </ol>
+       <button class="sk-console-copy" type="button" aria-label="Copy the two commands"
+               title="Copy the two commands" hidden>
+         <span class="sk-copy" aria-hidden="true"></span><span class="sk-check" aria-hidden="true"></span>
+       </button>
+       <span class="rb-sr" role="status"></span>
+     </div>
+   .sk-console-lines  the commands. one click selects them all, so they are as easily copied
+                      by hand: this is what is left when the page runs no script.
+   .sk-console-copy   44px of button around the sign of .sk-copy, in the top right corner, on
+                      the line of the first command. it is written hidden: the script that
+                      copies shows it. paper at rest, gold under the pointer; the dashed
+                      outline of the keyboard is gold too.
+   .is-done           on the button, for two seconds after a copy: the sign gives way to the
+                      gold check, and the status line says the word ("Copied") to a screen
+                      reader. nothing moves: no animation.
+   a command that wraps keeps its indent past the prompt. */
+.sk-console--copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--sp-3);
+  font-size: 14px;
+}
+.sk-console-lines {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  -webkit-user-select: all;
+          user-select: all;
+}
+.sk-console--copy .sk-console-cmd { overflow-wrap: anywhere; }
+.sk-console-copy {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -3px calc(var(--sp-2) * -1) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+.sk-console-copy[hidden] { display: none; }
+.sk-console-copy:hover { color: var(--brand-secondary); }
+.sk-console-copy:focus-visible {
+  outline: var(--stroke) dashed var(--brand-secondary);
+  outline-offset: -4px;
+}
+.sk-console-copy > .sk-check {
+  display: none;
+  width: 20px;
+  height: 20px;
+  background-color: var(--brand-secondary);
+}
+.sk-console-copy.is-done > .sk-copy { display: none; }
+.sk-console-copy.is-done > .sk-check { display: inline-block; }
+
 /* ---------- cross: the hand-drawn no ----------
    the other answer of .sk-check: two pen strokes, for the way out of a popup or a value
    that is wrong. an empty inline element, ink by default: its colour is a token, the svg
@@ -457,6 +526,21 @@
   background-color: var(--ink);
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M4.5,4 Q10,10.5 17.5,18 M17.5,4.5 Q11,10 4,17.5' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
           mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M4.5,4 Q10,10.5 17.5,18 M17.5,4.5 Q11,10 4,17.5' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
+  vertical-align: middle;
+}
+
+/* ---------- copy: two sheets, one over the other ----------
+   the sign of "copy this", in the pen of .sk-check and .sk-cross: the sheet in front whole,
+   the one behind by its top and its left side. an empty inline element. it takes the colour
+   of the text around it: the svg is only its shape. */
+.sk-copy {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M9.6,8.1 Q13.6,7.7 17.6,8 Q18.6,8.1 18.6,9.2 Q18.9,13.5 18.5,17.8 Q18.4,18.9 17.3,18.9 Q13.4,19.2 9.5,18.9 Q8.5,18.8 8.5,17.7 Q8.2,13.4 8.5,9.1 Q8.6,8.2 9.6,8.1 Z M5.3,14.6 Q3.6,14.7 3.5,13.2 Q3.2,8.9 3.5,4.6 Q3.6,3.3 4.9,3.2 Q8.7,2.9 12.5,3.1 Q13.9,3.2 14,4.7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M9.6,8.1 Q13.6,7.7 17.6,8 Q18.6,8.1 18.6,9.2 Q18.9,13.5 18.5,17.8 Q18.4,18.9 17.3,18.9 Q13.4,19.2 9.5,18.9 Q8.5,18.8 8.5,17.7 Q8.2,13.4 8.5,9.1 Q8.6,8.2 9.6,8.1 Z M5.3,14.6 Q3.6,14.7 3.5,13.2 Q3.2,8.9 3.5,4.6 Q3.6,3.3 4.9,3.2 Q8.7,2.9 12.5,3.1 Q13.9,3.2 14,4.7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 100% 100%;
   vertical-align: middle;
 }
 
@@ -1216,6 +1300,18 @@
   line-height: 1.45;
   color: var(--ink-soft);
 }
+/* the callout of the license and the code: the mark of GitHub, faint, behind its text on the right */
+.rb-offer-github { isolation: isolate; }
+.rb-offer-github > .sk-github {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: var(--sp-4);
+  width: 72px;
+  height: 72px;
+  opacity: 0.1;
+  transform: translateY(-50%) rotate(-8deg);
+}
 
 /* ---------- site header ---------- */
 .rb-nav {
@@ -1238,6 +1334,8 @@
   text-decoration: none;
 }
 .rb-logo-mark { font-size: 30px; line-height: 1; white-space: nowrap; }
+/* the drawn mark, in the place of the two emoji: 1.4 times the size of the mark, 42px, then 34px on a narrow screen */
+.rb-logo-mark > img { display: block; width: auto; height: 1.4em; }
 .rb-logo-word { display: block; width: auto; height: 46px; }
 .rb-nav-links {
   display: flex;
@@ -1321,6 +1419,29 @@
   color: var(--ink);
   text-wrap: balance;
 }
+/* the name of the product alone, under a stroke of the gold marker of the secondary button (.sk-btn--secondary) */
+.rb-hero-marker {
+  position: relative;
+  z-index: 0;
+  padding: 0 0.06em;
+}
+.rb-hero-marker::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.5em -0.08em 0.12em;
+  background: var(--brand-secondary);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'><path d='M4,9 Q50,3 100,6 T196,4 Q199,20 197,35 Q150,39 100,36 T3,37 Q1,22 4,9 Z'/></svg>") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'><path d='M4,9 Q50,3 100,6 T196,4 Q199,20 197,35 Q150,39 100,36 T3,37 Q1,22 4,9 Z'/></svg>") no-repeat center / 100% 100%;
+  transform: rotate(-1deg);
+}
+/* the rest of the heading, on its own line under the name, at half its size and without the marker */
+.rb-hero-tagline {
+  display: block;
+  margin-top: var(--sp-3);
+  font-size: 0.5em;
+  letter-spacing: -0.5px;
+}
 .rb-hero-lede {
   max-width: 35rem;
   margin: 0 0 var(--sp-6);
@@ -1348,6 +1469,13 @@
 }
 /* a testimonial in a hero (.sk-testimonial, from the design system) keeps the measure of the paragraphs above it */
 .rb-hero .sk-testimonial { max-width: 35rem; }
+/* the commands that install the product, above the actions of its hero: a console with its
+   copy button (.sk-console--copy), on the measure of the paragraphs */
+.rb-hero-cmd {
+  box-sizing: border-box;
+  max-width: 35rem;
+  margin: 0 0 var(--sp-5);
+}
 .rb-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2404,6 +2532,8 @@
   .rb-cascade > li:nth-child(5) { margin-left: calc(var(--sp-5) * 4); }
   .rb-cascade > li:nth-child(6) { margin-left: calc(var(--sp-5) * 4); }
   .rb-cascade > li:nth-child(7) { margin-left: calc(var(--sp-5) * 5); }
+  /* the cascade against the right edge: as wide as its widest row, the code block */
+  .rb-hero > .rb-cascade { max-width: calc(var(--sp-5) * 4 + 22rem); margin: 0 0 0 auto; }
   .rb-feature { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-7); }
   .rb-feature--flip > :first-child { order: 2; }
   .rb-docs { grid-template-columns: 14rem minmax(0, 1fr) 12rem; }

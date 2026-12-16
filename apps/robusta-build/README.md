@@ -157,7 +157,16 @@ An article page ends on `Keep reading.`, two linked articles, `findRelated(artic
 
 ### Sitemap and robots.txt
 
-`scripts/emit-site-files.mjs` runs after `vite build`, which empties `dist/client`, and writes `dist/client/sitemap.xml` and `dist/client/robots.txt`. The sitemap lists the indexable pages, landing pages first, then the content URLs: 33 entries, 3 landing pages, 13 listing pages and 17 articles. An article's `lastmod` is its `updated`, its `date` otherwise; a landing or roll page takes the most recent of the articles it lists, and a page listing none, `/es`, has no `lastmod`. `robots.txt` allows everything and names the sitemap, then the one of the math site, `/math/symetries/sitemap.xml`.
+`scripts/emit-site-files.mjs` runs after `vite build`, which empties `dist/client`, and writes `dist/client/sitemap.xml`, `dist/client/robots.txt` and, when `COMMIT_REF` is set, `dist/client/deploy-commit.txt`. The sitemap lists the indexable pages, landing pages first, then the content URLs: 33 entries, 3 landing pages, 13 listing pages and 17 articles. An article's `lastmod` is its `updated`, its `date` otherwise; a landing or roll page takes the most recent of the articles it lists, and a page listing none, `/es`, has no `lastmod`. `robots.txt` allows everything and names the sitemap, then the one of the math site, `/math/symetries/sitemap.xml`.
+
+### llms.txt and llms-full.txt
+
+`scripts/emit-llms-files.mjs` writes two Markdown files for language models, in English, in the format of [llmstxt.org](https://llmstxt.org):
+
+- `dist/client/llms.txt`, the short one: `content/llms.md`, written by hand, its `{articles}` line replaced by the English articles of the corpus, newest first. It opens on the license of RB Compound, and its spec holds its price and its install commands to the page copy.
+- `dist/client/llms-full.txt`, the long one: the same text, then `README.md`, `docs/agents.md` and `docs/boss.md` of `robusta-build/rb-compound`, read on its `main` branch, their relative links made absolute.
+
+It runs last in the build and is the only step that needs the network: a document that does not answer after three attempts fails the build, and the live site stays. A change of these documents alone does not deploy the site: `llms-full.txt` takes it at the next build.
 
 ### The SEO audit
 
@@ -222,7 +231,7 @@ yarn dev:robusta       # the site's dev
 
 The site's own scripts:
 
-- `build` — `check:types`, `check:source`, `check:translations`, `check:corpus`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs`, `scripts/check-seo.mjs` and `scripts/check-page-assets.mjs`.
+- `build` — `check:types`, `check:source`, `check:translations`, `check:corpus`, `emit:v1-map`, `copy:assets`, `vite build` with the prerender, then `scripts/check-route-table.mjs`, `scripts/emit-site-files.mjs`, `scripts/emit-redirects.mjs`, `scripts/check-seo.mjs`, `scripts/check-page-assets.mjs` and `scripts/emit-llms-files.mjs`.
 - `dev` — `emit:v1-map`, `copy:assets`, then `vite dev`. On the dev server the page-data functions run on each call and read the corpus. Neither `netlify.toml`, `_redirects` nor the edge function applies there: `/en…` and the v1 addresses answer the not-found page.
 - `check:types` — `tsc -p tsconfig.json --noEmit`.
 - `check:source` — fails on a `'use client'` or `'use server'` directive, or on a local import, `vi.mock` paths included, that does not name its `.ts` or `.tsx` file exactly, anywhere under `src`, the generated route tree included. Each offence names the file, the line and, when the file exists, the expected specifier. An asset or a `.mjs` keeps its extension.
@@ -321,7 +330,7 @@ Netlify project `robusta-build`, in a team on the Free plan, linked to the repos
 - the build command, `yarn build:robusta` at the repository root, preceded by `node --version`, `yarn --version` and `yarn config get yarnPath` so the log shows what the build ran with
 - the publish directory, `apps/robusta-build/dist/client`: the build output, `_redirects` included. The edge function `hello-visits`, declared once per home path, see Home band; no header rule, no plugin; `@netlify/vite-plugin-tanstack-start` is not a dependency.
 - the redirect rules: first, forced, `https://robusta-build.netlify.app/*` to `https://www.robusta.build/:splat` in 301; then the two rules from `/en…` to the unprefixed page, see One URL per page; last, forced, `/math/*` proxied in 200 to `https://machine.robusta.build/math/:splat`, the math site (repository `nicolas-zozol/symetries`, served by the Caddy of the Robusta machine), whose pages stay under `www.robusta.build`, `/math` alone included. `www`, branch deploys and deploy previews answer under their own host and are not redirected. Netlify reads `dist/client/_redirects`, the v1 rules, before these four, so a v1 address on `robusta-build.netlify.app` takes two 301s.
-- the ignore rule: production always builds. Elsewhere, `scripts/netlify-ignore.mjs` skips the build when no commit of `CACHED_COMMIT_REF..COMMIT_REF` touches the site, a module it depends on, directly or not, through the four dependency fields of the manifests at `COMMIT_REF`, or a root install file: `package.json`, `yarn.lock`, `.yarnrc.yml`, `.yarn/releases`, `.nvmrc`. A push touching only dakar, the base modules or `features/` is skipped. An absent, unknown or equal ref, a cached ref off the first-parent history of `COMMIT_REF`, and any error of the rule build. The deploy log shows one line, `skip: <reason>` or `build: <reason>`.
+- the ignore rule: `scripts/netlify-ignore.mjs` skips the build when no commit of `base..COMMIT_REF` touches the site, a module it depends on, directly or not, through the four dependency fields of the manifests at `COMMIT_REF`, or a root install file: `package.json`, `yarn.lock`, `.yarnrc.yml`, `.yarn/releases`, `.nvmrc`. A push touching only dakar, the base modules or `features/` is skipped. The base is `CACHED_COMMIT_REF`, or in production the commit the live site publishes at `/deploy-commit.txt`, read from `$URL` or `https://www.robusta.build`. An absent, unknown or equal base, a base off the first-parent history of `COMMIT_REF`, an unreadable live commit, and any error build. The build writes `dist/client/deploy-commit.txt`, holding `COMMIT_REF`, when that variable is set; `netlify.toml` serves it with `Cache-Control: no-cache`. The deploy log shows one line, `skip: <reason>` or `build: <reason>`.
 - `YARN_FLAGS = "--immutable"`. Netlify's default, `--ignore-optional`, is an unknown option to yarn 4.
 
 The dashboard holds the rest:

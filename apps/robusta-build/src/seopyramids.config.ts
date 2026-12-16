@@ -368,16 +368,28 @@ export interface WorkshopCopy {
 /** A run of a paragraph of the hero of RB Compound: plain text, or words set in bold. */
 export type HeroRun = string | { b: string };
 
-/** The hero of the page of RB Compound: the product, its paragraphs, the way to its code, its license, and the documents its agents write. */
+/** The commands that install a product in Claude Code, and what their console and its copy button say to a screen reader. */
+export interface InstallCopy {
+  /** The commands, one per line, as typed in Claude Code: the same in every Locale. */
+  commands: string[];
+  /** The name of the list of commands. */
+  label: string;
+  /** The name of the copy button. */
+  copyLabel: string;
+  /** What the status line says once the commands are copied. */
+  copied: string;
+}
+
+/** The hero of the page of RB Compound: the product, its paragraphs, its install commands, and the documents its agents write. */
 export interface ProductHeroCopy {
-  kicker: string;
+  /** The name of the product alone, under its marker. */
   title: string;
+  /** The rest of the heading, on its own line under the name, without the marker. */
+  tagline: string;
   /** The paragraphs under the title, one list of runs each. */
   body: HeroRun[][];
-  /** The action to the code on GitHub. */
-  codeLabel: string;
-  /** The line under the action. */
-  license: string;
+  /** The commands that install the product, under the paragraphs. */
+  install: InstallCopy;
   cascadeLabel: string;
   /** The epic, the stories, the brainstorm, the design and the docs, in that order; each agent's name is the one of its step. */
   documents: [string, string, string, string, string];
@@ -783,8 +795,8 @@ const en: PageCopy = {
       href: 'https://github.com/robusta-build/rb-compound',
     },
     hero: {
-      kicker: 'RB Compound · agents for Claude Code',
-      title: 'RB Compound: Enterprise grade agents suite',
+      title: 'RB Compound',
+      tagline: 'Enterprise grade agents suite',
       body: [
         [
           'RB Compound is an ',
@@ -800,9 +812,15 @@ const en: PageCopy = {
           ', the better your agents get.',
         ],
       ],
-      codeLabel: 'see the code on GitHub',
-      license:
-        'License PolyForm Noncommercial 1.0.0: free for noncommercial use.',
+      install: {
+        commands: [
+          '/plugin marketplace add robusta-build/rb-compound',
+          '/plugin install rbc@robusta-build',
+        ],
+        label: 'Install RB Compound: two commands for Claude Code',
+        copyLabel: 'Copy the two commands',
+        copied: 'Copied',
+      },
       cascadeLabel: 'the documents, in the order they are written',
       documents: [
         'the epic',
@@ -814,7 +832,7 @@ const en: PageCopy = {
       codeCommand: 'write the code',
       gate: {
         label: 'you approve',
-        say: 'and only then, the code:',
+        say: 'then code, test & review',
       },
     },
     agents: {
@@ -935,7 +953,7 @@ const en: PageCopy = {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
         rloq: 'rloq:',
-        resolution: 'Resolution:',
+        resolution: 'Answer:',
       },
       entries: [
         {
@@ -974,7 +992,9 @@ const en: PageCopy = {
           {
             strong: 'blocking',
           },
-          ': boss does not answer it. It stops there, and the pipeline waits for your line.',
+          ': boss stops there, and the pipeline waits for your line. Unless you run it in ',
+          { code: 'atw' },
+          ': then boss decides, and signs.',
         ],
       },
     },
@@ -1094,8 +1114,8 @@ const en: PageCopy = {
         'Niktux in a black suit and tie, glaring, his revolver pointed at you',
       lines: [
         {
-          agent: 'boss',
-          command: 'pmf on',
+          agent: 'pmf',
+          command: 'on',
           note: [
             'boss runs in pmf until ',
             {
@@ -1105,8 +1125,7 @@ const en: PageCopy = {
         },
         {
           agent: 'boss',
-          command: 'atw all epics',
-          note: ['runs the epics one after the other, each to the push'],
+          note: ['takes the next unblocked epic and runs it to the push'],
         },
       ],
       facts: [
@@ -1196,12 +1215,6 @@ const en: PageCopy = {
             strong: 'free for noncommercial use',
           },
           ', with no time limit.',
-        ],
-        [
-          {
-            strong: '30 days at work',
-          },
-          ' to evaluate it on your real code, before you pay.',
         ],
         [
           {
@@ -1539,8 +1552,8 @@ const fr: PageCopy = {
       href: 'https://github.com/robusta-build/rb-compound',
     },
     hero: {
-      kicker: 'RB Compound · des agents pour Claude Code',
-      title: 'RB Compound : une suite d’agents de niveau entreprise',
+      title: 'RB Compound',
+      tagline: 'Une suite d’agents de niveau entreprise',
       body: [
         [
           'RB Compound est une ',
@@ -1556,9 +1569,15 @@ const fr: PageCopy = {
           ', meilleurs deviennent vos agents.',
         ],
       ],
-      codeLabel: 'voir le code sur GitHub',
-      license:
-        'Licence PolyForm Noncommercial 1.0.0 : gratuit pour un usage non commercial.',
+      install: {
+        commands: [
+          '/plugin marketplace add robusta-build/rb-compound',
+          '/plugin install rbc@robusta-build',
+        ],
+        label: 'Installer RB Compound : deux commandes pour Claude Code',
+        copyLabel: 'Copier les deux commandes',
+        copied: 'Copié',
+      },
       cascadeLabel: 'les documents, dans l’ordre où ils sont écrits',
       documents: [
         'l’epic',
@@ -1570,7 +1589,7 @@ const fr: PageCopy = {
       codeCommand: 'écrire le code',
       gate: {
         label: 'vous approuvez',
-        say: 'et seulement ensuite, le code :',
+        say: 'puis code, tests & revue',
       },
     },
     agents: {
@@ -1694,7 +1713,7 @@ const fr: PageCopy = {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
         rloq: 'rloq:',
-        resolution: 'Resolution:',
+        resolution: 'Answer:',
       },
       entries: [
         {
@@ -1733,7 +1752,9 @@ const fr: PageCopy = {
           {
             strong: 'bloquante',
           },
-          ' : boss n’y répond pas. Il s’arrête là, et le pipeline attend votre ligne.',
+          ' : boss s’arrête là, et le pipeline attend votre ligne. Sauf si vous le lancez en ',
+          { code: 'atw' },
+          ' : alors boss tranche, et signe.',
         ],
       },
     },
@@ -1854,8 +1875,8 @@ const fr: PageCopy = {
         'Niktux en costume noir et cravate, l’œil mauvais, son revolver pointé sur vous',
       lines: [
         {
-          agent: 'boss',
-          command: 'pmf on',
+          agent: 'pmf',
+          command: 'on',
           note: [
             'boss tourne en pmf jusqu’à ',
             {
@@ -1865,9 +1886,8 @@ const fr: PageCopy = {
         },
         {
           agent: 'boss',
-          command: 'atw all epics',
           note: [
-            'enchaîne les epics l’une après l’autre, chacune jusqu’au push',
+            'prend la prochaine epic non bloquée et la mène jusqu’au push',
           ],
         },
       ],
@@ -1958,12 +1978,6 @@ const fr: PageCopy = {
             strong: 'gratuit pour un usage non commercial',
           },
           ', sans limite de durée.',
-        ],
-        [
-          {
-            strong: '30 jours au travail',
-          },
-          ' pour l’évaluer sur votre vrai code, avant de payer.',
         ],
         [
           {
@@ -2301,8 +2315,8 @@ const es: PageCopy = {
       href: 'https://github.com/robusta-build/rb-compound',
     },
     hero: {
-      kicker: 'RB Compound · agentes para Claude Code',
-      title: 'RB Compound: una suite de agentes de nivel empresarial',
+      title: 'RB Compound',
+      tagline: 'Una suite de agentes de nivel empresarial',
       body: [
         [
           'RB Compound es una ',
@@ -2318,9 +2332,15 @@ const es: PageCopy = {
           ', mejores se vuelven tus agentes.',
         ],
       ],
-      codeLabel: 'ver el código en GitHub',
-      license:
-        'Licencia PolyForm Noncommercial 1.0.0: gratis para uso no comercial.',
+      install: {
+        commands: [
+          '/plugin marketplace add robusta-build/rb-compound',
+          '/plugin install rbc@robusta-build',
+        ],
+        label: 'Instalar RB Compound: dos comandos para Claude Code',
+        copyLabel: 'Copiar los dos comandos',
+        copied: 'Copiado',
+      },
       cascadeLabel: 'los documentos, en el orden en que se escriben',
       documents: [
         'la epic',
@@ -2332,7 +2352,7 @@ const es: PageCopy = {
       codeCommand: 'escribir el código',
       gate: {
         label: 'tú apruebas',
-        say: 'y solo entonces, el código:',
+        say: 'luego código, tests y revisión',
       },
     },
     agents: {
@@ -2455,7 +2475,7 @@ const es: PageCopy = {
         proposition: 'Proposition:',
         rationale: 'Rationale:',
         rloq: 'rloq:',
-        resolution: 'Resolution:',
+        resolution: 'Answer:',
       },
       entries: [
         {
@@ -2494,7 +2514,9 @@ const es: PageCopy = {
           {
             strong: 'bloqueante',
           },
-          ': boss no la responde. Se detiene ahí, y el pipeline espera tu línea.',
+          ': boss se detiene ahí, y el pipeline espera tu línea. Salvo si lo lanzas en ',
+          { code: 'atw' },
+          ': entonces boss decide, y firma.',
         ],
       },
     },
@@ -2615,8 +2637,8 @@ const es: PageCopy = {
         'Niktux con traje negro y corbata, la mirada fulminante, apuntándote con su revólver',
       lines: [
         {
-          agent: 'boss',
-          command: 'pmf on',
+          agent: 'pmf',
+          command: 'on',
           note: [
             'boss funciona en pmf hasta ',
             {
@@ -2626,8 +2648,9 @@ const es: PageCopy = {
         },
         {
           agent: 'boss',
-          command: 'atw all epics',
-          note: ['ejecuta los epics uno tras otro, cada uno hasta el push'],
+          note: [
+            'toma el siguiente epic no bloqueado y lo lleva hasta el push',
+          ],
         },
       ],
       facts: [
@@ -2717,12 +2740,6 @@ const es: PageCopy = {
             strong: 'gratis para uso no comercial',
           },
           ', sin límite de tiempo.',
-        ],
-        [
-          {
-            strong: '30 días en el trabajo',
-          },
-          ' para evaluarlo con tu código real, antes de pagar.',
         ],
         [
           {

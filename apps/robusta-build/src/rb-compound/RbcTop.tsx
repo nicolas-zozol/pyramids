@@ -1,6 +1,14 @@
 import { workingHardMascotSrc } from '../design-system/assets.ts';
 import type { RbCompoundCopy } from '../seopyramids.config.ts';
-import { ConsoleLines, FlowText, HeroRuns, Runs, StepDisk } from './runs.tsx';
+import { InstallConsole } from './InstallConsole.tsx';
+import {
+  ConsoleLines,
+  edgesOfRank,
+  FlowText,
+  HeroRuns,
+  Runs,
+  StepDisk,
+} from './runs.tsx';
 
 interface RbcTopProps {
   copy: RbCompoundCopy;
@@ -17,11 +25,10 @@ export function RbcTop({ copy }: RbcTopProps) {
       <div className="rb-wrap">
         <div className="rb-hero">
           <div>
-            <p className="rb-kicker">
-              <span className="sk-arrow-right" aria-hidden="true" />
-              {hero.kicker}
-            </p>
-            <h1 className="rb-hero-title">{hero.title}</h1>
+            <h1 className="rb-hero-title">
+              <span className="rb-hero-marker">{hero.title}</span>{' '}
+              <span className="rb-hero-tagline">{hero.tagline}</span>
+            </h1>
             <div className="rb-hero-body">
               {hero.body.map((runs, i) => (
                 <p key={i}>
@@ -29,12 +36,7 @@ export function RbcTop({ copy }: RbcTopProps) {
                 </p>
               ))}
             </div>
-            <div className="rb-actions">
-              <a className="sk-btn" href={code.href}>
-                {hero.codeLabel}
-              </a>
-            </div>
-            <p className="rb-hero-note">{hero.license}</p>
+            <InstallConsole install={hero.install} />
           </div>
 
           <ol className="rb-cascade" aria-label={hero.cascadeLabel}>
@@ -139,7 +141,8 @@ export function RbcTop({ copy }: RbcTopProps) {
         </div>
 
         <div className="rb-offer">
-          <p className="sk-callout">
+          <p className="sk-callout rb-offer-github">
+            <span className="sk-github" aria-hidden="true" />
             {agents.caveat} {agents.codeLead}{' '}
             <a href={code.href}>{code.label}</a>
           </p>
@@ -168,7 +171,7 @@ export function RbcTop({ copy }: RbcTopProps) {
                   <strong>{entry.name}</strong> {entry.say}
                 </span>
               </p>
-              <article className="sk-box sk-sticker rb-oq">
+              <article className={`sk-box sk-sticker rb-oq ${edgesOfRank(i)}`}>
                 <h3 className="rb-oq-q">
                   <code className="rb-oq-key">{entry.key}</code>{' '}
                   {entry.question}
@@ -214,7 +217,7 @@ export function RbcTop({ copy }: RbcTopProps) {
 /** One document of the cascade: its step's disk, its name, the agent that writes it. */
 function Sheet({ n, name, who }: { n: number; name: string; who: string }) {
   return (
-    <li className="sk-box rb-sheet">
+    <li className="sk-box sk-edge-md rb-sheet">
       <StepDisk n={n} />
       <span className="rb-sheet-name">{name}</span>
       <span className="rb-sheet-who">{who}</span>
