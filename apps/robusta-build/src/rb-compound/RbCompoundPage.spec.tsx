@@ -192,9 +192,9 @@ describe('RbCompoundPage', () => {
 });
 
 describe('the hero of the page of RB Compound', () => {
-  it('presents RB Compound, its title in the one heading, then its install commands, its code and its license, and neither Nicolas nor an image', () => {
+  it('presents RB Compound in the one heading, its name under its marker then its tagline, then its install commands, and no link, no Nicolas and no image', () => {
     for (const locale of LOCALES) {
-      const { hero, code, head } = getPageCopy(locale).rbCompound;
+      const { hero, head } = getPageCopy(locale).rbCompound;
       const { hero: top } = boardsOf(pages[locale]);
       const cascade = top.slice(top.indexOf('<ol class="rb-cascade"'));
 
@@ -202,22 +202,20 @@ describe('the hero of the page of RB Compound', () => {
         readableTexts(top.slice(0, top.indexOf('<ol class="rb-cascade"'))),
       ).toEqual(
         written([
-          hero.kicker,
           hero.title,
+          hero.tagline,
           ...hero.body.flatMap(runTexts),
           ...hero.install.commands,
-          hero.codeLabel,
-          hero.license,
           hero.install.label,
           hero.install.copyLabel,
           hero.install.copyLabel,
         ]),
       );
       expect(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(pages[locale])?.[1]).toBe(
-        htmlText(hero.title),
+        `<span class="rb-hero-marker">RB Compound</span> <span class="rb-hero-tagline">${htmlText(hero.tagline)}</span>`,
       );
-      expect(hero.title).toMatch(/^RB Compound\b/);
-      expect(hrefs(top)).toEqual([code.href]);
+      expect(hero.title).toBe('RB Compound');
+      expect(hrefs(top)).toEqual([]);
       expect(readableTexts(top).join(' ')).not.toMatch(
         /Nicolas|Niktux|I’m|je suis|soy/i,
       );
@@ -266,14 +264,14 @@ describe('the hero of the page of RB Compound', () => {
 });
 
 describe('the install commands of the hero of the page of RB Compound', () => {
-  it('sit between the paragraphs and the action, one line each, under the name of their list', () => {
+  it('sit under the paragraphs, one line each, under the name of their list', () => {
     for (const locale of LOCALES) {
       const { install } = getPageCopy(locale).rbCompound.hero;
       const { hero: top } = boardsOf(pages[locale]);
       const block = between(
         top,
         '<div class="sk-console sk-console--compact sk-console--copy rb-hero-cmd">',
-        '<div class="rb-actions">',
+        '<ol class="rb-cascade"',
       );
 
       expect(top.indexOf('rb-hero-body'), locale).toBeLessThan(
@@ -398,10 +396,14 @@ describe('the agents and their open questions', () => {
     }
   });
 
-  it('give tddman the mascot at its laptop in the place of its number, and lead to the code on GitHub', () => {
+  it('give tddman the mascot at its laptop in the place of its number, and lead to the code on GitHub, its mark behind the license', () => {
     for (const locale of LOCALES) {
       const { agents, code } = getPageCopy(locale).rbCompound;
       const section = boardsOf(pages[locale]).agents;
+
+      expect(section).toContain(
+        '<p class="sk-callout rb-offer-github"><span class="sk-github" aria-hidden="true"></span>',
+      );
 
       expect(section).toContain(
         `src="${htmlText(workingHardMascotSrc)}" width="720" height="720" loading="lazy" decoding="async" alt="${htmlText(agents.mascotAlt)}"`,

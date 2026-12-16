@@ -18,11 +18,10 @@ export function RbcTop({ copy }: RbcTopProps) {
       <div className="rb-wrap">
         <div className="rb-hero">
           <div>
-            <p className="rb-kicker">
-              <span className="sk-arrow-right" aria-hidden="true" />
-              {hero.kicker}
-            </p>
-            <h1 className="rb-hero-title">{hero.title}</h1>
+            <h1 className="rb-hero-title">
+              <span className="rb-hero-marker">{hero.title}</span>{' '}
+              <span className="rb-hero-tagline">{hero.tagline}</span>
+            </h1>
             <div className="rb-hero-body">
               {hero.body.map((runs, i) => (
                 <p key={i}>
@@ -31,12 +30,6 @@ export function RbcTop({ copy }: RbcTopProps) {
               ))}
             </div>
             <InstallConsole install={hero.install} />
-            <div className="rb-actions">
-              <a className="sk-btn" href={code.href}>
-                {hero.codeLabel}
-              </a>
-            </div>
-            <p className="rb-hero-note">{hero.license}</p>
           </div>
 
           <ol className="rb-cascade" aria-label={hero.cascadeLabel}>
@@ -141,7 +134,8 @@ export function RbcTop({ copy }: RbcTopProps) {
         </div>
 
         <div className="rb-offer">
-          <p className="sk-callout">
+          <p className="sk-callout rb-offer-github">
+            <span className="sk-github" aria-hidden="true" />
             {agents.caveat} {agents.codeLead}{' '}
             <a href={code.href}>{code.label}</a>
           </p>

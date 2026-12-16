@@ -380,18 +380,16 @@ export interface InstallCopy {
   copied: string;
 }
 
-/** The hero of the page of RB Compound: the product, its paragraphs, the way to its code, its license, and the documents its agents write. */
+/** The hero of the page of RB Compound: the product, its paragraphs, its install commands, and the documents its agents write. */
 export interface ProductHeroCopy {
-  kicker: string;
+  /** The name of the product alone, under its marker. */
   title: string;
+  /** The rest of the heading, on its own line under the name, without the marker. */
+  tagline: string;
   /** The paragraphs under the title, one list of runs each. */
   body: HeroRun[][];
-  /** The commands that install the product, above the action to its code. */
+  /** The commands that install the product, under the paragraphs. */
   install: InstallCopy;
-  /** The action to the code on GitHub. */
-  codeLabel: string;
-  /** The line under the action. */
-  license: string;
   cascadeLabel: string;
   /** The epic, the stories, the brainstorm, the design and the docs, in that order; each agent's name is the one of its step. */
   documents: [string, string, string, string, string];
@@ -797,8 +795,8 @@ const en: PageCopy = {
       href: 'https://github.com/robusta-build/rb-compound',
     },
     hero: {
-      kicker: 'RB Compound · agents for Claude Code',
-      title: 'RB Compound: Enterprise grade agents suite',
+      title: 'RB Compound',
+      tagline: 'Enterprise grade agents suite',
       body: [
         [
           'RB Compound is an ',
@@ -823,9 +821,6 @@ const en: PageCopy = {
         copyLabel: 'Copy the two commands',
         copied: 'Copied',
       },
-      codeLabel: 'see the code on GitHub',
-      license:
-        'License PolyForm Noncommercial 1.0.0: free for noncommercial use.',
       cascadeLabel: 'the documents, in the order they are written',
       documents: [
         'the epic',
@@ -837,7 +832,7 @@ const en: PageCopy = {
       codeCommand: 'write the code',
       gate: {
         label: 'you approve',
-        say: 'and only then, the code:',
+        say: 'then code, test & review',
       },
     },
     agents: {
@@ -1562,8 +1557,8 @@ const fr: PageCopy = {
       href: 'https://github.com/robusta-build/rb-compound',
     },
     hero: {
-      kicker: 'RB Compound · des agents pour Claude Code',
-      title: 'RB Compound : une suite d’agents de niveau entreprise',
+      title: 'RB Compound',
+      tagline: 'Une suite d’agents de niveau entreprise',
       body: [
         [
           'RB Compound est une ',
@@ -1588,9 +1583,6 @@ const fr: PageCopy = {
         copyLabel: 'Copier les deux commandes',
         copied: 'Copié',
       },
-      codeLabel: 'voir le code sur GitHub',
-      license:
-        'Licence PolyForm Noncommercial 1.0.0 : gratuit pour un usage non commercial.',
       cascadeLabel: 'les documents, dans l’ordre où ils sont écrits',
       documents: [
         'l’epic',
@@ -1602,7 +1594,7 @@ const fr: PageCopy = {
       codeCommand: 'écrire le code',
       gate: {
         label: 'vous approuvez',
-        say: 'et seulement ensuite, le code :',
+        say: 'puis code, tests & revue',
       },
     },
     agents: {
@@ -2333,8 +2325,8 @@ const es: PageCopy = {
       href: 'https://github.com/robusta-build/rb-compound',
     },
     hero: {
-      kicker: 'RB Compound · agentes para Claude Code',
-      title: 'RB Compound: una suite de agentes de nivel empresarial',
+      title: 'RB Compound',
+      tagline: 'Una suite de agentes de nivel empresarial',
       body: [
         [
           'RB Compound es una ',
@@ -2359,9 +2351,6 @@ const es: PageCopy = {
         copyLabel: 'Copiar los dos comandos',
         copied: 'Copiado',
       },
-      codeLabel: 'ver el código en GitHub',
-      license:
-        'Licencia PolyForm Noncommercial 1.0.0: gratis para uso no comercial.',
       cascadeLabel: 'los documentos, en el orden en que se escriben',
       documents: [
         'la epic',
@@ -2373,7 +2362,7 @@ const es: PageCopy = {
       codeCommand: 'escribir el código',
       gate: {
         label: 'tú apruebas',
-        say: 'y solo entonces, el código:',
+        say: 'luego código, tests y revisión',
       },
     },
     agents: {
