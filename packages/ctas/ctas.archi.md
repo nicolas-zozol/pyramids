@@ -111,7 +111,7 @@ export * from './cta-link/index';  // CtaLink
 
 - **Depends on:**
   - `react` (peer, `^19.1.1` — the host site's copy is the one that runs; never a bundled dependency)
-  - `next/link` (peer, `^15.1.8` — the host app, `apps/dakar`, is Next.js on `^15.5.3`. `next` is also a devDependency, `^15.5.3`, which is what this package's own `tsc` resolves that import against — it never reaches a site, which consumes `dist/`)
+  - `next/link` (peer, `^15.1.8` — the host app, `apps/dakar`, is Next.js on `^15.5.29`. `next` is also a devDependency, `^15.5.29`, which is what this package's own `tsc` resolves that import against — it never reaches a site, which consumes `dist/`)
   - `react-icons` (`fa`, `fi` icon sets)
   - `@robusta/pyramids-themes` and `@robusta/pyramids-layouts` (declared in the manifest, not imported; `bg-accent`, `text-accent-content` and `btn-primary` resolve against the host app's DaisyUI theme)
   - `@robusta/pyramids-helpers` (`twCss`, `mergeCss`)
