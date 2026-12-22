@@ -1,0 +1,9 @@
+name: pyramids
+infix: PYRAMIDS
+modules:
+  - name: robusta-build
+    infix: ROBUSTA_BUILD
+  - name: dakar
+    infix: DAKAR
+  - name: games
+    infix: GAMES

@@ -3,6 +3,7 @@ lastUpdate: '2026-12-06'
 epic: math-epic
 infix: ROBUSTAMATH
 version: POC
+module: games
 ---
 
 # Epic : Robusta Math, les jeux de maths dans pyramids

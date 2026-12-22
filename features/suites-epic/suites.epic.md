@@ -4,6 +4,7 @@ epic: suites-epic
 infix: SUITESALBUM
 version: POC
 dependsOn: games-package
+module: games
 ---
 
 # Epic : N+1 — Album Récurrence, le jeu des suites dans pyramids
