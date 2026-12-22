@@ -1,136 +1,98 @@
 # Epic : Mesure d'audience anonyme des sites Pyramids
 
-**Dernière mise à jour :** 2026-11-29
+**Dernière mise à jour :** 2026-12-17
 **Epic :** web-analytics-epic
 **Infix :** WEBANALYTICS
 **Version :** MVP
 
 ## Epic
 
-En tant qu'éditeur des sites Pyramids, je veux compter les intents des visiteurs, d'où ils arrivent, quelles pages ils lisent, sur quoi ils cliquent et combien de temps dure une visite, sans suivre aucune personne, afin de savoir ce qui marche sur chaque page et de comparer une année à la suivante.
+En tant qu'éditeur des sites Pyramids, je veux compter avec Umami, auto-hébergé, les intents des visiteurs, d'où ils arrivent, quelles pages ils lisent, sur quoi ils cliquent et combien de temps dure une visite, sans reconnaître personne d'un jour à l'autre, afin de savoir ce qui marche sur chaque page et de comparer une année à la suivante.
 
-Le coût ne doit pas grandir avec le nombre de sites : une seule collecte sert tous les sites.
+Le coût ne doit pas grandir avec le nombre de sites : une seule instance d'Umami sert tous les sites mesurés. Un site de maths ou pour enfants n'est jamais mesuré (BR-PYRAMID-2).
 
 ## Contexte & architecture cible
-
-Avertissement (2026-11-29) : l'epic date du 2026-11-21 et place la collecte sur l'EC2 `mts-data`. L'infra partagée nomme désormais ses machines `robusta-machine` (prod) et `robusta-recette-machine` (recette), chacune avec son serveur Postgres (`~/code/robusta/infra/README.md`, Conventions). Chaque ligne qui s'appuie sur `mts-data` est à vérifier contre cela : Contexte (paragraphe de l'infra et schéma), API CLI de `analytics-backup`, décisions du 2026-11-21 sur le serveur et sur Postgres, Gap-WEBANALYTICS-8. Rien n'est réécrit à ce jour.
 
 Deux sortes de mesures, à ne pas confondre :
 
 - Les métriques du serveur, un jour dans Grafana : ce qui arrive aux machines, très précis, gardé peu de temps. Hors de cette epic.
-- Les intents des visiteurs : ce qu'un visiteur cherche à faire, ouvrir le code sur GitHub, écrire un e-mail, lire la doc de boss. Comptés par jour et gardés des années, pour répondre à « plus de visiteurs cliquent-ils sur GitHub que l'an dernier ? ».
+- Les intents des visiteurs : ce qu'un visiteur cherche à faire, ouvrir le code sur GitHub, écrire un e-mail, lire la doc de boss. Comptés dans Umami, pour répondre à « plus de visiteurs cliquent-ils sur GitHub que l'an dernier ? ».
 
-Le serveur ne stocke que des compteurs : par site, par jour, par page, par intent, par source. Aucun événement individuel n'est écrit, et ce n'est pas de l'event sourcing : un événement reçu incrémente ses compteurs puis disparaît. Les compteurs sont anonymes par construction, donc gardés sans limite de durée.
+Umami 3.5.1 est déjà en service, en prod depuis le 2026-12-07, par la story `stats` de l'infra partagée (`~/code/robusta/infra`, stack `stacks/stats`, contrat dans son `README.md`, § Stats). Ce qu'elle fournit :
 
-Le besoin ressemble à Segment en très petit : une page vue, un clic, une fin de visite. Pas d'identité, pas d'adresse IP conservée, pas de cookie, pas de profil. Tant que la mesure sert uniquement l'audience du site et reste anonyme, la CNIL dispense du bandeau de consentement (article 82, exemption « mesure d'audience »). Le RGPD reste applicable : l'adresse IP transite par la collecte, elle n'est ni lue ni écrite. Les visiteurs sont informés par une ligne en pied de page.
+- L'adresse `https://stats.robusta.build` (recette : `https://stats.recette.robusta.build`), derrière le Caddy partagé de la machine, `robusta-machine` en prod et `robusta-recette-machine` en recette. Umami y a sa base et son rôle `stats` dans le Postgres de la machine.
+- Une instance pour tous les sites, avec un website ID par domaine, créé à la main dans l'admin d'Umami.
+- Une seule entrée de collecte, `POST /api/send`, appelée par le relais de chaque site, une edge function Netlify. Le corps porte l'IP tronquée et le navigateur du visiteur, le chemin sans query et l'origine seule du référent, jamais `data`, `id`, `timestamp` ni `x-umami-cache`. Le script d'Umami, `/script.js`, répond 404 (Gap-WEBANALYTICS-11).
+- Un job nocturne : il remplace les identifiants de session et de visite par des valeurs aléatoires, écrit les totaux du jour par site (visiteurs, visites, pages vues), gardés sans limite, et supprime les événements de plus de 25 mois.
+- Le tableau de bord d'Umami, lu par Nicolas seul ; la vue des sessions y est fermée.
+- Une page de confidentialité type en trois langues, avec un bouton d'opposition qui pose le cookie `robusta_stats_optout`.
+
+Deux conséquences sur les chiffres :
+
+- Le détail par page, intent et source se compare sur deux ans. Au-delà, il ne reste que les totaux par site et par jour.
+- Umami calcule la durée d'une visite entre son premier et son dernier événement : une visite d'une seule page sans clic compte zéro. Sans `x-umami-cache`, une visite est aussi coupée à chaque heure d'horloge.
+
+```
+  site page, Umami script
+      │
+      │ POST, same origin
+      ↓
+  relay of the site, Netlify edge function
+      │
+      │ POST /api/send: truncated IP, event name, no `data`
+      ↓
+  Caddy, stats.robusta.build ←── dashboard, read by Nicolas
+      │
+      ↓
+  Umami ──→ Postgres of `robusta-machine`, database `stats`
+```
+
+Aucune adresse IP conservée, aucun cookie de mesure, aucun profil. L'epic vise l'exemption de consentement de la CNIL (article 82, « mesure d'audience »), donc pas de bandeau ; le README de l'infra note les écarts avec ses recommandations, des comptes exacts et des filtres combinables. Le RGPD reste applicable : l'IP transite par le relais, qui la tronque. Les visiteurs sont informés par la page `/privacy` du site, qui porte le bouton d'opposition.
+
+Les pages `/math/*` sont servies sous `www.robusta.build` mais ce sont des pages de maths : ni script ni relais.
 
 Netlify, vérifié le 2026-11-21 :
 
 - Le Web analytics du plan Free ne montre que le jour courant et la veille.
-- Une Netlify Function consomme les 300 crédits mensuels du plan Free, avec un plafond dur, en web requests et en compute. Ces crédits paient déjà le trafic des sites eux-mêmes.
+- Une Netlify Function consomme les 300 crédits mensuels du plan Free, avec un plafond dur, en web requests et en compute. Ces crédits paient déjà le trafic des sites eux-mêmes. Le relais tourne à chaque page vue et à chaque intent : son coût est à vérifier dans site-tracking.
 
-La collecte est un serveur Node.js, et fait partie de l'infra partagée de Robusta (`~/code/robusta/infra`), dont la convention est une seule machine : l'EC2 `mts-data`, en `eu-west-3`, où un projet ajoute son service sans jamais ajouter d'instance. Cette machine fait déjà tourner Postgres 16 par Docker Compose, sur un volume EBS dont DLM prend un snapshot par jour à 02:00, sept gardés. Les compteurs vont dans une base séparée de ce serveur Postgres, avec son propre rôle.
-
-```
-  site page ──POST /e (sendBeacon)──→ HTTPS entry of mts-data
-  dashboard ──GET /stats + token────→        │
-                                             ↓
-                              Node.js `collector`       mts-data:
-                                             │          one EC2,
-                                             ↓          eu-west-3
-                              Postgres 16, own database
-                                             │
-                                             │ pg_dump, every 6 h
-                                             ↓
-                              S3 bucket, versioned      off the machine
-```
-
-On part du principe que le conteneur Postgres ou l'EC2 peut disparaître. Le snapshot EBS quotidien ne suffit pas : il ne restaure que le volume entier, InfluxDB et les bases des autres projets avec, et ne remonte qu'à 24 heures. La base de la collecte a donc son propre dump logique, poussé hors de la machine dans un bucket S3 de la stack du projet dans `robusta-infra`. Le rôle de la machine peut y écrire, pas y supprimer : une machine compromise n'efface pas ses backups.
-
-Héritage de scribe-intel, supprimé le 2026-11-06 et relisible au parent de d4ddbb3 :
-
-- On reprend l'idée du `Locator` : une page porte un nom logique, ici l'`id` de la section cliquée, déjà présent sur chaque section du design system.
-- On reprend le mot intent : l'intention d'un visiteur, nommée, ici comptée.
-- On reprend la couture `IntentSender` : le transport est une seule fonction, remplaçable en test.
-- On laisse OpenTelemetry, l'arbre d'intents avec ses cycles de vie (start, end, fail), l'`Identifier` qui gardait un identifiant d'utilisateur, et la stack Loki, Tempo, Prometheus : trop lourd, et l'`Identifier` contredit le but même de l'epic.
-
-Les interfaces possibles côté site, la session et sa durée sans traçage sont comparées dans [web-analytics.interfaces.md](web-analytics.interfaces.md).
-
-## Stories de l'epic
-
-- collector — recevoir les événements de tous les sites et incrémenter leurs compteurs du jour dans Postgres (à faire).
-- analytics-backup — dumper cette base hors de la machine plusieurs fois par jour, et savoir la restaurer sur une machine neuve (à faire).
-- beacon-sdk — le module client : pages vues, clics, fin de visite, envoyés sans rien stocker dans le navigateur (à faire).
-- site-tracking — brancher robusta.build sur le module client et informer les visiteurs (à faire).
-- stats-dashboard — lire les chiffres d'un site : trafic, entrées, sources, intents, durée des visites, une année face à la précédente (à faire).
+[web-analytics.interfaces.md](web-analytics.interfaces.md) compare les interfaces d'une mesure maison ; ses propositions sont dépassées par les décisions du 2026-12-16.
 
 ## Boundaries
 
-```
-  Arrow = depends on, from client code to the API it uses.
-  A library arrow never points into an app; HTTP reaches a running app.
-
-  app `robusta-build`             app `dashboard`
-  [modified: site-tracking]       [new: stats-dashboard]
-      │                               │
-      │ library                       │ HTTP
-      ↓                               │
-  module `pyramids-beacon`            │
-  [new: beacon-sdk]                   │
-      │                               │
-      │ HTTP                          │
-      ↓                               ↓
-  app `collector` [new: collector, modified: stats-dashboard]
-
-  infra `analytics-backup` [new: analytics-backup], CLI for the operator
-```
-
-### HTTP API of app `collector` — new
-
-Client code : module `pyramids-beacon` (POST), app `dashboard` (GET).
-
-- `POST /e`, corps JSON envoyé en `text/plain` (pas de preflight CORS) : `{ v, site, events }`, sans identifiant de visite. `204` sans corps ni cookie ; `400` corps illisible ; `403` site absent de la liste autorisée ; `503` base indisponible, l'événement est perdu. Aucun événement n'est écrit tel quel : il incrémente ses compteurs.
-- `GET /stats?site=<site>&from=<date>&to=<date>`, en-tête `Authorization: Bearer <token>` : `200` et les agrégats du site sur la période ; `401` sans jeton valide.
-
-### library API of module `pyramids-beacon` — new
-
-```ts
-type BeaconOptions, TrackProps
-
-interface Beacon {
-  /** sends nothing when the browser signals Global Privacy Control */
-  start(options: BeaconOptions): void;
-  /** a page view; the router adapter calls it on each navigation */
-  page(path: string): void;
-  /** a named event, for what a click cannot say on its own */
-  track(name: string, props?: TrackProps): void;
+```likec4
+specification {
+  element package
+  element external
+  tag new
+}
+model {
+  umami-script = external 'Umami script, copy served by the site, in the browser of the visitor'
+  stats-relay = package {
+    #new
+    description 'site-tracking'
+  }
+  umami = external 'Umami, stats.robusta.build'
+  umami-script -> stats-relay 'HTTP'
+  stats-relay -> umami 'HTTP'
 }
 ```
 
-Client code, in app `robusta-build` :
+- HTTP API of package `stats-relay` in app `robusta-build` — new
 
-```ts
-import { createBeacon } from '@robusta/pyramids-beacon';
-
-const beacon = createBeacon();
-beacon.start({ site: 'robusta.build', endpoint: COLLECTOR_URL });
-router.subscribe('onResolved', ({ toLocation }) =>
-  beacon.page(toLocation.pathname),
-);
-```
-
-### CLI API of infra `analytics-backup` — new
-
-Client code : un timer de la machine `mts-data` pour le dump, l'opérateur pour la restauration.
+Client code : la copie du script d'Umami que sert le site, à la version d'Umami de l'infra, réglée par `data-host-url` sur le relais. Le relais est client de `POST /api/send` d'Umami, API inchangée ; le contrat que documente l'infra ajoute `name`.
 
 ```
-analytics-backup            # every 6 h: pg_dump -Fc of the database to S3
-  exit 0  dump written and uploaded
-  exit 1  dump or upload failed: the next run retries, the failure is logged
+POST https://www.robusta.build/api/send   body of the Umami script, type `event`
+  204   relayed with `name`, without `data`; or not sent: opt-out cookie present
+```
 
-analytics-restore <s3-key> <target-database>
-  exit 0  restored, row count of each table printed on stdout
-  exit 1  object missing, or the target database is not empty
+Umami injoignable : l'événement est perdu, la page n'en sait rien.
+
+Ce que le site écrit pour nommer un intent, un nom sans propriétés (ni `data-umami-event-*`, ni second argument de `umami.track()`) :
+
+```tsx
+<a href={codeHref} data-umami-event="open-code">see the code on GitHub</a>
 ```
 
 ## Fait
@@ -139,85 +101,45 @@ analytics-restore <s3-key> <target-database>
 
 ## À faire
 
-* Batch B1
-    - collector — story à écrire
-
-* Batch B2 — bloqué par collector
-    - analytics-backup — story à écrire
-    - beacon-sdk — story à écrire
-
-* Batch B3 — bloqué par analytics-backup, beacon-sdk
-    - site-tracking — story à écrire
-
-* Batch B4 — bloqué par site-tracking
-    - stats-dashboard — story à écrire
-
-collector, beacon-sdk, site-tracking et stats-dashboard ajoutent un workspace ou une dépendance, donc touchent `yarn.lock` : une seule par batch. analytics-backup vit dans `robusta-infra` et sur la machine, et passe avant que robusta.build envoie ses premiers événements. stats-dashboard vient en dernier pour se valider sur les vraies données.
+- site-tracking — Mesurer robusta.build avec Umami : pages vues, intents nommés, relais, confidentialité et opposition — not-ready
+  - Le contrat d'envoi est dans `~/code/robusta/infra/README.md`, § Stats, « Add a site » ; le website de robusta.build est à créer dans Umami, en recette puis en prod.
+  - Le script à charger dépend de Gap-WEBANALYTICS-11.
+  - Ni script ni relais sur `/math/*`.
+  - La page `/privacy` existe et ne parle que de la liste d'attente et de deux cookies : y ajouter la mesure et le bouton d'opposition, d'après les pages types de l'infra.
+  - Le script d'Umami lit aussi la clé `umami.disabled` du localStorage, ce que la page type ne dit pas.
+  - Vérifier le coût du relais en crédits Netlify.
 
 ## Décisions structurantes
 
-- 2026-11-21 — Mesure d'audience anonyme seulement : aucune adresse IP conservée, aucun identifiant qui survit à la visite, aucun profil. Pourquoi : le but est le trafic et les clics, pas les personnes ; c'est aussi la condition de l'exemption de consentement.
+- 2026-11-21 — Mesure d'audience anonyme seulement : aucune adresse IP conservée, aucun identifiant qui survit à la visite, aucun profil. Pourquoi : le but est le trafic et les clics, pas les personnes ; c'est aussi la condition de l'exemption de consentement. Remplacée en partie le 2026-12-16 par la décision OQ-WEBANALYTICS-10 : l'identifiant de session d'Umami vit un jour, puis devient une valeur aléatoire ; le reste tient.
 - 2026-11-21 — Une seule collecte pour tous les sites, le site nommé dans chaque événement. Pourquoi : le coût ne doit pas grandir avec le nombre de sites.
-- 2026-11-21 — Le serveur ne stocke que des compteurs par site, jour, page, intent et source ; aucun événement individuel, pas d'event sourcing. Les compteurs sont gardés sans limite de durée. Pourquoi : on veut comparer une année à la suivante, pas rejouer des visites ; des agrégats anonymes ne sont pas des données personnelles.
-- 2026-11-21 — Le serveur de collecte est un serveur Node.js de l'infra partagée, en conteneur sur `mts-data` à côté de Postgres, comme le sera un jour Grafana ; Grafana mesure les machines, la collecte mesure les intents des visiteurs. Pourquoi : deux besoins distincts, précision forte et rétention courte d'un côté, comptage sur des années de l'autre.
-- 2026-11-21 — Les compteurs vont dans une base séparée du Postgres 16 de `mts-data`, pas dans DynamoDB. Pourquoi : ce serveur tourne et se paie déjà ; DynamoDB coûterait plus.
-- 2026-11-21 — La base de la collecte est dumpée hors de la machine au moins une fois par jour, quatre fois visées, en partant du principe que le conteneur ou l'EC2 peut disparaître. Pourquoi : le snapshot EBS ne restaure que le volume entier et ne remonte qu'à 24 heures.
-- 2026-11-21 — Rétention des backups : un dump toutes les 6 heures gardé 7 jours ; celui de minuit gardé 40 jours ; celui du 1er du mois gardé 25 mois en Glacier Instant Retrieval ; versioning S3 activé. Pourquoi : on perd au plus 6 heures de compteurs, et 40 jours laissent le temps de réagir après une fin de mois chargée ; les mensuels couvrent deux ans d'historique.
+- 2026-11-21 — Le serveur ne stocke que des compteurs par site, jour, page, intent et source ; aucun événement individuel, pas d'event sourcing. Les compteurs sont gardés sans limite de durée. Pourquoi : on veut comparer une année à la suivante, pas rejouer des visites ; des agrégats anonymes ne sont pas des données personnelles. Remplacée le 2026-12-16 par la décision OQ-WEBANALYTICS-10 : Umami stocke chaque événement, 25 mois, et seuls les totaux par site et par jour sont gardés sans limite.
+- 2026-11-21 — Le serveur de collecte est un serveur Node.js de l'infra partagée, en conteneur sur `mts-data` à côté de Postgres, comme le sera un jour Grafana ; Grafana mesure les machines, la collecte mesure les intents des visiteurs. Pourquoi : deux besoins distincts, précision forte et rétention courte d'un côté, comptage sur des années de l'autre. Remplacée le 2026-12-16 par la décision OQ-WEBANALYTICS-10 ; la distinction avec Grafana tient.
+- 2026-11-21 — Les compteurs vont dans une base séparée du Postgres 16 de `mts-data`, pas dans DynamoDB. Pourquoi : ce serveur tourne et se paie déjà ; DynamoDB coûterait plus. Remplacée le 2026-12-16 par la décision OQ-WEBANALYTICS-10 : la base est celle d'Umami, `stats`, dans le Postgres de `robusta-machine`.
+- 2026-11-21 — La base de la collecte est dumpée hors de la machine au moins une fois par jour, quatre fois visées, en partant du principe que le conteneur ou l'EC2 peut disparaître. Pourquoi : le snapshot EBS ne restaure que le volume entier et ne remonte qu'à 24 heures. Tombée le 2026-12-17 avec la décision Gap-WEBANALYTICS-12 : le snapshot quotidien suffit.
+- 2026-11-21 — Rétention des backups : un dump toutes les 6 heures gardé 7 jours ; celui de minuit gardé 40 jours ; celui du 1er du mois gardé 25 mois en Glacier Instant Retrieval ; versioning S3 activé. Pourquoi : on perd au plus 6 heures de compteurs, et 40 jours laissent le temps de réagir après une fin de mois chargée ; les mensuels couvrent deux ans d'historique. Tombée le 2026-12-17 avec la décision Gap-WEBANALYTICS-12 : le snapshot quotidien suffit.
 - 2026-11-21 — Pas de haute disponibilité : si Postgres ou la machine ne répond pas, la collecte répond une erreur et l'événement est perdu. Pourquoi : une mesure d'audience tolère un trou ; doubler la collecte coûterait plus qu'elle ne rapporte.
-- 2026-11-21 — scribe-intel n'est pas restauré ; l'epic n'en reprend que le mot intent, le nom logique de page et la couture de transport. Pourquoi : il ne compilait plus, n'envoyait rien, et son `Identifier` suivait les utilisateurs.
+- 2026-11-21 — scribe-intel n'est pas restauré ; l'epic n'en reprend que le mot intent, le nom logique de page et la couture de transport. Pourquoi : il ne compilait plus, n'envoyait rien, et son `Identifier` suivait les utilisateurs. Remplacée en partie le 2026-12-16 par la décision OQ-WEBANALYTICS-4 : il n'en reste que le mot intent.
 
-- 2026-11-29 — Le collecteur n'est pas un serveur à part : c'est une route, par exemple `/analytics`, du serveur Node.js qui devient l'API générale de Robusta Build (`api.robusta.build` en prod, `api-recette.robusta.build` en recette). Ce serveur est créé par la story `features/joinlist/joinlist.story.md` (liste d'attente Rooftop, route `/waitlists/rooftop`), hors de cette epic. Pourquoi : un seul serveur à déployer et à payer pour les routes de Robusta Build. Remplace, pour le collecteur, la décision du 2026-11-21 sur un serveur de collecte dédié.
-
-## Open Questions & Gaps
-
-- Gap-WEBANALYTICS-1: BR-PYRAMID-2 interdit à un site v2 de suivre les intents de ses visiteurs, et cette epic les compte : quelle nouvelle formulation pour BR-PYRAMID-2 ?
-- Proposition: « Un site construit sur la base v2 ne compte les intents de ses visiteurs qu'en agrégats anonymes : aucune adresse IP conservée, aucun identifiant qui survit à la visite, aucun événement individuel stocké. »
-- Rationale: la règle protégeait les visiteurs ; la nouvelle garde cette protection et autorise le comptage.
-- Rloq: true
-- Resolution:
-
-- Gap-WEBANALYTICS-8: Les ports 80 et 443 de `mts-data` servent déjà le relais vocal (`relay.robusta.build`), et l'infra ne documente aucun point d'entrée HTTPS partagé : par où la collecte reçoit-elle ses requêtes ?
-- Proposition: un reverse proxy unique sur la machine, Caddy, qui route par nom d'hôte `relay.robusta.build` et `collect.robusta.build` et gère les certificats.
-- Rationale: un seul processus tient 443 ; Caddy obtient et renouvelle les certificats seul, et chaque projet suivant n'ajoute qu'un nom d'hôte.
-- Rloq: true
-- Resolution:
-
-- OQ-WEBANALYTICS-3: Comment mesurer la durée d'une visite : calculée dans la mémoire de l'onglet et envoyée une fois, ou reconstituée par le serveur ?
-- Proposition: l'onglet garde en mémoire l'heure d'arrivée et le nombre de pages, et envoie une seule fois, en partant, la durée et le nombre de pages ; le serveur incrémente des tranches de durée.
-- Rationale: aucun identifiant de visite ne circule, rien n'est écrit dans le navigateur ; le site est une application hydratée, donc une visite qui navigue de page en page reste dans la même mémoire.
-- Rloq: true
-- Resolution:
-
-- OQ-WEBANALYTICS-4: Comment le site déclare ce qu'il mesure : clics captés automatiquement et nommés par leur section, ou appels `track()` écrits dans les composants ?
-- Proposition: captation automatique des liens et boutons, nommés par l'`id` de leur section ; un attribut `data-intent` pour nommer un intent précis, `track()` pour le reste.
-- Rationale: zéro code de mesure dans le design system, et les sections portent déjà un `id`.
-- Rloq: true
-- Resolution:
-
-- OQ-WEBANALYTICS-6: Sous quelle forme lire les chiffres : une petite app web protégée par un jeton, ou une commande en terminal ?
-- Proposition: une app web statique sur Netlify, un site par onglet, protégée par un jeton.
-- Rationale: les chiffres se lisent mieux en graphiques, et une app statique ne consomme presque aucun crédit Netlify.
-- Rloq: true
-- Resolution:
-
-- OQ-WEBANALYTICS-10: Où vit le code du serveur de collecte : dans `robusta-infra`, avec la stack qui le déploie, ou dans ce dépôt, à côté du module client ?
-- Proposition: dans `robusta-infra`, sous un dossier `services/collector`, avec sa stack.
-- Rationale: il sert tous les sites Robusta et pas seulement Pyramids, et c'est de l'infra comme le sera Grafana ; le format des événements reste écrit dans l'API HTTP, que le module client suit.
-- Rloq: true
-- Resolution:
-
-- OQ-WEBANALYTICS-7: Quel nom pour le module client : `@robusta/pyramids-beacon` ?
-- Proposition: `@robusta/pyramids-beacon`.
-- Rationale: le préfixe des modules du dépôt, et un beacon est exactement ce qu'il envoie.
-- Rloq: false
-- Resolution: lgtm (epicman)
+- 2026-11-29 — Le collecteur n'est pas un serveur à part : c'est une route, par exemple `/analytics`, du serveur Node.js qui devient l'API générale de Robusta Build (`api.robusta.build` en prod, `api-recette.robusta.build` en recette). Ce serveur est créé par la story `features/joinlist/joinlist.story.md` (liste d'attente Rooftop, route `/waitlists/rooftop`), hors de cette epic. Pourquoi : un seul serveur à déployer et à payer pour les routes de Robusta Build. Remplace, pour le collecteur, la décision du 2026-11-21 sur un serveur de collecte dédié. Remplacée le 2026-12-16 par la décision OQ-WEBANALYTICS-10 : l'API de Robusta Build ne reçoit pas de route `/analytics`.
+- 2026-12-16 — La mesure se décide site par site : rien n'est mesuré sur un site de maths ou pour enfants ; sur les autres, rien n'est interdit a priori. BR-PYRAMID-2 est reformulée en ce sens. Pourquoi : Pyramids contient des sites très différents. Réf : Gap-WEBANALYTICS-1
+- 2026-12-16 — Caddy, brique de Robusta Infra, est le seul reverse proxy de la machine, et chaque projet y ajoute son domaine. L'hôte d'Umami est `stats.robusta.build` (recette : `stats.recette.robusta.build`) ; il remplace le `data.robusta.build` des réponses à Gap-WEBANALYTICS-8 et OQ-WEBANALYTICS-10. Pourquoi : un seul processus tient 443, et cet hôte est celui que l'infra a déjà déployé. Réf : Gap-WEBANALYTICS-8
+- 2026-12-16 — La durée d'une visite et son nombre de pages sont ceux d'Umami, à sa façon ; pas de mesure maison. Pourquoi : Umami les mesure déjà. Réf : OQ-WEBANALYTICS-3
+- 2026-12-16 — Les clics et les intents passent par Umami : pages vues automatiques, attribut `data-umami-event` sur les liens et boutons, `umami.track()` pour le reste. Pourquoi : rien de fait maison, sauf si quelque chose bloque ; le contrat de l'infra pose un obstacle, Gap-WEBANALYTICS-11. Réf : OQ-WEBANALYTICS-4
+- 2026-12-16 — Les chiffres se lisent dans le tableau de bord d'Umami, sans app maison ; `stats-dashboard` sort de l'epic. Pourquoi : rien de fait maison, sauf si quelque chose bloque. Réf : OQ-WEBANALYTICS-6
+- 2026-12-16 — Le collecteur est Umami, auto-hébergé, déployé par `robusta-infra` avec sa stack, derrière Caddy ; `collector` sort de l'epic. Sa rétention, acceptée par Nicolas le 2026-12-17 : le détail (pages, clics, sources) est effacé après 25 mois, puis seuls les totaux par jour et par site sont gardés sans limite. Pourquoi : rien de fait maison, sauf si quelque chose bloque. Réf : OQ-WEBANALYTICS-10
+- 2026-12-16 — Pas de module client `@robusta/pyramids-beacon`, donc plus de nom à choisir ; `beacon-sdk` sort de l'epic. Pourquoi : le script d'Umami en tient lieu (OQ-WEBANALYTICS-4). Réf : OQ-WEBANALYTICS-7
+- 2026-12-17 — Chaque site sert une copie du script d'Umami, à la version d'Umami de l'infra, réglée par `data-host-url` pour envoyer ses hits au relais du site ; le `/script.js` de l'infra reste fermé. Le relais transmet le nom de l'événement (`name`) et retire `data`, que le contrat de l'infra interdit : un intent a un nom, sans propriétés (ni `data-umami-event-*`, ni second argument de `umami.track()`). L'infra ajoute `name` au contrat qu'elle documente. Pourquoi : pages vues automatiques, attributs et `umami.track()` marchent comme décidé, sans redéployer Umami ; rouvrir le script de l'infra enverrait les hits droit à Umami, sans le relais qui applique le cookie d'opposition et réduit le chemin et le référent. Réf : Gap-WEBANALYTICS-11
+- 2026-12-17 — La base d'Umami n'a pas de dump à part : le snapshot quotidien de la machine, gardé 7 jours, suffit. `analytics-backup` sort de l'epic, et les deux décisions du 2026-11-21 sur les dumps tombent. Pourquoi : une mesure d'audience tolère un trou, et le dump serait du fait maison ; le prix est jusqu'à 24 heures de mesures perdues avec la machine, et aucun retour arrière au-delà de 7 jours. Réf : Gap-WEBANALYTICS-12
 
 ## Hors scope
 
-- Identifier un visiteur, le reconnaître d'une visite à l'autre, le suivre d'un site à l'autre.
+- Les sites de maths et pour enfants, `/math/*` de `www.robusta.build` compris : jamais mesurés.
+- Installer et mettre à jour Umami : `robusta-infra`, stack `stacks/stats`.
+- Identifier un visiteur, le reconnaître d'un jour à l'autre, le suivre d'un site à l'autre.
 - Les métriques des serveurs et Grafana : une autre epic, de l'infra.
 - Copie des backups dans une autre région AWS.
 - Enregistrement de session, heatmaps, A/B tests.
 - Pixels publicitaires, envoi vers Google Analytics ou Segment.
-- Brancher dakar : il viendra après robusta.build, avec un adaptateur Next.js.
-- Temps réel : les chiffres se lisent au jour près.
+- Brancher dakar : il viendra après robusta.build, avec son propre relais.
+- Temps réel : une lecture au jour près suffit.

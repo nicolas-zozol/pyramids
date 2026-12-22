@@ -3,7 +3,7 @@
 ## PYRAMID — construire des sites SEO sur la base partagée
 
 - BR-PYRAMID-1 — L'URL d'une page doit indiquer le type de page qu'elle adresse, pour qu'un site puisse la résoudre sans consulter sa content source.
-- BR-PYRAMID-2 — Un site construit sur la base v2 ne doit pas suivre les intents de ses visiteurs.
+- BR-PYRAMID-2 — Un site de maths ou un site pour enfants ne doit rien mesurer de ses visiteurs. Pour tout autre site, ce qui est mesuré se décide site par site.
 - BR-PYRAMID-3 — Chaque site doit porter un design system. Ce design system peut être réutilisé par plusieurs sites, soit directement, soit par une forme d'héritage ou de composition.
 - BR-PYRAMID-5 — La build chain d'un site doit aboutir depuis un clean checkout du dépôt.
 - BR-PYRAMID-6 — Les design tokens et les breakpoints d'un site doivent provenir de son seul design system.
