@@ -3,6 +3,7 @@ lastUpdate: '2026-12-02'
 feature: email-provider-setup
 infix: EMAILPROVIDER
 status: ACTIVE
+resolved: '2026-12-16'
 ---
 
 # Story : Resend et un domaine d'envoi authentifié, prêts pour la recette et la prod
@@ -24,7 +25,8 @@ Faits au 2026-12-02 :
 ## Mise en place
 
 - Compte Resend de Robusta, une clé d'API par environnement (recette, prod), à droits d'envoi seul.
-- Domaine d'envoi vérifié dans Resend : SPF, DKIM et le retour des rebonds posés chez Hover sur le sous-domaine, jamais sur la racine.
+- Domaine d'envoi `mail.robusta.build`, vérifié dans Resend : SPF, DKIM et le retour des rebonds posés chez Hover sur le sous-domaine, jamais sur la racine. Il sert à la recette et à la prod, séparées par leur clé.
+- Expéditeur : `Nicolas <hello@mail.robusta.build>`, avec `Reply-To` vers une boîte Fastmail existante du domaine racine.
 - DMARC : une politique propre au sous-domaine, en observation d'abord (`p=none`) ; durcie une fois le chauffage fini.
 - Plan de chauffage : volume croissant sur quelques semaines, adresses réelles et attentives d'abord, rien d'un coup ; il vit dans la documentation, pas dans le code.
 - Local : aucune clé, aucun compte ; l'envoi reste une trace dans les logs (décision de l'epic).
@@ -50,31 +52,11 @@ Faits au 2026-12-02 :
 Aucune API HTTP ni de package touchés : la story pose le compte, le DNS et deux secrets. La seule frontière nouvelle est le nom du paramètre SSM que l'app `api` lira, fixé ici et consommé par `email-sender`.
 
 ```
-SSM  /robusta-build-recette/<paramètre clé Resend>   (recette)
-SSM  /robusta-build/<paramètre clé Resend>           (prod)
+SSM  /robusta-build-recette/resend-api-key   SecureString   (recette)
+SSM  /robusta-build/resend-api-key           SecureString   (prod)
 ```
 
 L'infra Terraform (`/Users/nicolaszozol/code/robusta/infra`) est en lecture seule dans ce dépôt : le paramètre se crée à la main ou par ce dépôt-là, pas ici.
-
-## Open Questions & Gaps
-
-- OQ-EMAILPROVIDER-1 : Quel est le nom exact du sous-domaine d'envoi ?
-- Proposition : `mail.robusta.build`.
-- Rationale : court, courant, sans lien avec `api.` ni `recette.`. Il sert aux deux environnements, la séparation recette et prod se fait par clé.
-- Rloq: true
-- Resolution:
-
-- OQ-EMAILPROVIDER-2 : Quelle est l'adresse d'expéditeur, et où arrivent les réponses ?
-- Proposition : `Robusta Build <hello@mail.robusta.build>`, avec `Reply-To` vers une boîte Fastmail existante du domaine racine.
-- Rationale : une adresse de marque lisible, les réponses restent lues chez Fastmail.
-- Rloq: true
-- Resolution:
-
-- OQ-EMAILPROVIDER-3 : Quel est le nom du paramètre SSM de la clé ?
-- Proposition : `/robusta-build-recette/resend-api-key` et `/robusta-build/resend-api-key`, en `SecureString`.
-- Rationale : même préfixe que `/…/postgres`, un secret par paramètre.
-- Rloq: false
-- Resolution: lgtm (storyman)
 
 ## Documentation updates
 
