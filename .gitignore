@@ -48,3 +48,9 @@ public/sitemap.xml
 public/sitemap-0.xml
 # The corpus images, mirrored under the asset root by scripts/copy-article-images.mjs
 apps/robusta-build/public/article-images/
+
+# Abi photo sources: children's photos without written parental consent, this repository is public
+apps/abi/old-assets/
+
+# Netlify CLI local state (site link, edge functions build)
+.netlify/
