@@ -51,7 +51,7 @@ Aucune API touchée : la feuille et sa tuile sont une copie verbatim du canvas C
 - Proposition: l'utilisateur juge les captures et dépose le handoff
 - Rationale: ces vérifications sont visuelles, hors de portée de la session
 - Rloq: true
-- Resolution:
+- Answer: Le rendu est validé par Nicolas : la vision est bonne. Le handoff est dans Claude Design, l'image de fond y a été réduite. C'est prioritaire : le fond ralentit le chargement et coûte une pénalité Google.
 
 ## Documentation updates
 
