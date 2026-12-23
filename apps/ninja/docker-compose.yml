@@ -1,0 +1,23 @@
+# Postgres 16 of Ninja, for local work and the tests of apps/ninja: nothing else.
+# Host port 5443, bound to the loopback: apps/api keeps 5442.
+name: ninja
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - '127.0.0.1:5443:5432'
+    environment:
+      POSTGRES_USER: ninja
+      POSTGRES_PASSWORD: ninja
+      POSTGRES_DB: ninja
+    volumes:
+      - ninja-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ninja -d ninja']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  ninja-postgres:
+    name: ninja-postgres

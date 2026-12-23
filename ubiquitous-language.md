@@ -81,3 +81,15 @@ Champ leurre (honeypot) : Le champ `website` du formulaire, hors de l'écran pou
 Page de départ (leave page) : La page où l'inscrit saisit son adresse pour la retirer de la liste d'attente, dans chaque Locale (`/leave`, `/fr/leave`, `/es/leave`). Elle est `noindex`.
 
 Jeton de sortie : Le jeton aléatoire délivré à chaque adresse inscrite. Il sort l'adresse de la liste quand il est présenté à `DELETE`, mais aucun envoi d'email ne le porte encore : la sortie se fait par l'adresse saisie sur la page de départ (BR-ROBUSTA-3).
+
+## Ninja
+
+Place (lieu) : Un lieu où le compte publie, identifié par sa clé (`forum.example/forum`). Il porte ses règles de lien, lues dans sa charte, et les compteurs du compte pour ce lieu. Un lieu est créé à la première tâche qui le vise.
+
+Link rule (règle de lien) : Ce qu'un lieu permet pour un lien : le seuil de messages avant le premier lien, la date où le dofollow a été constaté, la charte. Une règle inconnue vaut « lien interdit ». Le serveur en tire le verdict de lien (`apps/ninja/server/src/places/place-book.ts`).
+
+Style example (exemple de style) : Une version publiée qu'on garde pour guider les brouillons d'une plateforme. Il appartient à la plateforme, pas au site ; les trois plus récents servent au brouillon suivant.
+
+Published version (version publiée) : Le texte tel que Nicolas l'a publié sur le lieu, relu par Claude Code après sa confirmation « j'ai publié ». Elle fait foi pour les compteurs du compte.
+
+Retouched percentage (pourcentage retouché) : La part du brouillon que Nicolas a changée avant publication, au niveau du mot, arrondie à l'entier : 0 pour un texte identique, 100 sans rien de commun. Le serveur le calcule (`apps/ninja/server/src/word-diff/word-diff.ts`).

@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ninja — session du jour</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/robusta/tokens.css">
+<link rel="stylesheet" href="ds/robusta/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Caveat:wght@700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div tabIndex="-1" onKeyDown="{{ onKey }}" style="box-sizing: border-box; width: 100%; outline: none; background: var(--paper); color: var(--fg-2); font-family: var(--font-sans); font-size: 16px; line-height: 1.45">
+<div style="box-sizing: border-box; max-width: 880px; margin: 0 auto; padding: 20px 24px 48px; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
+    <div style="display: flex; align-items: baseline; gap: 14px">
+      <span style="font-family: var(--font-script); font-weight: 700; font-size: 36px; line-height: 1; color: var(--ink)">Ninja</span>
+      <span style="font-size: 14px; color: var(--ink-mute)">Jeudi 3 décembre</span>
+    </div>
+    <span style="font-family: var(--font-mono); font-size: 13px; color: var(--ink-mute)">claude connecté · api ok</span>
+  </div>
+  <nav aria-label="Sessions par plateforme" style="display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1.5px solid var(--ink)">
+    <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="3">
+      <sc-if value="{{ tab.selected }}" hint-placeholder-val="{{ false }}">
+        <button type="button" aria-pressed="true" onClick="{{ tab.pick }}" style="display: flex; align-items: baseline; gap: 8px; font-family: var(--font-sans); font-size: 16px; font-weight: 600; color: var(--ink); background: none; border: none; border-bottom: 4px solid var(--brand-primary); margin-bottom: -1.5px; padding: 12px 2px 8px; cursor: pointer">{{ tab.label }}<span style="font-family: var(--font-mono); font-size: 13px; font-weight: 500">{{ tab.count }}</span></button>
+      </sc-if>
+      <sc-if value="{{ tab.unselected }}" hint-placeholder-val="{{ true }}">
+        <button type="button" aria-pressed="false" onClick="{{ tab.pick }}" style="display: flex; align-items: baseline; gap: 8px; font-family: var(--font-sans); font-size: 16px; font-weight: 500; color: var(--ink-mute); background: none; border: none; border-bottom: 4px solid transparent; margin-bottom: -1.5px; padding: 12px 2px 8px; cursor: pointer">{{ tab.label }}<span style="font-family: var(--font-mono); font-size: 13px">{{ tab.count }}</span></button>
+      </sc-if>
+    </sc-for>
+  </nav>
+</header>
+
+<section aria-labelledby="session-titre" style="display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px">
+    <h1 id="session-titre" style="margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.3px; color: var(--ink)">{{ sessionTitle }}</h1>
+    <span style="font-size: 14px; color: var(--ink-mute)">{{ summaryLine }}</span>
+  </div>
+  <div aria-hidden="true" style="display: flex; gap: 4px">
+    <sc-for list="{{ segments }}" as="seg" hint-placeholder-count="9">
+      <span style="flex: 1 1 0; height: 10px; border: 1.5px solid var(--ink); background: {{ seg.bg }}"></span>
+    </sc-for>
+  </div>
+  <sc-if value="{{ isReddit }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 14px; background: var(--paper-2); border: 1.5px solid var(--ink); font-size: 14px">
+      <span><strong style="color: var(--ink)">u/nico_dev</strong> · compte de 6 ans</span>
+      <span>Karma : 128 posts · 412 commentaires</span>
+      <span>Shadowban : contrôlé il y a 5 j, visible hors connexion <span style="color: var(--brand-primary); font-weight: 600">✓</span></span>
+    </div>
+  </sc-if>
+</section>
+
+<sc-if value="{{ isX }}" hint-placeholder-val="{{ false }}">
+  <section aria-labelledby="x-titre" style="display: flex; flex-direction: column; gap: 8px; padding: 24px; background: var(--paper-2); border: 1.5px solid var(--ink)">
+    <h2 id="x-titre" style="margin: 0; font-size: 20px; color: var(--ink)">File X</h2>
+    <p style="margin: 0; font-size: 15px">14 posts candidats, triés par fraîcheur et portée, avec le ratio réponses / posts en indicateur. Écran à dessiner à l'étape suivante.</p>
+  </section>
+</sc-if>
+
+<sc-if value="{{ notX }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="en-cours" style="display: flex; flex-direction: column; gap: 10px">
+  <h2 id="en-cours" style="margin: 0; font-family: var(--font-mono); font-size: 13px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-mute)">en cours</h2>
+
+  <sc-if value="{{ hasActive }}" hint-placeholder-val="{{ true }}">
+  <article aria-labelledby="tache-titre" style="display: flex; flex-direction: column; gap: 18px; padding: 20px 22px 22px; background: var(--paper); border: 1.5px solid var(--ink); box-shadow: var(--shadow-offset)">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">
+      <span class="sk-tag sk-tag--green">{{ active.kindLabel }}</span>
+      <span class="sk-tag" style="text-transform: none">{{ active.site }}</span>
+      <span style="font-family: var(--font-mono); font-size: 13px; color: var(--ink-mute)">{{ active.key }} · {{ active.engine }}</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h3 id="tache-titre" style="margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -0.2px; color: var(--ink)">{{ active.title }}</h3>
+      <p style="margin: 0; font-size: 14px; color: var(--ink-mute)">{{ active.meta }}</p>
+    </div>
+
+    <div role="status" style="display: flex; flex-direction: column; gap: 0; padding: 4px 12px 8px; background: var(--paper-2); font-size: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px">
+        <span style="display: flex; align-items: center; gap: 10px; min-width: 0">
+          <span aria-hidden="true" style="flex: none; width: 10px; height: 10px; border: 1.5px solid var(--ink); background: {{ browser.dot }}"></span>
+          <span><strong style="color: var(--ink)">À droite</strong> · {{ browser.text }}</span>
+        </span>
+        <button type="button" onClick="{{ onResync }}" style="display: flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 14px; color: var(--brand-accent); background: none; border: none; padding: 12px 0; cursor: pointer"><span style="text-decoration: underline">ramener le navigateur ici</span><span style="font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink); padding: 0 5px">⌃O</span></button>
+      </div>
+      <sc-if value="{{ browser.hasNext }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: var(--ink-mute)">{{ browser.nextText }}</span></sc-if>
+    </div>
+
+    <sc-if value="{{ active.isFil }}" hint-placeholder-val="{{ true }}">
+      <p style="margin: 0; font-size: 14px"><span style="color: var(--brand-primary); font-weight: 600">✓</span> Fil lu en entier par Claude : {{ active.read }}</p>
+
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; background: var(--paper-2)">
+        <p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-mute)">ce que le fil demande</p>
+        <p style="margin: 0; font-size: 15px; color: var(--ink-soft)">{{ active.asks }}</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1.5px solid var(--ink)">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+          <h4 style="margin: 0; font-size: 16px; line-height: 1.3; color: var(--ink)">{{ active.linkHeading }}</h4>
+          <span class="sk-tag {{ active.linkTagClass }}">{{ active.linkTag }}</span>
+        </div>
+        <sc-if value="{{ active.hasRatio }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div aria-hidden="true" style="display: flex; gap: 3px">
+              <sc-for list="{{ active.ratioSegs }}" as="rs" hint-placeholder-count="15">
+                <span style="flex: 1 1 0; height: 14px; border: 1.5px solid var(--ink); background: {{ rs.bg }}"></span>
+              </sc-for>
+            </div>
+            <p style="margin: 0; font-size: 14px; color: var(--ink)">{{ active.ratioText }}</p>
+          </div>
+        </sc-if>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+          <sc-for list="{{ active.rules }}" as="r" hint-placeholder-count="3">
+            <li style="display: flex; gap: 8px"><span style="flex: none; width: 14px; font-weight: 600; color: {{ r.color }}">{{ r.mark }}</span><span>{{ r.text }}</span></li>
+          </sc-for>
+        </ul>
+        <p style="margin: 0; font-size: 13px; color: var(--ink-mute)">{{ active.account }}</p>
+        <sc-if value="{{ active.linkAllowed }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1.5px dashed var(--ink-faint)">
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); cursor: pointer; min-height: 32px"><input type="checkbox" checked="{{ active.linkOn }}" onChange="{{ toggleLink }}" style="width: 18px; height: 18px; margin: 0; accent-color: var(--brand-primary)" />Inclure un lien dans ce message</label>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+              <label for="page-cible" style="font-size: 14px; color: var(--ink)">Page cible</label>
+              <select id="page-cible" style="font-family: var(--font-sans); font-size: 14px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; padding: 8px 10px; min-height: 40px">
+                <sc-for list="{{ active.targets }}" as="tg" hint-placeholder-count="2"><option>{{ tg }}</option></sc-for>
+              </select>
+            </div>
+            <code style="display: block; font-size: 12.5px; line-height: 1.5; padding: 8px 10px; word-break: break-all">{{ active.utm }}</code>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ modeEdit }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
+            <label for="brouillon" style="font-size: 16px; font-weight: 600; color: var(--ink)">Brouillon</label>
+            <span style="font-size: 13px; color: var(--ink-mute)">{{ active.draftSource }}</span>
+          </div>
+          <textarea id="brouillon" rows="14" value="{{ active.draftValue }}" onChange="{{ onDraft }}" placeholder="Claude écrit le brouillon après avoir lu le fil en entier" style="box-sizing: border-box; width: 100%; font-family: var(--font-sans); font-size: 15px; line-height: 1.55; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; padding: 12px 14px; resize: vertical"></textarea>
+          <p style="margin: 0; font-size: 13px; color: var(--ink-mute)">{{ active.draftMeta }}</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px">
+          <button type="button" class="sk-btn sk-btn--primary" onClick="{{ onPublish }}">j'ai publié<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--paper); padding: 0 5px">⌃P</span></button>
+          <sc-if value="{{ copiedActive }}" hint-placeholder-val="{{ false }}"><button type="button" class="sk-btn" onClick="{{ onCopy }}">copié ✓<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--ink); padding: 0 5px">⌃C</span></button></sc-if>
+          <sc-if value="{{ notCopied }}" hint-placeholder-val="{{ true }}"><button type="button" class="sk-btn" onClick="{{ onCopy }}">copier le brouillon<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--ink); padding: 0 5px">⌃C</span></button></sc-if>
+          <button type="button" class="sk-btn sk-btn--ghost" onClick="{{ onSkip }}">passer →<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--ink); padding: 0 5px">⌃S</span></button>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: var(--ink-mute)">Tu publies toi-même sur la plateforme. Ici, tu confirmes : Claude relit ton message, enregistre la contribution, puis ouvre la tâche suivante à droite.</p>
+      </sc-if>
+
+      <sc-if value="{{ modeConfirm }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 16px; padding: 18px 18px 20px; background: var(--paper-2); border: 1.5px solid var(--ink)">
+          <h4 style="margin: 0; font-size: 18px; line-height: 1.3; color: var(--ink)">Enregistrer la contribution</h4>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="url-message" style="font-size: 14px; font-weight: 600; color: var(--ink)">Lien de ton message</label>
+            <input id="url-message" type="text" defaultValue="{{ active.postUrl }}" style="box-sizing: border-box; width: 100%; font-family: var(--font-mono); font-size: 13px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; padding: 10px 12px; min-height: 44px" />
+            <p style="margin: 0; font-size: 13px; color: var(--ink-mute)">Repéré par Claude dans la fenêtre de droite, juste après ta publication.</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
+              <span style="font-size: 14px; font-weight: 600; color: var(--ink)">Version publiée, relue par Claude</span>
+              <span style="font-family: var(--font-mono); font-size: 13px; color: var(--ink)">{{ confirm.pct }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: var(--paper); border: 1.5px solid var(--ink); font-size: 14px">
+              <sc-if value="{{ confirm.same }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: var(--ink-mute)">Publié tel quel, sans retouche.</p></sc-if>
+              <sc-for list="{{ confirm.removed }}" as="rm" hint-placeholder-count="1">
+                <p style="margin: 0; color: var(--ink-mute); text-decoration: line-through">− {{ rm }}</p>
+              </sc-for>
+              <sc-for list="{{ confirm.addedLines }}" as="ad" hint-placeholder-count="1">
+                <p style="margin: 0; color: var(--ink)">+ <span class="highlight-green">{{ ad }}</span></p>
+              </sc-for>
+            </div>
+          </div>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+            <li><strong style="color: var(--ink)">Lien</strong> : {{ confirm.linkFact }}</li>
+            <li><strong style="color: var(--ink)">Compteurs</strong> : {{ confirm.counters }}</li>
+          </ul>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); cursor: pointer; min-height: 32px"><input type="checkbox" defaultChecked="{{ confirm.keepDefault }}" style="width: 18px; height: 18px; margin: 0; accent-color: var(--brand-primary)" />Garder comme exemple de style {{ platformWord }}</label>
+            <p style="margin: 0 0 0 28px; font-size: 13px; color: var(--ink-mute)">Les corrections gardées sont réinjectées dans les prochains brouillons.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px">
+            <button type="button" class="sk-btn sk-btn--primary" onClick="{{ onConfirm }}">enregistrer<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--paper); padding: 0 5px">⌃P</span></button>
+            <button type="button" class="sk-btn sk-btn--ghost" onClick="{{ onBack }}">revenir au brouillon<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--ink); padding: 0 5px">Échap</span></button>
+          </div>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{ active.isVisite }}" hint-placeholder-val="{{ false }}">
+      <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px">
+        <sc-for list="{{ active.stats }}" as="stt" hint-placeholder-count="3">
+          <div style="padding: 10px 12px; background: var(--paper-2)">
+            <dt style="font-size: 13px; color: var(--ink-mute)">{{ stt.label }}</dt>
+            <dd style="margin: 2px 0 0; font-size: 16px; font-weight: 600; color: var(--ink)">{{ stt.value }}</dd>
+          </div>
+        </sc-for>
+      </dl>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px">
+        <span class="sk-tag {{ active.linkTagClass }}">{{ active.linkTag }}</span>
+        <span>{{ active.linkRule }}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h4 style="margin: 0; font-size: 16px; line-height: 1.3; color: var(--ink)">Pendant la visite, Claude</h4>
+        <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 2px; font-size: 14px">
+          <sc-for list="{{ active.steps }}" as="stp" hint-placeholder-count="3"><li>{{ stp }}</li></sc-for>
+        </ol>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h4 style="margin: 0; font-size: 16px; line-height: 1.3; color: var(--ink)">Fils repérés <span style="font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--ink-mute)">{{ active.foundCount }}</span></h4>
+        <ul style="list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink)">
+          <sc-for list="{{ active.found }}" as="fd" hint-placeholder-count="3">
+            <li style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 10px 0; border-bottom: 1.5px dashed var(--ink-faint)">
+              <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 280px">
+                <span style="font-size: 15px; font-weight: 500; color: var(--ink)">{{ fd.title }}</span>
+                <span style="font-size: 13px; color: var(--ink-mute)">{{ fd.meta }}</span>
+              </span>
+              <sc-if value="{{ fd.open }}" hint-placeholder-val="{{ true }}">
+                <span style="display: flex; align-items: center; gap: 14px">
+                  <button type="button" onClick="{{ fd.add }}" style="font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); box-shadow: var(--shadow-soft); padding: 10px 14px; cursor: pointer">en faire une tâche</button>
+                  <button type="button" onClick="{{ fd.ignore }}" style="font-family: var(--font-sans); font-size: 14px; color: var(--ink-mute); background: none; border: none; text-decoration: underline; padding: 12px 2px; cursor: pointer">ignorer</button>
+                </span>
+              </sc-if>
+              <sc-if value="{{ fd.closed }}" hint-placeholder-val="{{ false }}">
+                <span style="font-family: var(--font-mono); font-size: 13px; color: var(--ink-mute)">{{ fd.stateLabel }}</span>
+              </sc-if>
+            </li>
+          </sc-for>
+        </ul>
+      </div>
+      <sc-if value="{{ modeEdit }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px">
+          <button type="button" class="sk-btn sk-btn--primary" onClick="{{ onVisitDone }}">visite faite<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--paper); padding: 0 5px">⌃P</span></button>
+          <button type="button" class="sk-btn sk-btn--ghost" onClick="{{ onSkip }}">passer →<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--ink); padding: 0 5px">⌃S</span></button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{ modeSkip }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--paper-2); border: 1.5px solid var(--ink)">
+        <h4 style="margin: 0; font-size: 18px; line-height: 1.3; color: var(--ink)">Pourquoi passer ?</h4>
+        <p style="margin: 0; font-size: 13px; color: var(--ink-mute)">Le motif reste attaché à la tâche : Claude ne te la reproposera pas, sauf « à reprendre demain ».</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <sc-for list="{{ skipReasons }}" as="sr" hint-placeholder-count="4">
+            <button type="button" onClick="{{ sr.pick }}" style="font-family: var(--font-sans); font-size: 15px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); padding: 10px 14px; min-height: 44px; cursor: pointer">{{ sr.label }}</button>
+          </sc-for>
+        </div>
+        <div><button type="button" class="sk-btn sk-btn--ghost" onClick="{{ onBack }}">annuler<span style="font-family: var(--font-mono); font-size: 13px; text-transform: none; border: 1px solid var(--ink); padding: 0 5px">Échap</span></button></div>
+      </div>
+    </sc-if>
+  </article>
+  </sc-if>
+
+  <sc-if value="{{ noActive }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 24px; background: var(--paper-2); border: 1.5px solid var(--ink)">
+      <h3 style="margin: 0; font-size: 22px; color: var(--ink)">{{ sessionTitle }} terminée</h3>
+      <p style="margin: 0; font-size: 15px">{{ summaryLine }}. Passe à la plateforme suivante quand tu veux.</p>
+    </div>
+  </sc-if>
+</section>
+
+<section aria-labelledby="a-suivre" style="display: flex; flex-direction: column; gap: 8px">
+  <h2 id="a-suivre" style="margin: 0; font-size: 18px; line-height: 1.3; color: var(--ink)">À suivre <span style="font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink-mute)">{{ queueCount }}</span></h2>
+  <sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: var(--ink-mute)">Rien d'autre sur cette plateforme aujourd'hui.</p></sc-if>
+  <ul style="list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink)">
+    <sc-for list="{{ queue }}" as="q" hint-placeholder-count="5">
+      <li style="border-bottom: 1.5px dashed var(--ink-faint)">
+        <button type="button" onClick="{{ q.pick }}" style="box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 4px; background: none; border: none; font-family: var(--font-sans); color: var(--fg-2); text-align: left; cursor: pointer">
+          <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 320px">
+            <span style="font-family: var(--font-mono); font-size: 12px; color: var(--ink-mute)">{{ q.kindShort }} · {{ q.key }}</span>
+            <span style="font-size: 15px; font-weight: 500; color: var(--ink)">{{ q.title }}</span>
+          </span>
+          <span style="display: flex; align-items: center; gap: 12px; flex: none">
+            <span style="font-size: 13px; color: {{ q.linkColor }}">{{ q.linkShort }}</span>
+            <span class="sk-tag" style="text-transform: none">{{ q.site }}</span>
+          </span>
+        </button>
+      </li>
+    </sc-for>
+  </ul>
+</section>
+
+<sc-if value="{{ hasPaused }}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="en-pause" style="display: flex; flex-direction: column; gap: 8px">
+  <h2 id="en-pause" style="margin: 0; font-size: 18px; line-height: 1.3; color: var(--ink)">En pause <span style="font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink-mute)">{{ pausedCount }}</span></h2>
+  <ul style="list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink)">
+    <sc-for list="{{ paused }}" as="pz" hint-placeholder-count="1">
+      <li style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 4px; border-bottom: 1.5px dashed var(--ink-faint)">
+        <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 320px">
+          <span style="font-family: var(--font-mono); font-size: 12px; color: var(--ink-mute)">{{ pz.key }}</span>
+          <span style="font-size: 15px; color: var(--ink)">{{ pz.reason }}</span>
+        </span>
+        <span style="display: flex; align-items: center; gap: 12px; flex: none">
+          <span style="font-size: 13px; color: var(--ink-mute)">{{ pz.until }}</span>
+          <span class="sk-tag" style="text-transform: none">{{ pz.site }}</span>
+        </span>
+      </li>
+    </sc-for>
+  </ul>
+</section>
+</sc-if>
+
+<sc-if value="{{ hasDone }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="faites" style="display: flex; flex-direction: column; gap: 8px">
+  <h2 id="faites" style="margin: 0; font-size: 18px; line-height: 1.3; color: var(--ink)">Faites aujourd'hui <span style="font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink-mute)">{{ doneCount }}</span></h2>
+  <ul style="list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink)">
+    <sc-for list="{{ done }}" as="dn" hint-placeholder-count="3">
+      <li style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 10px 4px; border-bottom: 1.5px dashed var(--ink-faint)">
+        <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 320px">
+          <span style="font-family: var(--font-mono); font-size: 12px; color: var(--ink-mute)">{{ dn.kindShort }} · {{ dn.key }}</span>
+          <span style="font-size: 15px; color: var(--ink-soft)">{{ dn.title }}</span>
+        </span>
+        <span style="display: flex; align-items: center; gap: 12px; flex: none">
+          <span style="font-size: 13px; color: {{ dn.color }}">{{ dn.statusLabel }}</span>
+          <span class="sk-tag" style="text-transform: none">{{ dn.site }}</span>
+        </span>
+      </li>
+    </sc-for>
+  </ul>
+</section>
+</sc-if>
+</sc-if>
+
+<footer style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1.5px dashed var(--ink-faint); font-size: 13px; color: var(--ink-mute)">
+  <p style="margin: 0; font-size: 13px; font-weight: 600; color: var(--ink)">Raccourcis, tous avec Ctrl : ils marchent aussi pendant que tu écris dans le brouillon.</p>
+  <p style="margin: 0; font-size: 13px; color: var(--ink-mute); line-height: 1.9"><kbd style="font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink); padding: 0 5px">⌃J</kbd> / <kbd style="font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink); padding: 0 5px">⌃K</kbd> tâche suivante ou précédente, Claude suit à droite · <kbd style="font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink); padding: 0 5px">⌃C</kbd> copier le brouillon · <kbd style="font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink); padding: 0 5px">⌃P</kbd> j'ai publié, puis enregistrer · <kbd style="font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink); padding: 0 5px">⌃S</kbd> passer · <kbd style="font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink); padding: 0 5px">⌃O</kbd> ramener le navigateur sur la tâche · <kbd style="font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink); padding: 0 5px">Échap</kbd> annuler</p>
+</footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startPlatform":{"editor":"enum","options":["forums","reddit","x"],"default":"forums"},"startMode":{"editor":"enum","options":["edit","confirm","skip"],"default":"edit"},"startTask":{"editor":"text","default":""},"$preview":{"width":760,"height":2450}}'>
+class Component extends DCLogic {
+  data() {
+    return {
+      forums: [
+        { id: 'd1', kind: 'fil', site: 'outils IA', key: 'devs-ia.example/forum', engine: 'phpBB', title: 'Agent qui lit tout un repo : où placer la limite de contexte ?', initial: 'publie-lien' },
+        { id: 'd2', kind: 'fil', site: 'éducation', key: 'entraide-lycee.example/forum', engine: 'phpBB', title: 'Fiches de révision en philo : par notion ou par auteur ?', initial: 'publie' },
+        { id: 'd3', kind: 'visite', site: 'vêtements', key: 'mode-ethique.example/forum', engine: 'Discourse', title: 'Passer sur mode-ethique.example/forum', initial: 'passe', reason: 'forum sans activité depuis 3 semaines' },
+        { id: 't1', kind: 'fil', site: 'surf dakar', key: 'glisse-senegal.example/forum', engine: 'phpBB',
+          title: 'Ngor en janvier : quelle combi et quelle marée ?',
+          meta: '14 messages · ouvert par kader_sn · dernier message il y a 2 h',
+          read: '14 / 14 messages',
+          asks: "Kader arrive de Lyon mi-janvier pour dix jours. Il hésite entre une 3/2 et une 4/3, et demande à quelle marée surfer Ngor Right. Deux réponses parlent de la combi, personne n'a répondu sur la marée.",
+          link: 'ok', linkShort: 'lien possible',
+          rules: [['ok', 'Seuil atteint : 23 messages sur ce forum (seuil 20)'], ['ok', 'Dofollow constaté le 28 nov. : pas de rel sur les liens des membres'], ['info', 'Charte : liens utiles autorisés dans le message, jamais en signature']],
+          account: 'Compte nico_ngor sur ce forum : 23 messages · 4 avec lien · dernier message il y a 6 j',
+          acct: [23, 4],
+          targets: ['/spots/ngor-right', '/guide/saison-a-dakar', '/'],
+          utm: 'https://[ton-site-surf]/spots/ngor-right?utm_source=glisse-senegal&utm_medium=forum&utm_campaign=ninja',
+          postUrl: 'glisse-senegal.example/forum/viewtopic.php?t=4812#p55231',
+          draft: "Salut Kader,\n\nPour la combi, je rejoins ce qui a été dit : une 3/2 suffit en janvier si tu surfes en milieu de journée. Tôt le matin avec le vent, une 4/3 se défend, mais tu auras chaud dès 11 h.\n\nPour la marée, personne ne l'a dit : Ngor Right marche mieux à mi-marée montante. À marée basse, ça ferme vite sur la dalle et l'entrée dans l'eau devient pénible. Regarde aussi la direction de la houle : nord-ouest, c'est le bon cas.\n\nJ'ai regroupé les marées et l'accès aux spots de Ngor sur une page, si ça peut t'aider à caler tes journées : [lien]\n\nBonne session !",
+          published: "Salut Kader,\n\nPour la combi, une 3/2 suffit en janvier si tu surfes en milieu de journée. Tôt le matin avec l'alizé, prends plutôt la 4/3.\n\nPour la marée, personne ne l'a dit : Ngor Right marche mieux à mi-marée montante. À marée basse, ça ferme vite sur la dalle et l'entrée dans l'eau devient pénible. Regarde aussi la direction de la houle : nord-ouest, c'est le bon cas.\n\nJ'ai regroupé les marées et l'accès aux spots de Ngor sur une page, si ça peut t'aider à caler tes journées : [lien]\n\nBonne session, et prends des chaussons pour la dalle !" },
+        { id: 't2', kind: 'visite', site: 'perruques', key: 'cheveux-naturels.example/forum', engine: 'phpBB',
+          title: 'Passer sur cheveux-naturels.example/forum',
+          meta: 'Dernière visite il y a 5 jours · cadence : tous les 4 jours',
+          link: 'seuil', linkShort: 'pas de lien · 31 / 50',
+          stats: [['Dernier message du forum', 'il y a 40 min'], ['Messages sur 30 jours', '186'], ['Ton compte ici', '31 messages · 0 lien']],
+          linkRule: 'Seuil avant lien : 50 messages (31 / 50). Charte : liens commerciaux interdits, guides gratuits tolérés.',
+          steps: ['Ouvre les sections « Entretien et pose » et « Lace et frontal »', 'Lit les fils des 7 derniers jours, en entier', "Te propose ceux où tu peux aider, sans lien tant que le seuil n'est pas atteint"],
+          found: [{ id: 'f1', title: "Perruque qui gratte le cuir chevelu, c'est normal ?", meta: '6 réponses · il y a 3 h' }, { id: 'f2', title: 'Lace frontal qui glisse : vos astuces ?', meta: '17 réponses · il y a 4 h', already: true }, { id: 'f3', title: 'Quelle colle sans solvant pour peau sensible ?', meta: '0 réponse · il y a 1 j' }],
+          filLink: 'seuil', filLinkShort: 'pas de lien · 31 / 50',
+          filRules: [['no', 'Seuil pas atteint : 31 messages sur 50'], ['no', 'Charte : liens commerciaux interdits'], ['ok', 'Dofollow constaté le 20 nov.']],
+          accountLine: 'Compte nico_cheveux sur ce forum : 31 messages · 0 avec lien', acct: [31, 0] },
+        { id: 't3', kind: 'fil', site: 'éducation', key: 'entraide-lycee.example/forum', engine: 'phpBB',
+          title: "Réviser le bac de français en 3 semaines, c'est jouable ?",
+          meta: '9 messages · ouvert par lisa_1re · dernier message il y a 5 h',
+          read: '9 / 9 messages',
+          asks: "Une élève de première a pris du retard sur ses lectures et demande un planning réaliste pour l'écrit et l'oral. Les réponses actuelles conseillent surtout de « tout relire ».",
+          link: 'seuil', linkShort: 'pas de lien · 12 / 20',
+          rules: [['no', 'Seuil pas atteint : 12 messages sur 20'], ['ok', 'Dofollow constaté le 15 nov.'], ['info', 'Charte : liens vers des ressources gratuites tolérés']],
+          account: 'Compte nico_prof sur ce forum : 12 messages · 0 avec lien · dernier message hier',
+          acct: [12, 0],
+          postUrl: 'entraide-lycee.example/forum/viewtopic.php?t=9021#p120384',
+          draft: "Jouable, oui, si tu sépares l'écrit et l'oral dès maintenant.\n\nSemaine 1 : reprends tes textes de l'oral, un par jour, et note pour chacun deux idées d'analyse. Semaine 2 : un sujet d'écrit tous les deux jours, chronométré, en alternant commentaire et dissertation. Semaine 3 : des oraux blancs à voix haute, même seule devant ton téléphone.\n\nLe piège, c'est de tout relire sans jamais s'entraîner en conditions. Trois sujets faits en entier valent mieux que dix plans survolés.\n\nTu passes l'oral sur combien de textes ?" },
+        { id: 't4', kind: 'fil', site: 'outils IA', key: 'devs-ia.example/forum', engine: 'phpBB',
+          title: 'Claude Code ou Cursor pour un monorepo TypeScript ?',
+          meta: '21 messages · ouvert par m_garnier · dernier message il y a 1 h',
+          read: '21 / 21 messages',
+          asks: "Monorepo pnpm d'une quarantaine de paquets. L'auteur veut savoir quel outil garde le mieux le contexte entre paquets, et comment cadrer l'agent pour qu'il ne touche pas à tout.",
+          link: 'ok', linkShort: 'lien possible',
+          rules: [['ok', 'Seuil atteint : 58 messages sur ce forum (seuil 10)'], ['ok', 'Dofollow constaté le 2 déc.'], ['info', 'Charte : un lien par message, pas de lien affilié']],
+          account: 'Compte nico_dev sur ce forum : 58 messages · 6 avec lien · dernier message hier',
+          acct: [58, 6],
+          targets: ['/blog/agents-et-monorepo', '/docs/demarrer'],
+          utm: 'https://[ton-site-ia]/blog/agents-et-monorepo?utm_source=devs-ia&utm_medium=forum&utm_campaign=ninja',
+          postUrl: 'devs-ia.example/forum/viewtopic.php?t=3377#p40112',
+          draft: "On fait tourner Claude Code sur un monorepo pnpm de taille comparable. Ce qui a le plus changé les choses, ce n'est pas l'outil, c'est le cadrage : un CLAUDE.md à la racine qui décrit les paquets et leurs frontières, puis un CLAUDE.md court dans chaque paquet sensible.\n\nDeuxième point : lance l'agent depuis le paquet concerné, pas depuis la racine. Sinon il lit tout et se disperse.\n\nJ'ai écrit un retour d'expérience plus long sur le découpage du travail entre agents : [lien]" },
+        { id: 't5', kind: 'fil', site: 'perruques', key: 'cheveux-naturels.example/forum', engine: 'phpBB',
+          title: 'Lace frontal qui glisse : vos astuces ?',
+          meta: '17 messages · ouvert par fatou_b · dernier message il y a 4 h',
+          read: '17 / 17 messages',
+          asks: "Une membre perd l'adhérence de son lace frontal en fin de journée et cherche une solution sans colle forte.",
+          link: 'non', linkShort: 'sans lien · charte',
+          rules: [['no', 'Seuil pas atteint : 31 messages sur 50'], ['no', 'Charte : liens commerciaux interdits'], ['ok', 'Dofollow constaté le 20 nov.']],
+          account: 'Compte nico_cheveux sur ce forum : 31 messages · 0 avec lien',
+          acct: [31, 0],
+          postUrl: 'cheveux-naturels.example/forum/viewtopic.php?t=2210#p31877',
+          draft: "Ça arrive souvent quand la peau n'est pas bien dégraissée avant la pose. Passe un coton avec un peu d'alcool juste avant, et laisse sécher complètement.\n\nSi tu veux éviter la colle forte, une bande adhésive spéciale lace tient la journée sur la plupart des peaux. Le soir, retire-la doucement avec un dissolvant doux, jamais en tirant.\n\nTu poses toi-même ou en salon ?" },
+        { id: 't6', kind: 'visite', site: 'outils IA', key: 'codeurs-fr.example/forum', engine: 'forum maison',
+          title: 'Passer sur codeurs-fr.example/forum',
+          meta: 'Dernière visite il y a 8 jours · cadence : tous les 7 jours',
+          link: 'seuil', linkShort: 'pas de lien · 19 / 30 j',
+          stats: [['Dernier message du forum', 'il y a 12 min'], ['Messages sur 30 jours', '1 240'], ['Ton compte ici', '8 messages · 0 lien']],
+          linkRule: "Seuil avant lien : 30 jours d'ancienneté, ton compte en a 19.",
+          steps: ['Ouvre les sections « IA et outils » et « Monorepos et build »', 'Lit les fils des 7 derniers jours, en entier', 'Te propose ceux où ton expérience apporte quelque chose'],
+          found: [{ id: 'g1', title: 'Vos retours sur les agents de code en équipe ?', meta: '32 réponses · il y a 2 h' }, { id: 'g2', title: 'Turborepo ou Nx en 2026 ?', meta: '4 réponses · il y a 6 h' }],
+          filLink: 'seuil', filLinkShort: 'pas de lien · 19 / 30 j',
+          filRules: [['no', 'Seuil pas atteint : compte de 19 jours sur 30'], ['info', 'Dofollow pas encore vérifié']],
+          accountLine: 'Compte nico_dev sur ce forum : 8 messages · 0 avec lien', acct: [8, 0] }
+      ],
+      reddit: [
+        { id: 'rd1', kind: 'fil', site: 'éducation', key: 'r/bac_entraide', engine: 'subreddit', title: "Spé maths : comment s'entraîner aux questions ouvertes ?", initial: 'publie' },
+        { id: 'r1', kind: 'fil', site: 'outils IA', key: 'r/ia_dev_fr', engine: 'subreddit · 38 k membres',
+          title: 'Vos workflows pour piloter plusieurs agents en parallèle ?',
+          meta: '48 commentaires · posté par u/tlefevre · il y a 6 h',
+          read: '48 / 48 commentaires',
+          asks: "L'auteur fait tourner trois agents en parallèle et perd le fil de qui fait quoi. Il demande comment les autres découpent et suivent le travail.",
+          link: 'ratio', linkShort: 'ratio 9 / 15', ratio: [9, 15],
+          rules: [['info', 'Autopromo : sous conditions'], ['info', 'Flair obligatoire pour les posts : Question (pas pour les commentaires)'], ['ok', 'Karma minimum : 50 en commentaires, tu en as 412']],
+          account: 'Dans r/ia_dev_fr : 23 commentaires · 2 posts · 1 lien · dernière activité il y a 2 j · 0 suppression',
+          acct: [25, 1],
+          postUrl: 'reddit.com/r/ia_dev_fr/comments/1h8k2q/comment/m3x9zt',
+          draft: "Même problème ici avec trois agents. Ce qui a marché : un fichier markdown par lot de travail, avec l'objectif, les fichiers touchés et l'état, et chaque agent ne lit que le sien.\n\nDeuxième règle : jamais deux agents sur le même paquet en même temps. Les conflits de merge coûtent plus que le temps gagné.\n\nTu suis l'avancement comment aujourd'hui, à la main ?" },
+        { id: 'r2', kind: 'fil', site: 'éducation', key: 'r/bac_entraide', engine: 'subreddit · 12 k membres',
+          title: 'Grand oral : comment choisir ses deux questions ?',
+          meta: '23 commentaires · posté par u/lea_tle · il y a 3 h',
+          read: '23 / 23 commentaires',
+          asks: "Une élève de terminale hésite entre deux questions trop proches de son cours et demande comment en trouver une plus personnelle.",
+          link: 'ok', linkShort: 'lien possible · 15 / 15', ratio: [15, 15],
+          rules: [['ok', 'Autopromo : libre si la ressource est gratuite'], ['ok', 'Karma minimum : aucun']],
+          account: 'Dans r/bac_entraide : 31 commentaires · 0 post · 2 liens · dernière activité hier · 0 suppression',
+          acct: [31, 2],
+          targets: ['/grand-oral/choisir-ses-questions', '/methodes'],
+          utm: 'https://[ton-site-education]/grand-oral/choisir-ses-questions?utm_source=reddit&utm_medium=comment&utm_campaign=bac_entraide',
+          postUrl: 'reddit.com/r/bac_entraide/comments/1h7q0d/comment/m3wz4a',
+          draft: "Le bon test : est-ce que tu peux dire en une phrase pourquoi cette question te concerne toi, pas seulement ton programme ? Si oui, garde-la.\n\nPour la deuxième, pars d'un sujet d'actualité ou d'une expérience de stage, puis rattache-le à ta spécialité. Le jury entend beaucoup de questions recopiées du manuel, il retient celles qui ont une histoire.\n\nJ'ai mis une méthode pas à pas avec des exemples de questions par spécialité ici : [lien]" },
+        { id: 'r3', kind: 'visite', site: 'surf dakar', key: 'r/surf_senegal', engine: 'subreddit · 2 k membres',
+          title: 'Passer sur r/surf_senegal',
+          meta: 'Dernière visite il y a 4 jours · cadence : tous les 3 jours',
+          link: 'ratio', linkShort: 'ratio 4 / 15',
+          stats: [['Dernier post', 'il y a 2 h'], ['Posts sur 30 jours', '64'], ['Toi ici', '11 commentaires · 1 lien']],
+          linkRule: 'Ratio 4 / 15 · autopromo très encadrée : lien seulement sur demande explicite.',
+          steps: ['Trie le sub par nouveaux, sur 7 jours', 'Lit chaque post et ses commentaires en entier', 'Te propose ceux où une réponse aide vraiment'],
+          found: [{ id: 'g3', title: 'Ngor ou Ouakam pour un débutant en février ?', meta: '7 commentaires · il y a 5 h' }, { id: 'g4', title: 'Location de planche fiable à Yoff ?', meta: '2 commentaires · il y a 1 j' }],
+          filLink: 'ratio', filLinkShort: 'ratio 4 / 15', filRatio: [4, 15],
+          filRules: [['info', 'Autopromo : très encadrée']],
+          accountLine: 'Dans r/surf_senegal : 11 commentaires · 0 post · 1 lien', acct: [11, 1] },
+        { id: 'r4', kind: 'fil', site: 'perruques', key: 'r/perruques', engine: 'subreddit · 5 k membres',
+          title: 'Première perruque : synthétique ou naturelle ?',
+          meta: '15 commentaires · posté par u/awa_dk · il y a 8 h',
+          read: '15 / 15 commentaires',
+          asks: "Une nouvelle venue hésite entre synthétique et naturelle pour une première perruque, avec un petit budget, et demande ce qui tient le mieux au quotidien.",
+          link: 'non', linkShort: 'autopromo interdite',
+          rules: [['no', 'Autopromo interdite par les règles du sub'], ['ok', 'Karma minimum : 100 au total, tu en as 540']],
+          account: 'Dans r/perruques : 6 commentaires · 0 post · 0 lien · dernière activité il y a 9 j',
+          acct: [6, 0],
+          postUrl: 'reddit.com/r/perruques/comments/1h8a7c/comment/m3y1kd',
+          draft: "Pour une première, la synthétique permet de voir si tu es à l'aise avec une perruque au quotidien, sans trop dépenser. Elle garde sa forme toute seule, mais supporte mal la chaleur : pas de fer à lisser.\n\nLa naturelle se coiffe comme tes cheveux et dure beaucoup plus longtemps si tu l'entretiens, mais elle demande plus de soin et coûte plus cher au départ.\n\nTu comptes la porter tous les jours ou plutôt pour des occasions ?" }
+      ],
+      paused: {
+        forums: [],
+        reddit: [{ key: 'r/afrohair_fr', site: 'perruques', reason: 'Commentaire retiré par la modération le 30 nov.', until: 'reprise possible le 14 déc.' }]
+      }
+    };
+  }
+
+  sentences(text) {
+    return String(text || '').split(/\n+/)
+      .map(function (p) { return p.replace(/([.!?])\s+/g, '$1\u0001').split('\u0001'); })
+      .reduce(function (all, part) { return all.concat(part); }, [])
+      .map(function (x) { return x.trim(); })
+      .filter(Boolean);
+  }
+
+  diff(before, after) {
+    const A = this.sentences(before);
+    const B = this.sentences(after);
+    const removed = A.filter(function (x) { return B.indexOf(x) < 0; });
+    const added = B.filter(function (x) { return A.indexOf(x) < 0; });
+    const count = function (list) { return list.join(' ').split(/\s+/).filter(Boolean).length; };
+    const total = count(A) + count(B);
+    const pct = total ? Math.round(100 * (count(removed) + count(added)) / total) : 0;
+    return { removed: removed, added: added, pct: pct };
+  }
+
+  renderVals() {
+    const self = this;
+    const s = this.state || {};
+    const p = this.props || {};
+    const D = this.data();
+    const platform = s.platform || p.startPlatform || 'forums';
+    const mode = s.mode || p.startMode || 'edit';
+    const status = s.status || {};
+    const reasons = s.reasons || {};
+    const drafts = s.drafts || {};
+    const linkOnMap = s.linkOn || {};
+    const foundMap = s.found || {};
+    const added = s.added || [];
+    const isX = platform === 'x';
+    const isReddit = platform === 'reddit';
+    const platformName = isReddit ? 'Reddit' : (isX ? 'X' : 'Forums');
+
+    const tasksOf = function (pl) { return (D[pl] || []).concat(added.filter(function (t) { return t.platform === pl; })); };
+    const stOf = function (t) { return status[t.id] || t.initial || 'todo'; };
+    const tasks = isX ? [] : tasksOf(platform);
+    const todo = tasks.filter(function (t) { return stOf(t) === 'todo'; });
+    const wantedId = s.activeId !== undefined ? s.activeId : (p.startTask || null);
+    const a = todo.find(function (t) { return t.id === wantedId; }) || todo[0] || null;
+
+    const nextAfter = function (id) {
+      const i = todo.findIndex(function (t) { return t.id === id; });
+      const rest = todo.filter(function (t) { return t.id !== id; });
+      if (!rest.length) return null;
+      const n = todo[i + 1];
+      return (n || rest[0]).id;
+    };
+    const go = function (update) {
+      self.setState(Object.assign({}, update, { nav: 'navigating' }));
+      clearTimeout(self._navTimer);
+      self._navTimer = setTimeout(function () { self.setState({ nav: 'ready' }); }, 1400);
+    };
+    const finish = function (id, value, extra) {
+      go(Object.assign({
+        status: Object.assign({}, status, { [id]: value }),
+        activeId: nextAfter(id), mode: 'edit', copied: null
+      }, extra || {}));
+    };
+    const move = function (dir) {
+      if (!a || todo.length < 2) return;
+      const i = todo.findIndex(function (t) { return t.id === a.id; });
+      const target = todo[(i + dir + todo.length) % todo.length];
+      go({ activeId: target.id, mode: 'edit', copied: null });
+    };
+
+    const tabs = [['forums', 'Forums'], ['reddit', 'Reddit'], ['x', 'X']].map(function (pair) {
+      const id = pair[0];
+      return {
+        label: pair[1],
+        count: id === 'x' ? 14 : tasksOf(id).filter(function (t) { return stOf(t) === 'todo'; }).length,
+        selected: id === platform, unselected: id !== platform,
+        pick: function () { go({ platform: id, activeId: null, mode: 'edit', copied: null }); }
+      };
+    });
+
+    const isPub = function (v) { return v === 'publie' || v === 'publie-lien'; };
+    const pubN = tasks.filter(function (t) { return isPub(stOf(t)); }).length;
+    const visN = tasks.filter(function (t) { return stOf(t) === 'visite'; }).length;
+    const skipN = tasks.filter(function (t) { return stOf(t) === 'passe' || stOf(t) === 'reporte'; }).length;
+    const linkN = tasks.filter(function (t) { return stOf(t) === 'publie-lien'; }).length;
+    const parts = [pubN + (pubN > 1 ? ' publiées' : ' publiée')];
+    if (visN) parts.push(visN + (visN > 1 ? ' visites' : ' visite'));
+    if (skipN) parts.push(skipN + (skipN > 1 ? ' passées' : ' passée'));
+    parts.push(todo.length + ' à faire');
+    parts.push(linkN + (linkN > 1 ? ' liens posés' : ' lien posé'));
+    const summaryLine = parts.join(' · ');
+
+    const segments = tasks.map(function (t) {
+      const v = stOf(t);
+      let bg = 'var(--paper)';
+      if (a && t.id === a.id) bg = 'var(--brand-secondary)';
+      else if (isPub(v) || v === 'visite') bg = 'var(--brand-primary)';
+      else if (v !== 'todo') bg = 'var(--ink-faint)';
+      return { bg: bg };
+    });
+
+    const tagMap = { ok: ['lien possible', 'sk-tag--green'], seuil: ['pas encore de lien', 'sk-tag--pink'], non: ['sans lien', ''], ratio: ["sans lien aujourd'hui", 'sk-tag--pink'] };
+    const marks = { ok: ['✓', 'var(--brand-primary)'], no: ['✗', 'var(--ink)'], info: ['·', 'var(--ink-mute)'] };
+
+    let active = { rules: [], ratioSegs: [], targets: [], found: [], stats: [], steps: [] };
+    let confirm = { removed: [], addedLines: [], same: true, pct: '', linkFact: '', counters: '', keepDefault: false };
+    if (a) {
+      const isFil = a.kind === 'fil';
+      const linkAllowed = a.link === 'ok';
+      const linkOn = linkAllowed && (linkOnMap[a.id] !== undefined ? linkOnMap[a.id] : true);
+      const tg = tagMap[a.link] || ['', ''];
+      const edited = drafts[a.id] !== undefined;
+      const draftValue = edited ? drafts[a.id] : (a.draft || '');
+      const words = draftValue.split(/\s+/).filter(Boolean).length;
+      const r = a.ratio;
+      active = Object.assign({}, a, {
+        isFil: isFil, isVisite: !isFil,
+        kindLabel: isFil ? 'répondre à un fil' : 'visiter une source',
+        linkAllowed: linkAllowed, linkOn: linkOn, linkTag: tg[0], linkTagClass: tg[1],
+        linkHeading: isReddit ? ('Lien dans ' + a.key) : 'Lien sur ce forum',
+        rules: (a.rules || []).map(function (x) { return { mark: marks[x[0]][0], color: marks[x[0]][1], text: x[1] }; }),
+        hasRatio: !!r,
+        ratioSegs: r ? Array.from({ length: r[1] }, function (_, i) { return { bg: i < r[0] ? 'var(--brand-primary)' : 'var(--paper)' }; }) : [],
+        ratioText: r ? (r[0] >= r[1]
+          ? (r[0] + ' / ' + r[1] + ' contributions sans lien : ratio atteint, un lien est possible dans cette réponse.')
+          : (r[0] + ' contributions sans lien depuis ton dernier lien ici. Il en faut ' + r[1] + ' : encore ' + (r[1] - r[0]) + ' avant le prochain.')) : '',
+        targets: a.targets || [], utm: a.utm || '',
+        draftValue: draftValue,
+        draftSource: a.draft ? ('v1 de Claude · fiche « ' + a.site + ' » + 3 exemples ' + (isReddit ? 'Reddit' : 'forum')) : 'en cours de rédaction',
+        draftMeta: words + ' mots · ' + (linkOn ? 'lien en fin de message, avec UTM' : 'sans lien') + (edited ? ' · modifié par toi' : ''),
+        stats: (a.stats || []).map(function (x) { return { label: x[0], value: x[1] }; }),
+        steps: a.steps || [], found: []
+      });
+
+      if (!isFil) {
+        const labels = { deja: 'déjà dans la session', ajoute: 'ajouté à la session', ignore: 'ignoré' };
+        active.found = (a.found || []).map(function (f) {
+          const st = f.already ? 'deja' : (foundMap[f.id] || 'open');
+          return {
+            title: f.title, meta: f.meta, open: st === 'open', closed: st !== 'open', stateLabel: labels[st] || '',
+            add: function () {
+              self.setState({
+                found: Object.assign({}, foundMap, { [f.id]: 'ajoute' }),
+                added: added.concat([{
+                  id: 'n-' + f.id, platform: platform, fromVisit: a.id, kind: 'fil', site: a.site, key: a.key, engine: a.engine,
+                  title: f.title, meta: f.meta, read: 'lecture en cours', asks: "Claude lit le fil en entier avant d'écrire le brouillon.",
+                  link: a.filLink || 'non', linkShort: a.filLinkShort || 'sans lien', ratio: a.filRatio || null,
+                  rules: a.filRules || [], account: a.accountLine || '', acct: a.acct, draft: ''
+                }])
+              });
+            },
+            ignore: function () { self.setState({ found: Object.assign({}, foundMap, { [f.id]: 'ignore' }) }); }
+          };
+        });
+        active.foundCount = active.found.length;
+      }
+
+      if (isFil) {
+        const published = edited ? drafts[a.id] : (a.published || a.draft || '');
+        const d = this.diff(a.draft || '', published);
+        const changed = d.removed.length || d.added.length;
+        let counters = "mis à jour à l'enregistrement";
+        if (a.acct) {
+          if (isReddit) {
+            counters = 'dans ' + a.key + ' : ' + a.acct[0] + ' → ' + (a.acct[0] + 1) + ' contributions';
+            if (r) counters += linkOn ? (', ratio remis à 0 / ' + r[1]) : (', ratio ' + r[0] + ' → ' + Math.min(r[0] + 1, r[1]) + ' / ' + r[1]);
+          } else {
+            counters = a.acct[0] + ' → ' + (a.acct[0] + 1) + ' messages · ' + a.acct[1] + ' → ' + (a.acct[1] + (linkOn ? 1 : 0)) + ' avec lien';
+          }
+        }
+        confirm = {
+          removed: d.removed.slice(0, 3), addedLines: d.added.slice(0, 3), same: !changed,
+          pct: changed ? ('≈ ' + d.pct + ' % retouché') : 'tel quel',
+          linkFact: linkOn ? ('oui · ' + (a.targets ? a.targets[0] : '') + ' avec UTM') : 'non',
+          counters: counters,
+          keepDefault: d.pct >= 10
+        };
+      }
+    }
+
+    const fil = !a || a.kind === 'fil';
+    const reasonList = fil
+      ? ['fil trop ancien', 'déjà bien répondu', 'hors de mes sujets', 'à reprendre demain']
+      : ['forum en sommeil', 'déjà passé cette semaine', 'à reprendre demain'];
+    const skipReasons = reasonList.map(function (label) {
+      return {
+        label: label,
+        pick: function () {
+          if (!a) return;
+          finish(a.id, label === 'à reprendre demain' ? 'reporte' : 'passe', { reasons: Object.assign({}, reasons, { [a.id]: label }) });
+        }
+      };
+    });
+
+    const queue = todo.filter(function (t) { return !a || t.id !== a.id; }).map(function (t) {
+      return {
+        kindShort: t.kind === 'fil' ? 'répondre' : 'visiter', key: t.key, title: t.title, site: t.site,
+        linkShort: t.linkShort || '', linkColor: t.link === 'ok' ? 'var(--brand-primary)' : 'var(--ink-mute)',
+        pick: function () { go({ activeId: t.id, mode: 'edit', copied: null }); }
+      };
+    });
+
+    const statusLabels = { 'publie-lien': 'publié · avec lien', publie: 'publié · sans lien', visite: 'visite faite', passe: 'passé', reporte: 'reporté à demain' };
+    const done = tasks.filter(function (t) { return stOf(t) !== 'todo'; }).map(function (t) {
+      const v = stOf(t);
+      const why = reasons[t.id] || t.reason;
+      let label = statusLabels[v] || v;
+      if (v === 'passe' && why) label += ' · ' + why;
+      if (v === 'visite') {
+        const n = added.filter(function (x) { return x.fromVisit === t.id; }).length;
+        label += n ? (' · ' + n + (n > 1 ? ' fils ajoutés' : ' fil ajouté')) : '';
+      }
+      return {
+        kindShort: t.kind === 'fil' ? 'répondre' : 'visiter', key: t.key, title: t.title, site: t.site,
+        statusLabel: label, color: (isPub(v) || v === 'visite') ? 'var(--ink)' : 'var(--ink-mute)'
+      };
+    });
+
+    const nav = s.nav || 'ready';
+    let browser = { dot: 'var(--paper)', text: 'rien à ouvrir pour le moment', hasNext: false, nextText: '' };
+    if (a) {
+      const iA = todo.findIndex(function (t) { return t.id === a.id; });
+      const nxt = todo[iA + 1] || (todo.length > 1 ? todo[0] : null);
+      let text;
+      if (nav === 'navigating') text = 'Claude ouvre ' + a.key + '…';
+      else if (mode === 'confirm') text = 'Claude a retrouvé ton message publié dans le fil';
+      else if (a.kind === 'fil') text = isReddit ? 'post ouvert, champ de commentaire en vue' : 'fil ouvert sur le dernier message, champ de réponse en vue';
+      else text = 'Claude parcourt ' + a.key + ' et liste les fils récents';
+      browser = {
+        dot: nav === 'navigating' ? 'var(--brand-secondary)' : 'var(--brand-primary)',
+        text: text,
+        hasNext: !!nxt && nxt.id !== a.id && nav !== 'navigating',
+        nextText: nxt ? ('Tâche suivante déjà chargée dans un 2e onglet : ' + nxt.key) : ''
+      };
+    }
+    const copyDraft = function () {
+      if (!a || a.kind !== 'fil') return;
+      try {
+        if (navigator.clipboard) navigator.clipboard.writeText(active.draftValue || '').catch(function () {});
+      } catch (err) {}
+      self.setState({ copied: a.id });
+    };
+    const confirmNow = function () { if (a) finish(a.id, active.linkOn ? 'publie-lien' : 'publie'); };
+
+    const paused = isX ? [] : ((D.paused && D.paused[platform]) || []);
+
+    return {
+      tabs: tabs, isX: isX, notX: !isX, isReddit: isReddit, platformName: platformName,
+      platformWord: isReddit ? 'Reddit' : 'forum',
+      sessionTitle: 'Session ' + platformName,
+      summaryLine: summaryLine, segments: segments,
+      hasActive: !!a, noActive: !isX && !a,
+      active: active, confirm: confirm,
+      modeEdit: mode === 'edit', modeConfirm: mode === 'confirm', modeSkip: mode === 'skip',
+      copiedActive: !!a && s.copied === a.id, notCopied: !(a && s.copied === a.id),
+      queue: queue, queueCount: queue.length, queueEmpty: queue.length === 0,
+      done: done, doneCount: done.length, hasDone: done.length > 0,
+      paused: paused, pausedCount: paused.length, hasPaused: paused.length > 0,
+      skipReasons: skipReasons,
+      onPublish: function () { self.setState({ mode: 'confirm' }); },
+      onSkip: function () { self.setState({ mode: 'skip' }); },
+      onBack: function () { self.setState({ mode: 'edit' }); },
+      onConfirm: confirmNow,
+      onVisitDone: function () { if (a) finish(a.id, 'visite'); },
+      onDraft: function (e) { if (a) self.setState({ drafts: Object.assign({}, drafts, { [a.id]: e.target.value }) }); },
+      toggleLink: function (e) { if (a) self.setState({ linkOn: Object.assign({}, linkOnMap, { [a.id]: e.target.checked }) }); },
+      onCopy: copyDraft,
+      browser: browser,
+      onResync: function () { if (a) go({}); },
+      onKey: function (e) {
+        if (e.key === 'Escape') {
+          if (mode !== 'edit') { e.preventDefault(); self.setState({ mode: 'edit' }); }
+          return;
+        }
+        if (!e.ctrlKey || e.metaKey || e.altKey) return;
+        const k = String(e.key || '').toLowerCase();
+        const acts = {
+          j: function () { move(1); },
+          k: function () { move(-1); },
+          c: copyDraft,
+          p: function () {
+            if (!a) return;
+            if (a.kind !== 'fil') finish(a.id, 'visite');
+            else if (mode === 'confirm') confirmNow();
+            else self.setState({ mode: 'confirm' });
+          },
+          s: function () { if (a) self.setState({ mode: 'skip' }); },
+          o: function () { if (a) go({}); }
+        };
+        if (acts[k]) { e.preventDefault(); acts[k](); }
+      }
+    };
+  }
+
+  componentWillUnmount() { clearTimeout(this._navTimer); }
+}
+</script>
+</body>
+</html>

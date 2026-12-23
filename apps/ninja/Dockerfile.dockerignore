@@ -1,0 +1,17 @@
+**
+!package.json
+!yarn.lock
+!.yarnrc.yml
+!.yarn/releases
+!apps/*/package.json
+!packages/*/package.json
+!apps/ninja/server
+!apps/ninja/ui
+!apps/ninja/scripts
+!packages/robusta-design-system
+apps/ninja/**/*.spec.ts
+apps/ninja/**/*.spec.tsx
+apps/ninja/server/src/test-support
+apps/ninja/ui/dist
+**/node_modules
+packages/robusta-design-system/dist

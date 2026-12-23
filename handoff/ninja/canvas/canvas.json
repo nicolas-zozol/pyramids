@@ -1,0 +1,21 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-03T15:40:00Z" },
+  "title": "Ninja",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 760, "h": 2450, "title": "1 · Forums — répondre à un fil", "expand": "fill", "is_interactive": true },
+    "Publication.dc.html": { "x": 840, "y": 0, "w": 760, "h": 2600, "title": "2 · Forums — j'ai publié", "expand": "fill", "is_interactive": true },
+    "Visite.dc.html": { "x": 1680, "y": 0, "w": 760, "h": 2050, "title": "3 · Forums — visiter une source", "expand": "fill", "is_interactive": true },
+    "Reddit.dc.html": { "x": 2520, "y": 0, "w": 760, "h": 2250, "title": "4 · Reddit — ratio 1/15 et pause", "expand": "fill", "is_interactive": true }
+  },
+  "order": ["Main.dc.html", "Publication.dc.html", "Visite.dc.html", "Reddit.dc.html"],
+  "notes": {
+    "titre": { "x": 0, "y": -300, "text": "Ninja — session du jour", "kind": "title1", "maxW": 3280 },
+    "lecture": { "x": 3360, "y": 0, "w": 360, "size": "m", "text": "Un seul prototype, ouvert à quatre états. Les onglets Forums / Reddit, la file, « j'ai publié », « passer » et « en faire une tâche » marchent : lance un artboard pour le parcourir. Clique une fois dans la page, puis essaie ⌃J, ⌃K, ⌃C, ⌃P, ⌃S, ⌃O. Le bandeau « À droite » simule Claude qui suit dans le navigateur.\n\nLargeur 760 px : la moitié gauche d'un écran de 1512 px, la plateforme à droite.\n\nDonnées fictives pour la mise en page : domaines en .example, subreddits et comptes inventés, URL de tes sites entre crochets." }
+  },
+  "designSystems": [
+    { "title": "Robusta Build Design System", "namespace": "robusta", "artifact": "https://claude.ai/code/artifact/ba6c99aa-148b-4969-b3fa-df3634019de3", "version": "1796055768-672b", "copiedAt": "2026-12-03T15:38:50Z" }
+  ]
+}
